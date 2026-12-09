@@ -287,6 +287,16 @@ const App = {
         const activeTag = document.activeElement ? document.activeElement.tagName : '';
         const tmStudy = this.state.textMemorizeStudy;
         if (tmStudy) {
+          if (e.altKey && /^Digit[1-4]$/.test(e.code || '')) {
+            e.preventDefault();
+            this.setTmStudyViewMode(['card', 'mask', 'scramble', 'practice'][Number(e.code.slice(5)) - 1]);
+            return;
+          }
+          if (tmStudy.viewMode === 'mask' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && (e.key === ' ' || e.key === 'Spacebar') && !e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            this.revealAllTmStudyMasked();
+            return;
+          }
           if (tmStudy.viewMode === 'card' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && !e.ctrlKey && !e.metaKey && !e.altKey) {
             if (tmStudy.isMasteryFinished) {
               if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
@@ -328,6 +338,17 @@ const App = {
               }
             }
           } else if (tmStudy.viewMode === 'scramble' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+            if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+              const w = (tmStudy.scrambleAvailableWords || [])[Number(e.key) - 1];
+              if (w && !tmStudy.scrambleIsCorrect) { e.preventDefault(); this.tmStudyScramblePlaceWord(w.id); }
+              return;
+            } else if (e.key === 'ArrowLeft') {
+              e.preventDefault(); this.tmStudyScramblePrev(); return;
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault(); this.tmStudyScrambleNext(); return;
+            } else if (e.key === 'Escape' || e.key === 'Delete') {
+              if (e.key === 'Delete') { e.preventDefault(); this.tmStudyScrambleReset(); return; }
+            }
             if (e.key === 'Backspace') {
               e.preventDefault();
               if (tmStudy.scramblePlacedWords && tmStudy.scramblePlacedWords.length > 0) {
@@ -11223,12 +11244,14 @@ const App = {
                 <button
                   type="button"
                   onclick="App.tmStudyScramblePlaceWord(${w.id})"
+                  data-key="${ts.scrambleAvailableWords.indexOf(w) < 9 ? ts.scrambleAvailableWords.indexOf(w) + 1 : ''}"
                   class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 font-bold text-xs sm:text-sm text-slate-800 transition shadow-2xs cursor-pointer"
                 >
                   ${this.escapeHtml(w.text)}
                 </button>
               `).join('')}
             </div>
+            <p class="text-[11px] text-slate-400 pt-1">단어 클릭 · 키보드 <kbd>1</kbd>~<kbd>9</kbd> 순서대로 선택 · <kbd>Backspace</kbd> 되돌리기 · <kbd>←</kbd><kbd>→</kbd> 문장 이동</p>
           </div>
 
           <!-- 이전 / 다음 네비게이션 -->
@@ -11303,13 +11326,13 @@ const App = {
               id="tmStudyPracticeTextarea"
               rows="3"
               oninput="App.onTmStudyPracticeInput(this)"
-              onkeydown="if((event.key === 'Enter' && !event.shiftKey)){ event.preventDefault(); App.tmStudyPracticeCheck(); }"
+              onkeydown="if((event.key === 'Enter' && !event.shiftKey)){ event.preventDefault(); if (App.state.textMemorizeStudy.practiceChecked && App.state.textMemorizeStudy.practiceResult?.isExact) { App.tmStudyPracticeNext(); } else { App.tmStudyPracticeCheck(); } }"
               placeholder="한글 해석을 보고 영어 문장 전체를 입력하세요 (한영 자동 오타 교정 지원)"
               class="w-full p-4 text-xs sm:text-sm font-semibold rounded-2xl border-2 border-indigo-200 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none bg-white text-slate-900 resize-none transition shadow-2xs leading-relaxed"
             >${this.escapeHtml(ts.practiceUserAnswer || '')}</textarea>
 
             <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="text-slate-400 font-medium">Shift+Enter로 줄바꿈 · Enter로 즉시 정답 확인</span>
+              <span class="text-slate-400 font-medium">Enter 정답 확인 (정답이면 한 번 더 Enter로 다음 문장) · Shift+Enter 줄바꿈</span>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="App.tmStudyPracticeToggleHint()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 font-bold transition flex items-center gap-1 cursor-pointer">
                   <i class="fa-solid fa-lightbulb text-amber-500"></i>
@@ -11378,6 +11401,7 @@ const App = {
           </div>
         </div>
       `;
+      setTimeout(() => document.getElementById('tmStudyPracticeTextarea')?.focus(), 0);
       return;
     }
   },

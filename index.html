@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <!-- Custom Styles -->
   <link rel="stylesheet" href="style.css?v=20261124_auto_login01" />
-  <link rel="stylesheet" href="pace.css?v=20261209_tms01" />
+  <link rel="stylesheet" href="pace.css?v=20261209_tms02" />
   <style>
     /* 시험지 밑줄: 보라색 선 절대 방지, 시험지 표준 진회색 밑줄 강제 */
     u, .font-exam u, .passage-text u {
@@ -1294,7 +1294,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v2.1.30</p>
+      <p>v2.1.31</p>
     </div>
   </footer>
 
@@ -2350,7 +2350,7 @@
           <div class="inline-flex rounded-xl bg-slate-200/80 p-0.5 text-xs font-bold flex-wrap">
             <button
               type="button"
-              id="tmStudyModeCardBtn"
+              id="tmStudyModeCardBtn" title="플래시카드 (Alt+1)"
               onclick="App.setTmStudyViewMode('card')"
               class="px-2.5 py-1 rounded-lg transition bg-white text-indigo-700 shadow-xs flex items-center gap-1 cursor-pointer"
             >
@@ -2359,7 +2359,7 @@
             </button>
             <button
               type="button"
-              id="tmStudyModeMaskBtn"
+              id="tmStudyModeMaskBtn" title="본문 가리기 (Alt+2)"
               onclick="App.setTmStudyViewMode('mask')"
               class="px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
             >
@@ -2368,7 +2368,7 @@
             </button>
             <button
               type="button"
-              id="tmStudyModeScrambleBtn"
+              id="tmStudyModeScrambleBtn" title="어순 배열 (Alt+3)"
               onclick="App.setTmStudyViewMode('scramble')"
               class="px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
             >
@@ -2377,7 +2377,7 @@
             </button>
             <button
               type="button"
-              id="tmStudyModePracticeBtn"
+              id="tmStudyModePracticeBtn" title="영작 연습 (Alt+4)"
               onclick="App.setTmStudyViewMode('practice')"
               class="px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
             >
