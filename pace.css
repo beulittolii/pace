@@ -363,3 +363,13 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 .tms-keys{margin:0;text-align:center;font-size:12px;color:#6b776f;line-height:1.9}
 @media(max-width:640px){.tms-keys{display:none}.tms-text-en.tms-main{font-size:19px}}
 #tmStudyModalBody button[data-key]:not([data-key=""])::before{content:attr(data-key);display:inline-block;margin-right:6px;font:700 10px ui-monospace,monospace;color:#7a857f}
+
+.tms-input{width:100%;padding:14px 16px;font-size:16px;font-weight:600;line-height:1.5;border:2px solid #cdd6cf;border-radius:14px;background:#fff;color:#14211c;resize:none;outline:none}
+.tms-input:focus{border-color:#174e42;box-shadow:0 0 0 3px rgba(23,78,66,.12)}
+.tms-result{border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.6}
+.tms-result.is-ok{background:#eef6f0;border:1.5px solid #2f7a63;color:#14432f}
+.tms-result.is-ng{background:#fff7e8;border:1.5px solid #e0b25a;color:#5f3d00}
+.tms-result-line{margin:4px 0 0;color:#1b2a25}
+.tms-result-line span{display:inline-block;min-width:34px;margin-right:8px;font-size:11px;font-weight:700;color:#7a857f}
+.tms-btn-ghost{background:#fff;border-color:#cdd6cf;color:#25362f}
+.tms-btn-ghost:disabled{opacity:.4;cursor:not-allowed}

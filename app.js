@@ -10834,6 +10834,9 @@ const App = {
         </div>
       `;
     } else if (ts.viewMode === 'practice') {
+      sub.innerHTML = '';
+      return;
+    } else if (false) {
       const curIdx = ts.practiceIndex || 0;
       const total = ts.filteredSentences.length;
       sub.innerHTML = `
@@ -11288,117 +11291,38 @@ const App = {
       // 첫 글자 힌트 생성
       const hintPattern = s.en.replace(/([a-zA-Z0-9])([a-zA-Z0-9'-]*)/g, (m, first, rest) => first + '_'.repeat(rest.length));
 
+      const total = ts.filteredSentences.length;
+      const pct = ((curIdx + 1) / total) * 100;
+      const exact = Boolean(ts.practiceResult?.isExact);
       container.innerHTML = `
-        <div class="max-w-2xl mx-auto py-2 space-y-4">
-          <!-- 한글 가이드 카드 -->
-          <div class="p-4 sm:p-5 rounded-3xl bg-indigo-50/70 border border-indigo-200 space-y-2">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white font-black text-xs shadow-2xs">
-                #${curIdx + 1} 문장 (${this.escapeHtml(s.partTitle)})
-              </span>
-              <div class="flex items-center gap-2">
-                ${isMastered ? `
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
-                    <i class="fa-solid fa-circle-check"></i> 영작 마스터 완료
-                  </span>
-                ` : ''}
-                <button type="button" onclick="App.speakSentence('${this.escapeHtml(s.en)}')" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition flex items-center gap-1 shadow-2xs cursor-pointer">
-                  <i class="fa-solid fa-volume-high"></i> 발음 듣기
-                </button>
-              </div>
-            </div>
-            <h3 class="text-base sm:text-lg font-black text-slate-900 leading-snug">
-              ${this.escapeHtml(s.ko)}
-            </h3>
-            ${ts.practiceShowHint ? `
-              <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 space-y-1">
-                <span class="text-[11px] font-black text-amber-700 flex items-center gap-1">
-                  <i class="fa-solid fa-lightbulb text-amber-500"></i> 첫 글자 힌트
-                </span>
-                <p class="font-mono text-xs sm:text-sm font-bold tracking-wider leading-relaxed">${this.escapeHtml(hintPattern)}</p>
-              </div>
-            ` : ''}
+        <div class="tms-wrap">
+          <div class="tms-progress">
+            <span class="tms-progress-text"><strong>${curIdx + 1}</strong> / ${total}${isMastered ? ' · 완료' : ''}</span>
+            <span class="tms-progress-part">${this.escapeHtml(s.partTitle)}</span>
+            <div class="tms-bar"><div class="tms-bar-fill" style="width:${pct}%"></div></div>
           </div>
 
-          <!-- 학생 입력 Textarea -->
-          <div class="space-y-2">
-            <textarea
-              id="tmStudyPracticeTextarea"
-              rows="3"
-              oninput="App.onTmStudyPracticeInput(this)"
-              onkeydown="if((event.key === 'Enter' && !event.shiftKey)){ event.preventDefault(); if (App.state.textMemorizeStudy.practiceChecked && App.state.textMemorizeStudy.practiceResult?.isExact) { App.tmStudyPracticeNext(); } else { App.tmStudyPracticeCheck(); } }"
-              placeholder="한글 해석을 보고 영어 문장 전체를 입력하세요 (한영 자동 오타 교정 지원)"
-              class="w-full p-4 text-xs sm:text-sm font-semibold rounded-2xl border-2 border-indigo-200 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none bg-white text-slate-900 resize-none transition shadow-2xs leading-relaxed"
-            >${this.escapeHtml(ts.practiceUserAnswer || '')}</textarea>
-
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="text-slate-400 font-medium">Enter 정답 확인 (정답이면 한 번 더 Enter로 다음 문장) · Shift+Enter 줄바꿈</span>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="App.tmStudyPracticeToggleHint()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 font-bold transition flex items-center gap-1 cursor-pointer">
-                  <i class="fa-solid fa-lightbulb text-amber-500"></i>
-                  <span>${ts.practiceShowHint ? '힌트 숨기기' : '첫글자 힌트'}</span>
-                </button>
-                <button type="button" onclick="App.tmStudyPracticeCheck()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition shadow-xs cursor-pointer">
-                  정답 확인
-                </button>
-              </div>
+          <div class="tms-card" style="cursor:default;min-height:0">
+            <div class="tms-card-label">한글 해석</div>
+            <div class="tms-card-body" style="padding:10px 0"><p class="tms-main tms-text-ko">${this.escapeHtml(s.ko)}</p>
+              ${ts.practiceShowHint ? `<p class="tms-hint">${this.escapeHtml(hintPattern)}</p>` : ''}
             </div>
           </div>
 
-          <!-- 정답 확인 피드백 영역 -->
+          <textarea id="tmStudyPracticeTextarea" rows="3" oninput="App.onTmStudyPracticeInput(this)" onkeydown="App.onTmStudyPracticeKeydown(event, this)" placeholder="영어 문장을 입력하고 Enter" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="tms-input">${this.escapeHtml(ts.practiceUserAnswer || '')}</textarea>
+
           ${ts.practiceChecked ? `
-            <div class="p-4 sm:p-5 rounded-3xl border-2 ${ts.practiceResult?.isExact ? 'border-emerald-300 bg-emerald-50/70' : 'border-amber-300 bg-amber-50/60'} space-y-3 animate-fade-in">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-black ${ts.practiceResult?.isExact ? 'text-emerald-900' : 'text-amber-900'} flex items-center gap-1.5">
-                  <i class="fa-solid ${ts.practiceResult?.isExact ? 'fa-circle-check text-emerald-600' : 'fa-circle-exclamation text-amber-600'}"></i>
-                  ${ts.practiceResult?.isExact ? '완벽한 정답입니다! (100% 일치)' : '원문과 비교해보세요'}
-                </span>
-                <button type="button" onclick="App.speakSentence('${this.escapeHtml(s.en)}')" class="text-xs font-bold text-indigo-700 hover:underline flex items-center gap-1">
-                  <i class="fa-solid fa-volume-high"></i> 원문 듣기
-                </button>
-              </div>
-
-              <div class="space-y-2 text-xs sm:text-sm">
-                <div class="p-3 rounded-xl bg-white border border-slate-200">
-                  <span class="text-[11px] font-bold text-slate-400 block mb-0.5">[내 작성]</span>
-                  <p class="font-bold text-slate-800">${this.escapeHtml(ts.practiceUserAnswer || '(입력값 없음)')}</p>
-                </div>
-                <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-emerald-950 font-bold">
-                  <span class="text-[11px] font-black text-emerald-700 block mb-0.5">[정답 원문]</span>
-                  <p class="leading-relaxed">${this.escapeHtml(s.en)}</p>
-                </div>
-              </div>
-
-              ${ts.practiceResult?.isExact ? `
-                <div class="flex justify-end pt-1">
-                  <button type="button" onclick="App.tmStudyPracticeNext()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shadow-xs flex items-center gap-1.5 cursor-pointer">
-                    <span>다음 문장 ➔</span>
-                  </button>
-                </div>
-              ` : ''}
+            <div class="tms-result ${exact ? 'is-ok' : 'is-ng'}">
+              <strong>${exact ? '정답입니다' : '원문과 비교해 보세요'}</strong>
+              ${exact ? '' : `<p class="tms-result-line"><span>내 답</span>${this.escapeHtml(ts.practiceResult?.userAns || '(입력 없음)')}</p><p class="tms-result-line"><span>정답</span>${this.escapeHtml(s.en)}</p>`}
             </div>
           ` : ''}
 
-          <!-- 이전 / 다음 네비게이션 -->
-          <div class="flex items-center justify-between gap-3 pt-2">
-            <button
-              type="button"
-              onclick="App.tmStudyPracticePrev()"
-              ${curIdx === 0 ? 'disabled' : ''}
-              class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5"
-            >
-              <i class="fa-solid fa-arrow-left"></i> 이전 문장
-            </button>
-            <span class="text-xs font-bold text-slate-500">${curIdx + 1} / ${ts.filteredSentences.length}</span>
-            <button
-              type="button"
-              onclick="App.tmStudyPracticeNext()"
-              ${curIdx >= ts.filteredSentences.length - 1 ? 'disabled' : ''}
-              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5 shadow-xs"
-            >
-              다음 문장 <i class="fa-solid fa-arrow-right"></i>
-            </button>
+          <div class="tms-actions">
+            <button type="button" onclick="App.tmStudyPracticePrev()" ${curIdx === 0 ? 'disabled' : ''} class="tms-btn tms-btn-ghost">이전 <kbd>Alt+←</kbd></button>
+            <button type="button" onclick="${exact ? 'App.tmStudyPracticeNext()' : 'App.tmStudyPracticeCheck()'}" class="tms-btn tms-btn-yes">${exact ? '다음 문장' : '정답 확인'} <kbd>Enter</kbd></button>
           </div>
+          <p class="tms-keys"><kbd>Alt+H</kbd> 첫 글자 힌트 · <kbd>Alt+→</kbd> 다음 문장 · 한글 자판이어도 영어로 입력됩니다</p>
         </div>
       `;
       setTimeout(() => document.getElementById('tmStudyPracticeTextarea')?.focus(), 0);
@@ -11791,16 +11715,39 @@ const App = {
   onTmStudyPracticeInput(textarea) {
     const ts = this.state.textMemorizeStudy;
     if (!ts) return;
-
-    let val = textarea.value;
-    // 한글 입력 감지 시 실시간 영문 2벌식 변환 (한영 오타 교정)
-    if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(val)) {
-      val = this.convertKorToEng(val);
-      textarea.value = val;
-    }
-
-    ts.practiceUserAnswer = val;
+    ts.practiceUserAnswer = textarea.value;
     ts.practiceChecked = false;
+  },
+
+  // 한글 자판 상태에서도 영문 키를 그대로 입력 (IME 조합 중 값 덮어쓰기로 인한 중복 입력 방지)
+  onTmStudyPracticeKeydown(event, textarea) {
+    const ts = this.state.textMemorizeStudy;
+    if (!ts) return;
+    if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      event.preventDefault();
+      if (event.key === 'ArrowLeft') this.tmStudyPracticePrev(); else this.tmStudyPracticeNext();
+      return;
+    }
+    if (event.altKey && event.code === 'KeyH') {
+      event.preventDefault();
+      this.tmStudyPracticeToggleHint();
+      return;
+    }
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      if (ts.practiceChecked && ts.practiceResult?.isExact) this.tmStudyPracticeNext();
+      else { ts.practiceUserAnswer = textarea.value; this.tmStudyPracticeCheck(); }
+      return;
+    }
+    if ((event.isComposing || event.key === 'Process') && /^Key[A-Z]$/.test(event.code || '') && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      const ch = event.code.slice(3);
+      const text = event.shiftKey ? ch : ch.toLowerCase();
+      const start = textarea.selectionStart, end = textarea.selectionEnd;
+      textarea.setRangeText(text, start, end, 'end');
+      ts.practiceUserAnswer = textarea.value;
+      ts.practiceChecked = false;
+    }
   },
 
   tmStudyPracticeToggleHint() {
@@ -11818,7 +11765,8 @@ const App = {
     const s = ts.filteredSentences[ts.practiceIndex];
     if (!s) return;
 
-    const userAns = (ts.practiceUserAnswer || '').trim();
+    let userAns = (ts.practiceUserAnswer || '').trim();
+    if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(userAns)) userAns = this.convertKorToEng(userAns).trim();
     const cleanUser = userAns.toLowerCase().replace(/["“”'‘’]/g, '');
     const cleanTarget = s.en.trim().toLowerCase().replace(/["“”'‘’]/g, '');
 
