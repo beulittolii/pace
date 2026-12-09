@@ -1015,7 +1015,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "Whatever life path we choose, we all experience adversity.",
         "ko": "어떤 삶의 길을 선택하든 우리는 모두 역경을 겪는다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "복합관계형용사 Whatever가 이끄는 양보절"
       },
       {
@@ -1043,7 +1042,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "So, resilience is the ability to handle, recover from, and benefit from difficult life events.",
         "ko": "따라서 회복탄력성이란 삶의 어려운 일을 다루고, 그로부터 회복하며, 거기에서 이로움을 얻는 능력이다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "handle, recover from, and benefit from의 병렬 구조"
       }
     ]
@@ -1065,7 +1063,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "Fairy tale writer Hans Andersen said that his childhood poverty, the early loss of his father, and his experience of being disrespected were the sources for his most popular stories.",
         "ko": "동화 작가 한스 안데르센은 어린 시절의 가난, 일찍 아버지를 여읜 일, 그리고 무시당한 경험이 자신의 가장 인기 있는 이야기들의 원천이었다고 말했다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "that절 안의 주어 병렬 구조 / 동명사의 수동형 being disrespected"
       },
       {
@@ -1089,7 +1086,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "She was born with a medical condition that resulted in losing both legs beneath the knee to surgery.",
         "ko": "그녀는 선천적인 질환으로 인해 수술로 양쪽 다리의 무릎 아래 부분을 잃었다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "주격 관계대명사 that / result in + 동명사"
       },
       {
@@ -1103,12 +1099,12 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "She says her physical condition is not a disability but the very thing that opened the door for her amazing potential.",
         "ko": "그녀는 자신의 신체 상태가 장애가 아니라 놀라운 잠재력을 펼칠 길을 열어 준 바로 그것이라고 말한다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "not A but B / 강조의 the very / 주격 관계대명사 that"
       },
       {
         "en": "Both people succeeded not “despite” adversity but thanks to it.",
-        "ko": "두 사람은 역경에도 ‘불구하고’ 성공한 것이 아니라 역경 덕분에 성공했다."
+        "ko": "두 사람은 역경에도 ‘불구하고’ 성공한 것이 아니라 역경 덕분에 성공했다.",
+        "isDescriptiveTarget": true
       },
       {
         "en": "This is the real bouncing back.",
@@ -1135,7 +1131,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "Just like these people, we all can develop the strength to quickly recover from a crisis that could otherwise cause lasting damage to our mental health.",
         "ko": "이 사람들처럼 우리 모두도, 그렇지 않으면 정신 건강에 오래가는 손상을 입힐 수 있는 위기에서 빠르게 회복할 힘을 기를 수 있다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "to부정사의 형용사적 용법 / otherwise가 나타내는 가정"
       },
       {
@@ -1145,7 +1140,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "You can build it up through practice, by developing thoughts, behaviors, and habits that allow you to recover from painful or stressful events.",
         "ko": "고통스럽거나 스트레스를 주는 일에서 회복하도록 돕는 생각, 행동, 습관을 기르며 연습하면 이 힘을 키울 수 있다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "by + 동명사 / 주격 관계대명사 that / allow + 목적어 + to부정사"
       },
       {
@@ -1175,18 +1169,17 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "Then, instead of feeling singled out and thinking, “Why me?”, you can face whatever happens and focus on what you can change, not what you can’t.",
         "ko": "그러면 나만 지목된 듯 느끼며 “왜 나만?”이라고 생각하는 대신, 어떤 일이든 마주하고 바꿀 수 없는 것이 아니라 바꿀 수 있는 것에 집중할 수 있다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "instead of + 동명사 / 복합관계대명사 whatever / 관계대명사 what"
       },
       {
         "en": "Embracing challenges and unexpected obstacles in your life can help you confront them as a learning process.",
         "ko": "삶에서 도전과 뜻밖의 장애물을 받아들이면 그것을 배움의 과정으로 마주하는 데 도움이 될 수 있다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "동명사 주어 / help + 목적어 + 동사원형"
       },
       {
         "en": "Think of all the success stories that could never have happened without adversity!",
-        "ko": "역경 없이는 결코 일어나지 못했을 모든 성공 이야기를 생각해 보라!"
+        "ko": "역경 없이는 결코 일어나지 못했을 모든 성공 이야기를 생각해 보라!",
+        "isDescriptiveTarget": true
       }
     ]
   },
@@ -1205,7 +1198,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "Take a break and be in the present moment, neither regretting the past nor worrying about the future.",
         "ko": "잠시 쉬면서 과거를 후회하지도 미래를 걱정하지도 말고 지금 이 순간에 머물러라.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "명령문의 병렬 구조 / neither A nor B"
       },
       {
@@ -1215,7 +1207,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "If you don’t know where to start, the STOP technique can be a great meditative technique.",
         "ko": "어디서 시작할지 모르겠다면 STOP 기법이 훌륭한 명상 기법이 될 수 있다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "의문사 + to부정사 where to start"
       },
       {
@@ -1243,7 +1234,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "Observe your emotions and thoughts as they are, not judging them as good or bad.",
         "ko": "감정과 생각을 좋거나 나쁘다고 판단하지 말고 있는 그대로 관찰하라.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "as they are / 부정 분사구문 not judging"
       },
       {
@@ -1277,13 +1267,11 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "Allow yourself to ask for help from people whom you can trust, such as friends, family members, or counselors.",
         "ko": "친구, 가족, 상담사처럼 신뢰할 수 있는 사람들에게 도움을 요청해도 된다고 스스로에게 허락하라.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "allow + 목적어 + to부정사 / 목적격 관계대명사 whom"
       },
       {
         "en": "Talking about your issues with someone can help you see your situation with more clarity and respond to it with more strength.",
         "ko": "누군가와 자신의 문제를 이야기하면 상황을 더 명확하게 보고 더 큰 힘으로 대처하는 데 도움이 될 수 있다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "동명사 주어 / help + 목적어 + 동사원형"
       },
       {
@@ -1293,7 +1281,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "This is the reason why resilient people tend to create good support networks.",
         "ko": "이것이 회복탄력성이 높은 사람들이 좋은 지원망을 형성하는 경향이 있는 이유다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "관계부사 why / tend to + 동사원형"
       }
     ]
@@ -1313,13 +1300,11 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "Still, I urge you to practice them whenever you can, particularly when you are under stress.",
         "ko": "그래도 가능할 때마다, 특히 스트레스를 받을 때 이 전략들을 실천해 보기를 권한다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "urge + 목적어 + to부정사 / 복합관계부사 whenever"
       },
       {
         "en": "Remember that there is no better time to build your “resilience muscle” than the moment when you are in the middle of adversity and uncertainty.",
         "ko": "역경과 불확실성 한가운데에 있을 때보다 ‘회복탄력성 근육’을 키우기에 더 좋은 때는 없음을 기억하라.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "부정어와 비교급을 이용한 최상급 의미 / 관계부사 when"
       },
       {
@@ -1387,7 +1372,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "The Foldscope, a paper microscope they invented, achieved powerful magnification, and cost less than a dollar in parts.",
         "ko": "그들이 발명한 종이 현미경인 폴드스코프는 높은 배율을 구현했고 부품 비용은 1달러 미만이었다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "동격의 명사구 / 목적격 관계대명사 생략"
       },
       {
@@ -1413,7 +1397,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "Malaria takes over half a million lives annually, so early diagnosis is crucial in preventing its spread.",
         "ko": "말라리아는 해마다 50만 명 넘는 목숨을 앗아가므로, 확산을 막으려면 조기 진단이 매우 중요하다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "in + 동명사"
       },
       {
@@ -1437,13 +1420,11 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "The microscope was bulky and awkward to transport, required training to operate, and was difficult to maintain.",
         "ko": "그 현미경은 부피가 커서 옮기기 불편했고, 사용하려면 훈련이 필요했으며, 유지 관리도 어려웠다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "동사의 병렬 구조 / 형용사 뒤의 to부정사"
       },
       {
         "en": "As it was a delicate and expensive instrument, even trained lab workers felt nervous about using it.",
         "ko": "정교하고 값비싼 기기였기 때문에 훈련받은 실험실 직원들조차 그것을 사용하는 데 부담을 느꼈다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "이유를 나타내는 접속사 As / about + 동명사"
       },
       {
@@ -1457,7 +1438,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "After he returned to Stanford University, where he was a professor, he started to reflect on the idea.",
         "ko": "그는 자신이 교수로 있던 스탠퍼드 대학교로 돌아간 뒤 그 아이디어를 곰곰이 생각하기 시작했다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "관계부사 where의 계속적 용법"
       }
     ]
@@ -1479,7 +1459,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "A graduate student at Stanford, Cybulski was looking for ways to apply his engineering background to make a difference in the real world.",
         "ko": "스탠퍼드의 대학원생인 시불스키는 자신의 공학 지식을 활용해 현실에 변화를 일으킬 방법을 찾고 있었다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "동격의 명사구 / to부정사의 형용사적 용법과 부사적 용법"
       },
       {
@@ -1499,13 +1478,11 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "For a microscope to function properly, it must meet certain minimum requirements.",
         "ko": "현미경이 제대로 작동하려면 몇 가지 최소 요건을 충족해야 한다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "to부정사의 의미상 주어 for a microscope"
       },
       {
         "en": "These include an eyepiece, a tube through which the viewer looks, and a lens for magnification.",
         "ko": "여기에는 접안렌즈, 관찰자가 들여다보는 경통, 확대용 렌즈가 포함된다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "전치사 through + 관계대명사 which"
       },
       {
@@ -1515,7 +1492,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "Furthermore, a mechanism to bring the specimen into focus, usually accomplished by moving it closer to or farther from the lens, is necessary.",
         "ko": "또한 표본에 초점을 맞추는 장치가 필요한데, 보통 표본을 렌즈에 더 가까이 또는 더 멀리 움직여 초점을 맞춘다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "to부정사의 형용사적 용법 / 과거분사구 accomplished ~"
       },
       {
@@ -1546,7 +1522,8 @@ const YBM_ENGLISH2_PASSAGES = [
       },
       {
         "en": "Prakash and Cybulski experimented with various designs and materials in order to find a suitable compromise.",
-        "ko": "프라카시와 시불스키는 적절한 절충점을 찾기 위해 다양한 설계와 재료를 실험했다."
+        "ko": "프라카시와 시불스키는 적절한 절충점을 찾기 위해 다양한 설계와 재료를 실험했다.",
+        "isDescriptiveTarget": true
       },
       {
         "en": "While many manufacturers might have settled for a middle ground between these two extremes, Prakash and Cybulski were determined to create a microscope that was both inexpensive and high-performing, while remaining accessible to all.",
@@ -1567,13 +1544,11 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "After drawing various designs on paper, Prakash and Cybulski realized that paper could be an excellent medium for their microscope.",
         "ko": "종이에 여러 설계안을 그려 본 뒤, 프라카시와 시불스키는 종이가 현미경에 훌륭한 재료가 될 수 있음을 깨달았다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "After + 동명사 / 명사절 접속사 that"
       },
       {
         "en": "It was cheap, easy to cut and fold with precision, and widely available.",
         "ko": "종이는 값이 싸고 정밀하게 자르고 접기 쉬우며 널리 구할 수 있었다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "형용사 병렬 구조 / 형용사 뒤의 to부정사"
       },
       {
@@ -1583,7 +1558,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "Ultimately, they settled on waterproof cardboard paper with a small glass ball lens and named their invention the Foldscope.",
         "ko": "결국 그들은 작은 유리 구슬 렌즈와 방수 판지를 쓰기로 하고, 발명품에 폴드스코프라는 이름을 붙였다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "name + 목적어 + 목적격 보어"
       }
     ]
@@ -1599,7 +1573,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "The Foldscope provides a magnification of 140 times, making it capable of examining blood cells, bacteria, and single-celled organisms.",
         "ko": "폴드스코프는 140배로 확대할 수 있어 혈구, 세균, 단세포 생물을 관찰할 수 있다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "결과를 나타내는 분사구문 making ~ / of + 동명사"
       },
       {
@@ -1613,12 +1586,12 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "Its usefulness is further enhanced by its compatibility with phone cameras, allowing users to take pictures and record images of the specimen.",
         "ko": "휴대전화 카메라와 호환되어 사용자가 표본을 촬영하고 이미지를 기록할 수 있으므로 활용도가 더욱 높다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "수동태 / 분사구문 allowing ~ / allow + 목적어 + to부정사"
       },
       {
         "en": "It is also possible to project a high-resolution image on a wall using the phone light.",
-        "ko": "휴대전화 조명을 사용해 벽에 고해상도 이미지를 투사할 수도 있다."
+        "ko": "휴대전화 조명을 사용해 벽에 고해상도 이미지를 투사할 수도 있다.",
+        "isDescriptiveTarget": true
       },
       {
         "en": "It is no surprise that over 1.8 million Foldscopes have been distributed in over 160 countries, making it an invaluable tool for scientists worldwide.",
@@ -1651,7 +1624,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "When crushed into powder and examined under a Foldscope, real drugs appear as uniform particles, while fake drugs appear as mere powder.",
         "ko": "가루로 빻아 폴드스코프로 관찰하면 진짜 약은 균일한 입자로 보이고 가짜 약은 그저 가루처럼 보인다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "When + 과거분사구문 / 대조를 나타내는 while"
       },
       {
@@ -1685,7 +1657,6 @@ const YBM_ENGLISH2_PASSAGES = [
       {
         "en": "Tools like the Foldscope, which make science accessible to everyone, are becoming increasingly important.",
         "ko": "폴드스코프와 같이 누구나 과학에 접근할 수 있게 해 주는 도구는 점점 중요해지고 있다.",
-        "isDescriptiveTarget": true,
         "grammarPoint": "관계대명사 which의 계속적 용법 / make + 목적어 + 목적격 보어"
       }
     ]

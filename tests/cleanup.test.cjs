@@ -92,7 +92,8 @@ test('admin exam list omits the retest column for every exam type without moving
   assert.equal(rows.length, 6);
   for (const row of rows) assert.equal((row.match(/<td\b/g) || []).length, 5);
   assert.doesNotMatch(html, /quickUpdateRetestStatus|toggleTextMemorizeAllowRetest|재시험 없음|결과 \/ 채점/);
-  assert.match(html, /App.viewTextMemorizeExamPaper\('TEXT_MEMORIZE'\)/);
+  assert.doesNotMatch(html, /viewTextMemorizeExamPaper/);
+  assert.match(html, /App.openTextMemorizeScheduleModal\('TEXT_MEMORIZE'\)/);
   assert.match(html, /App.startPracticeTest\('PRACTICE'\)/);
   assert.match(html, /App.openGrammarAssignmentModal\('GRAMMAR'\)/);
   assert.match(html, /App.openWeeklyReviewModal\('VOCAB_REVIEW'\)/);

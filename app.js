@@ -1195,8 +1195,8 @@ const App = {
                 <i class="fa-solid fa-pencil"></i> 시험 응시
               </button>
             `) : (test.type === 'TEXT_MEMORIZE' ? `
-              <button type="button" onclick="event.stopPropagation(); App.viewTextMemorizeExamPaper('${test.id}')" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer whitespace-nowrap" title="본문암기 시험지 형태로 보기 (인쇄/정답확인)">
-                <i class="fa-solid fa-file-lines"></i> 시험지 보기
+              <button type="button" onclick="event.stopPropagation(); App.openTextMemorizeScheduleModal('${test.id}')" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm cursor-pointer whitespace-nowrap" title="본문암기 상세">
+                <i class="fa-solid fa-book-open"></i> 본문암기
               </button>
             ` : '')}
             <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
@@ -3013,7 +3013,7 @@ const App = {
 
     // 본문암기 테스트인 경우 본문암기 전용 시험지 뷰어로 전달
     if (test.type === 'TEXT_MEMORIZE' || (Array.isArray(test.passageIds) && test.passageIds.length > 0) || (test.title && test.title.includes('본문'))) {
-      this.viewTextMemorizeExamPaper(test.id);
+      this.openTextMemorizeScheduleModal(test.id);
       return;
     }
 
@@ -3284,8 +3284,8 @@ const App = {
                   </button>
                 `}
               ` : (test.type === 'TEXT_MEMORIZE' ? `
-                <button type="button" onclick="App.viewTextMemorizeExamPaper('${test.id}')" class="p-1.5 rounded-lg text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 transition" title="본문암기 시험지 형태로 보기 (인쇄 및 정답/해설)">
-                  <i class="fa-solid fa-file-lines"></i>
+                <button type="button" onclick="App.openTextMemorizeScheduleModal('${test.id}')" class="p-1.5 rounded-lg text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 transition" title="본문암기 상세">
+                  <i class="fa-solid fa-book-open"></i>
                 </button>
               ` : '')}
               <button onclick="App.openRescheduleModal('${test.id}')" class="p-1.5 rounded-lg text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 transition" title="시험 일정 이동">
@@ -4713,7 +4713,7 @@ const App = {
         }
       } else {
         scope = textMemorizeMode === 'FULL_SENTENCE'
-          ? (textMemorizeDescriptiveOnly ? '본문암기 핵심 서술형 대비 영작 테스트' : '본문암기 문장 전체 영작(서술형) 테스트')
+          ? (textMemorizeDescriptiveOnly ? '본문암기 서술형 대비 엄선 영작 테스트' : '본문암기 문장 전체 영작(서술형) 테스트')
           : '본문암기 빈칸 채우기 테스트';
       }
     }
@@ -8732,7 +8732,8 @@ const App = {
 
   getAllTextMemorizePassages() {
     const ybmPassages = (typeof YBM_ENGLISH2_PASSAGES !== 'undefined') ? YBM_ENGLISH2_PASSAGES : [];
-    return ybmPassages;
+    const mockPassages = (typeof MOCK_EXAM_PASSAGES !== 'undefined') ? MOCK_EXAM_PASSAGES : [];
+    return ybmPassages.concat(mockPassages);
   },
 
   onTextMemorizeBookChange(bookName) {
@@ -8803,8 +8804,8 @@ const App = {
               const sentenceCount = p.sentences.length;
               const descCount = p.sentences.filter(s => s.isDescriptiveTarget).length;
               const badgeText = isDescOnly
-                ? `<span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 font-black">서술형 대비 ${descCount}문장</span>`
-                : `<span class="text-slate-500 font-semibold">총 ${sentenceCount}문장</span> <span class="text-violet-600 font-bold ml-1">(서술형 ${descCount})</span>`;
+                ? `<span class="px-1.5 py-0.5 rounded bg-violet-100 text-violet-800 font-black">서술형 대비 엄선 ${descCount}문장</span>`
+                : `<span class="text-slate-500 font-semibold">총 ${sentenceCount}문장</span> <span class="text-violet-600 font-bold ml-1">(엄선 ${descCount})</span>`;
 
               return `
                 <label class="flex items-start gap-2 p-2.5 rounded-lg border ${isChecked ? 'bg-indigo-50/80 border-indigo-300 text-indigo-950 font-bold' : 'bg-slate-50/50 border-slate-200 text-slate-700 font-medium'} hover:bg-indigo-50 transition cursor-pointer text-xs">
@@ -8864,7 +8865,7 @@ const App = {
       if (isDescOnly) {
         badge.innerText = `${checked.length}개 지문 선택됨 (서술형 엄선 ${descSentences}문장)`;
       } else {
-        badge.innerText = `${checked.length}개 지문 선택됨 (총 ${totalSentences}문장 / 서술형 ${descSentences}문장)`;
+        badge.innerText = `${checked.length}개 지문 선택됨 (총 ${totalSentences}문장 / 서술형 대비 엄선 ${descSentences}문장)`;
       }
     }
   },
@@ -8969,7 +8970,7 @@ const App = {
       ? matchedPassages.reduce((acc, p) => acc + p.sentences.filter(s => s.isDescriptiveTarget).length, 0)
       : matchedPassages.reduce((acc, p) => acc + (p.sentences?.length || 0), 0);
 
-    document.getElementById('tmScheduleStudentBadge').innerText = student ? `${student.name} 학생 · ${isDescriptiveOnly ? '서술형 대비 본문암기' : '본문암기'}` : '본문암기 테스트';
+    document.getElementById('tmScheduleStudentBadge').innerText = student ? `${student.name} 학생 · ${isDescriptiveOnly ? '서술형 대비 엄선 본문암기' : '본문암기'}` : '본문암기 테스트';
     document.getElementById('tmScheduleTitle').innerText = test.title || '본문암기 테스트';
 
     let statusBadge = { class: 'bg-blue-100 text-blue-800 border border-blue-200', label: '시험 대기' };
@@ -9037,13 +9038,6 @@ const App = {
               <i class="fa-solid fa-pen-to-square"></i> 전체 수정
             </button>
           </div>
-          <!-- 본문암기 시험지 형태로 보기 (관리자용) -->
-          <button type="button" onclick="App.viewTextMemorizeExamPaper('${test.id}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
-            <i class="fa-solid fa-file-lines"></i> 본문암기 시험지 형태로 보기 (인쇄 및 정답·해설)
-          </button>
-          <button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}')" class="w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex items-center justify-center gap-1.5 border border-indigo-200 cursor-pointer shadow-2xs">
-            <i class="fa-solid fa-book-open-reader text-indigo-600"></i> 본문 암기학습 미리보기 (학생 모드)
-          </button>
         </div>
       `;
     } else {
@@ -9104,12 +9098,6 @@ const App = {
       } else if (timeStatus.status === 'NOT_STARTED') {
         actionButtonHtml = `
           <div class="space-y-2 pt-2">
-            <button type="button" onclick="App.viewTextMemorizeExamPaper('${test.id}')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
-              <i class="fa-solid fa-file-lines"></i> 출제 문항 시험지로 미리보기
-            </button>
-            <button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}')" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition shadow-md shadow-indigo-200 flex items-center justify-center gap-2 cursor-pointer">
-              <i class="fa-solid fa-graduation-cap"></i> 시험 전 본문 미리 외우기 (암기학습)
-            </button>
             <button disabled class="w-full py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 text-xs font-bold flex items-center justify-center gap-2 cursor-not-allowed">
               <i class="fa-solid fa-lock"></i> 시험 응시: ${timeStatus.label}
             </button>
@@ -9119,12 +9107,6 @@ const App = {
       } else if (timeStatus.status === 'EXPIRED') {
         actionButtonHtml = `
           <div class="space-y-2 pt-2">
-            <button type="button" onclick="App.viewTextMemorizeExamPaper('${test.id}')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
-              <i class="fa-solid fa-file-lines"></i> 출제 문항 시험지로 보기
-            </button>
-            <button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}')" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition shadow-md shadow-indigo-200 flex items-center justify-center gap-2 cursor-pointer">
-              <i class="fa-solid fa-book-open-reader"></i> 본문 자유 암기학습
-            </button>
             <button disabled class="w-full py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 text-xs font-bold flex items-center justify-center gap-2 cursor-not-allowed">
               <i class="fa-solid fa-clock"></i> 응시 시간이 종료되었습니다
             </button>
@@ -9134,12 +9116,6 @@ const App = {
       } else {
         actionButtonHtml = `
           <div class="space-y-2 pt-2">
-            <button type="button" onclick="App.viewTextMemorizeExamPaper('${test.id}')" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
-              <i class="fa-solid fa-file-lines"></i> 출제 문항 시험지로 미리보기
-            </button>
-            <button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}')" class="w-full py-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-2 border-indigo-300 font-black text-sm transition flex items-center justify-center gap-2 cursor-pointer shadow-xs">
-              <i class="fa-solid fa-graduation-cap text-indigo-600"></i> 본문 미리 외우기 (암기학습)
-            </button>
             <button type="button" onclick="App.closeTextMemorizeScheduleModal(); App.startTextMemorizeExam('${test.id}', ${test.studentId})" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm transition shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 cursor-pointer">
               <i class="fa-solid fa-play"></i> 본문암기 테스트 시작하기 (${totalSentences}문장)
             </button>
@@ -9261,7 +9237,7 @@ const App = {
       if (test.title && (test.title.includes('2과') || (test.scope && test.scope.includes('2과')))) {
         matchedPassages = allPassages.filter(p => p.id === 'ybm2_l2_all' || p.lesson === 2);
       } else if (test.title && (test.title.includes('모의고사') || (test.scope && test.scope.includes('모의고사')))) {
-        matchedPassages = allPassages.filter(p => p.book && p.book.includes('인천학평'));
+        matchedPassages = allPassages.filter(p => p.book && (p.book.includes('인천학평') || p.book.includes('29~40')));
       } else {
         matchedPassages = allPassages.filter(p => p.id === 'ybm2_l1_all' || p.lesson === 1);
       }
@@ -9321,7 +9297,7 @@ const App = {
     });
 
     if (examSentences.length === 0) {
-      this.toast('선택된 범위에 서술형 대비 문장이 없습니다.', 'warning');
+      this.toast('선택된 범위에 서술형 대비 엄선 문장이 없습니다.', 'warning');
       return;
     }
 
@@ -10035,7 +10011,7 @@ const App = {
           <span class="text-xs px-2.5 py-0.5 rounded-full ${isFullSentence ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800'} font-bold">
             ${isFullSentence ? '문장 전체 영작' : '빈칸 채우기'}
           </span>
-          ${isDescriptiveOnly ? '<span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold border border-amber-300">★ 서술형 대비</span>' : ''}
+          ${isDescriptiveOnly ? '<span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold border border-amber-300">★ 서술형 대비 엄선</span>' : ''}
           <span class="text-xs text-slate-500 font-medium">${this.escapeHtml(studentName)} 학생 ${existingResult ? `· <strong class="${existingResult.passed ? 'text-emerald-600' : 'text-rose-600'}">${existingResult.score}점 (${existingResult.passed ? 'PASS 통과' : '불합격'})</strong>` : '· (미응시 시험지)'}</span>
         </div>
       `;
@@ -10066,7 +10042,7 @@ const App = {
               </span>
               ${isDescriptiveOnly ? `
                 <span class="px-2.5 py-1 rounded-md bg-amber-500 text-white text-xs font-black shadow-xs">
-                  <i class="fa-solid fa-star mr-1"></i>서술형 대비 핵심 문장 엄선 (${examSentences.length}문항)
+                  <i class="fa-solid fa-star mr-1"></i>서술형 대비 엄선 (${examSentences.length}문항)
                 </span>
               ` : `
                 <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">
@@ -10235,7 +10211,7 @@ const App = {
                 <span class="font-black text-xs sm:text-sm text-slate-800">문항 ${sIdx + 1}</span>
                 ${s.isDescriptiveTarget ? `
                   <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300">
-                    <i class="fa-solid fa-star text-amber-500 mr-1"></i>서술형 대비 핵심
+                    <i class="fa-solid fa-star text-amber-500 mr-1"></i>서술형 대비 엄선
                   </span>
                 ` : ''}
               </div>
@@ -10305,7 +10281,7 @@ const App = {
                 <span class="font-black text-xs sm:text-sm text-slate-800">문항 ${sIdx + 1}</span>
                 ${s.isDescriptiveTarget ? `
                   <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300">
-                    <i class="fa-solid fa-star text-amber-500 mr-1"></i>서술형 대비 핵심
+                    <i class="fa-solid fa-star text-amber-500 mr-1"></i>서술형 대비 엄선
                   </span>
                 ` : ''}
               </div>
@@ -10607,7 +10583,7 @@ const App = {
         const descBadge = document.createElement('span');
         descBadge.id = 'tmStudyDescOnlyBadge';
         descBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300';
-        descBadge.innerHTML = '<i class="fa-solid fa-star text-amber-500 mr-1"></i>서술형 대비 문장만';
+        descBadge.innerHTML = '<i class="fa-solid fa-star text-amber-500 mr-1"></i>서술형 대비 엄선 문장만';
         badgeEl.parentNode.insertBefore(descBadge, badgeEl.nextSibling);
       }
     }
