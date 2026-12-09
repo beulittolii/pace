@@ -287,7 +287,7 @@ const App = {
         const activeTag = document.activeElement ? document.activeElement.tagName : '';
         const tmStudy = this.state.textMemorizeStudy;
         if (tmStudy) {
-          if (tmStudy.viewMode === 'card' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+          if (tmStudy.viewMode === 'card' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && !e.ctrlKey && !e.metaKey && !e.altKey) {
             if (tmStudy.isMasteryFinished) {
               if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
                 e.preventDefault();
@@ -309,9 +309,21 @@ const App = {
                 e.preventDefault();
                 this.tmStudyMarkSentence(true);
                 return;
-              } else if (e.key === ' ' || e.key === 'Spacebar') {
+              } else if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
                 e.preventDefault();
                 this.tmStudyFlipCard();
+                return;
+              } else if (e.key === 's' || e.key === 'S' || e.key === 'ㄴ') {
+                const cur = tmStudy.flashcardDeck && tmStudy.flashcardDeck[tmStudy.cardIndex];
+                if (cur) { e.preventDefault(); this.speakSentence(cur.en); }
+                return;
+              } else if (e.key === 'h' || e.key === 'H' || e.key === 'ㅗ') {
+                e.preventDefault();
+                this.toggleTmStudyCardHint();
+                return;
+              } else if (e.key === 'd' || e.key === 'D' || e.key === 'ㅇ') {
+                e.preventDefault();
+                this.toggleTmStudyCardDirection();
                 return;
               }
             }
@@ -10633,6 +10645,7 @@ const App = {
   },
 
   onTmStudyPassageChange(passageId) {
+    document.getElementById('tmStudyPassageSelect')?.blur();
     const ts = this.state.textMemorizeStudy;
     if (!ts) return;
     ts.selectedPassageId = passageId;
@@ -10748,11 +10761,6 @@ const App = {
             <i class="fa-solid fa-lightbulb text-amber-500"></i>
             <span>${ts.showCardHint ? '힌트 켜짐' : '단어 힌트'}</span>
           </button>
-        </div>
-        <div class="text-[11px] font-medium text-slate-400 hidden sm:flex items-center gap-2">
-          <span><kbd class="px-1 py-0.5 rounded bg-slate-200 text-slate-700 font-mono text-[10px]">Space</kbd> 뒤집기</span>
-          <span><kbd class="px-1 py-0.5 rounded bg-slate-200 text-slate-700 font-mono text-[10px]">1</kbd> 모르는 문장</span>
-          <span><kbd class="px-1 py-0.5 rounded bg-slate-200 text-slate-700 font-mono text-[10px]">2</kbd> 외운 문장</span>
         </div>
       `;
     } else if (ts.viewMode === 'mask') {
@@ -10956,131 +10964,47 @@ const App = {
       // 학습 진행 중 카드
       const currentSentence = ts.flashcardDeck[ts.cardIndex] || ts.flashcardDeck[0];
       const isKoToEn = ts.cardDirection === 'ko_to_en';
-
-      // 힌트 계산: 첫 단어 2개
+      const flipped = Boolean(ts.isCardFlipped);
       const words = currentSentence.en.trim().split(/\s+/);
       const hintText = words.slice(0, Math.min(2, words.length)).join(' ') + ' ...';
+      const front = isKoToEn ? currentSentence.ko : currentSentence.en;
+      const back = isKoToEn ? currentSentence.en : currentSentence.ko;
+      const frontLabel = isKoToEn ? '한글' : '영어';
+      const backLabel = isKoToEn ? '영어' : '한글';
+      const frontCls = isKoToEn ? 'tms-text-ko' : 'tms-text-en';
+      const backCls = isKoToEn ? 'tms-text-en' : 'tms-text-ko';
+      const pct = ((ts.cardIndex + 1) / ts.flashcardDeck.length) * 100;
 
       container.innerHTML = `
-        <div class="max-w-xl mx-auto py-2 space-y-4">
-          <!-- 상단 진행도 및 카운터 -->
-          <div class="p-3 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-            <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-black text-xs shadow-2xs">
-                  ${ts.round}회차
-                </span>
-                <span class="font-bold text-slate-700">
-                  문장 <strong>${ts.cardIndex + 1}</strong> / ${ts.flashcardDeck.length}
-                </span>
-                <span class="text-[11px] font-semibold text-slate-400">(${this.escapeHtml(currentSentence.partTitle)})</span>
-              </div>
-              <div class="flex items-center gap-3 font-bold">
-                <span class="text-rose-600 flex items-center gap-1">
-                  <i class="fa-solid fa-circle-xmark text-xs"></i>
-                  <span>모르는 문장</span>
-                  <strong class="px-1.5 py-0.2 rounded-md bg-rose-100 text-rose-700 text-xs">${ts.unknownSentences.length}</strong>
-                </span>
-                <span class="text-emerald-600 flex items-center gap-1">
-                  <i class="fa-solid fa-circle-check text-xs"></i>
-                  <span>외운 문장</span>
-                  <strong class="px-1.5 py-0.2 rounded-md bg-emerald-100 text-emerald-700 text-xs">${ts.knownSentences.length}</strong>
-                </span>
-              </div>
-            </div>
-
-            <!-- 프로그레스 바 -->
-            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-              <div class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: ${((ts.cardIndex + 1) / ts.flashcardDeck.length) * 100}%"></div>
-            </div>
+        <div class="tms-wrap">
+          <div class="tms-progress">
+            <span class="tms-progress-text">${ts.round}회차 · <strong>${ts.cardIndex + 1}</strong> / ${ts.flashcardDeck.length}</span>
+            <span class="tms-progress-part">${this.escapeHtml(currentSentence.partTitle)}</span>
+            <div class="tms-bar"><div class="tms-bar-fill" style="width:${pct}%"></div></div>
           </div>
 
-          <!-- 대형 플래시카드 본체 -->
-          <div onclick="App.tmStudyFlipCard()" class="min-h-[220px] sm:min-h-[260px] p-5 sm:p-7 rounded-3xl border-2 ${ts.isCardFlipped ? 'border-indigo-400 bg-gradient-to-b from-indigo-50/50 to-white' : 'border-slate-200 bg-white'} shadow-lg hover:shadow-xl transition-all cursor-pointer flex flex-col items-center justify-between text-center space-y-3 group select-none">
-            <div class="flex items-center justify-between w-full">
-              <span class="text-xs font-black text-indigo-500 font-mono bg-indigo-50 px-3 py-1 rounded-full">#${String(ts.cardIndex + 1).padStart(2, '0')}</span>
-              <span class="text-xs font-bold text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-full">${currentSentence.wordCount}단어</span>
-            </div>
-
-            <!-- 메인 텍스트 영역 (앞면/뒷면) -->
-            <div class="space-y-3 my-auto w-full">
-              ${isKoToEn ? `
-                <!-- 한글 보고 영어 연상 모드 -->
-                ${ts.isCardFlipped ? `
-                  <div class="space-y-2 animate-fade-in">
-                    <h3 class="text-lg sm:text-2xl font-black text-slate-900 leading-relaxed tracking-tight text-left sm:text-center">${this.escapeHtml(currentSentence.en)}</h3>
-                    <p class="text-xs sm:text-sm font-semibold text-slate-500 pt-2 border-t border-slate-100 text-left sm:text-center">${this.escapeHtml(currentSentence.ko)}</p>
-                  </div>
-                ` : `
-                  <div class="space-y-2">
-                    <h3 class="text-base sm:text-xl font-black text-indigo-950 leading-relaxed text-left sm:text-center">${this.escapeHtml(currentSentence.ko)}</h3>
-                    ${ts.showCardHint ? `
-                      <div class="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-mono font-bold inline-block">
-                        💡 힌트: ${this.escapeHtml(hintText)}
-                      </div>
-                    ` : ''}
-                  </div>
-                `}
+          <div class="tms-card ${flipped ? 'is-flipped' : ''}" onclick="App.tmStudyFlipCard()" role="button" tabindex="-1">
+            <div class="tms-card-label">${flipped ? backLabel : frontLabel}</div>
+            <div class="tms-card-body">
+              ${flipped ? `
+                <p class="tms-main ${backCls}">${this.escapeHtml(back)}</p>
+                <p class="tms-sub ${frontCls}">${this.escapeHtml(front)}</p>
               ` : `
-                <!-- 영어 보고 한글 연상 모드 -->
-                ${ts.isCardFlipped ? `
-                  <div class="space-y-2 animate-fade-in">
-                    <h3 class="text-base sm:text-xl font-black text-indigo-950 leading-relaxed text-left sm:text-center">${this.escapeHtml(currentSentence.ko)}</h3>
-                    <p class="text-xs sm:text-sm font-bold text-slate-600 pt-2 border-t border-slate-100 text-left sm:text-center">${this.escapeHtml(currentSentence.en)}</p>
-                  </div>
-                ` : `
-                  <div class="space-y-2">
-                    <h3 class="text-lg sm:text-2xl font-black text-slate-900 leading-relaxed tracking-tight text-left sm:text-center">${this.escapeHtml(currentSentence.en)}</h3>
-                  </div>
-                `}
+                <p class="tms-main ${frontCls}">${this.escapeHtml(front)}</p>
+                ${ts.showCardHint && isKoToEn ? `<p class="tms-hint">힌트: ${this.escapeHtml(hintText)}</p>` : ''}
               `}
             </div>
-
-            <!-- 하단 안내 & 발음 버튼 -->
-            <div class="w-full pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-              <button type="button" onclick="App.speakSentence('${this.escapeHtml(currentSentence.en)}'); event.stopPropagation();" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-2xs">
-                <i class="fa-solid fa-volume-high text-indigo-600"></i>
-                <span>발음 듣기</span>
-              </button>
-              <div class="text-[11px] font-bold text-slate-400 group-hover:text-indigo-600 transition flex items-center gap-1">
-                <i class="fa-solid fa-hand-pointer text-xs animate-bounce"></i>
-                <span>${ts.isCardFlipped ? '카드를 클릭하면 가려집니다' : '카드를 클릭하거나 Space를 누르면 뒤집힙니다'}</span>
-              </div>
+            <div class="tms-card-foot">
+              <button type="button" onclick="event.stopPropagation(); App.speakSentence('${this.escapeHtml(currentSentence.en)}')" class="tms-ghost-btn">발음 듣기 <kbd>S</kbd></button>
+              <span class="tms-card-tip">${flipped ? '카드를 누르면 다시 가려집니다' : '카드를 누르거나 Space'}</span>
             </div>
           </div>
 
-          <!-- 아는문장 / 뒤집기 / 모르는문장 액션 버튼 -->
-          <div class="grid grid-cols-3 gap-2 sm:gap-3">
-            <button
-              type="button"
-              onclick="App.tmStudyMarkSentence(false)"
-              class="py-3.5 px-3 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 text-rose-700 font-black text-xs sm:text-sm transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 shadow-xs cursor-pointer group"
-            >
-              <i class="fa-solid fa-circle-xmark text-rose-500 text-base group-hover:scale-110 transition-transform"></i>
-              <span>모르는 문장</span>
-              <kbd class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-rose-200/80 text-rose-800 text-[10px] font-mono">← / 1</kbd>
-            </button>
-
-            <button
-              type="button"
-              onclick="App.tmStudyFlipCard()"
-              class="py-3.5 px-3 rounded-2xl ${ts.isCardFlipped ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-200 shadow-md'} font-black text-xs sm:text-sm transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 cursor-pointer"
-            >
-              <i class="fa-solid fa-rotate text-sm"></i>
-              <span>${ts.isCardFlipped ? '문장 가리기' : '원문 보기'}</span>
-              <kbd class="hidden sm:inline-block px-1.5 py-0.5 rounded ${ts.isCardFlipped ? 'bg-slate-300 text-slate-800' : 'bg-indigo-700 text-white/90'} text-[10px] font-mono">Space</kbd>
-            </button>
-
-            <button
-              type="button"
-              onclick="App.tmStudyMarkSentence(true)"
-              class="py-3.5 px-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-700 font-black text-xs sm:text-sm transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 shadow-xs cursor-pointer group"
-            >
-              <i class="fa-solid fa-circle-check text-emerald-500 text-base group-hover:scale-110 transition-transform"></i>
-              <span>외운 문장</span>
-              <kbd class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-emerald-200/80 text-emerald-800 text-[10px] font-mono">→ / 2</kbd>
-            </button>
+          <div class="tms-actions">
+            <button type="button" onclick="App.tmStudyMarkSentence(false)" class="tms-btn tms-btn-no">모르겠어요 <kbd>←</kbd></button>
+            <button type="button" onclick="App.tmStudyMarkSentence(true)" class="tms-btn tms-btn-yes">외웠어요 <kbd>→</kbd></button>
           </div>
+          <p class="tms-keys"><kbd>Space</kbd> 뒤집기 · <kbd>←</kbd> <kbd>1</kbd> 모르겠어요 · <kbd>→</kbd> <kbd>2</kbd> 외웠어요 · <kbd>H</kbd> 힌트 · <kbd>D</kbd> 방향 전환</p>
         </div>
       `;
       return;
@@ -11466,19 +11390,8 @@ const App = {
     let leftInfo = '';
     if (ts.viewMode === 'card') {
       leftInfo = `
-        <div class="flex items-center gap-2 text-xs flex-wrap min-w-0">
-          <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-black text-xs shadow-2xs">${ts.round}회차</span>
-          <span class="text-slate-600 font-bold hidden sm:inline">문장 ${ts.cardIndex + 1} / ${ts.flashcardDeck.length}</span>
-          <span class="text-rose-600 font-black text-xs flex items-center gap-1">
-            <i class="fa-solid fa-circle-xmark"></i>
-            <span>모르는 문장</span>
-            <strong class="px-1.5 py-0.2 rounded-md bg-rose-100 text-rose-700">${ts.unknownSentences.length}</strong>
-          </span>
-          <span class="text-emerald-600 font-black text-xs flex items-center gap-1">
-            <i class="fa-solid fa-circle-check"></i>
-            <span>외운 문장</span>
-            <strong class="px-1.5 py-0.2 rounded-md bg-emerald-100 text-emerald-700">${ts.knownSentences.length}</strong>
-          </span>
+        <div class="text-xs font-bold text-slate-600">
+          모르겠어요 <strong>${ts.unknownSentences.length}</strong> · 외웠어요 <strong>${ts.knownSentences.length}</strong>
         </div>
       `;
     } else if (ts.viewMode === 'mask') {

@@ -331,3 +331,34 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 .grammar-study-download svg:last-child{width:16px;height:16px;}
 .grammar-study-download:hover{background:#e5eddd;}.grammar-study-download:focus-visible{outline:3px solid #91ad82;outline-offset:3px;}
 @media(max-width:480px){#detailModalBody .grammar-result-row{padding:16px 12px;gap:10px;}#detailModalBody .grammar-result-action{min-width:74px;}#detailModalBody .grammar-result-score{min-width:62px;}#detailModalBody .grammar-result-score strong{font-size:25px;}}
+
+/* ===== 본문 암기학습 플래시카드 ===== */
+.tms-wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:4px 0}
+.tms-progress{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:#3f4a45}
+.tms-progress-part{color:#7a857f;font-size:12px}
+.tms-bar{flex-basis:100%;height:4px;border-radius:99px;background:#e3e8e2;overflow:hidden}
+.tms-bar-fill{height:100%;background:#174e42;transition:width .25s}
+.tms-card{background:#fff;color:#1b2a25;border:1.5px solid #d6ddd5;border-radius:20px;padding:20px 22px;min-height:260px;display:flex;flex-direction:column;cursor:pointer;transition:background .15s,border-color .15s;box-shadow:0 2px 10px rgba(23,78,66,.06)}
+.tms-card.is-flipped{background:#eef6f0;border-color:#2f7a63}
+.tms-card-label{font-size:11px;font-weight:700;letter-spacing:.04em;color:#5d6a64}
+.tms-card.is-flipped .tms-card-label{color:#1f6650}
+.tms-card-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:14px 0;text-align:center}
+.tms-main{margin:0;font-weight:800;line-height:1.55;color:#14211c}
+.tms-text-en.tms-main{font-size:22px;letter-spacing:-.01em}
+.tms-text-ko.tms-main{font-size:19px}
+.tms-sub{margin:0;padding-top:12px;border-top:1px solid #cfd9d1;font-size:14px;line-height:1.6;color:#4b5852;font-weight:500}
+.tms-hint{margin:0;font-size:13px;color:#8a5a00;font-family:ui-monospace,monospace;font-weight:700}
+.tms-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tms-card-tip{font-size:12px;color:#6b776f}
+.tms-ghost-btn{background:#fff;border:1px solid #cdd6cf;color:#25362f;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.tms-ghost-btn:hover{background:#f1f5f1}
+.tms-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tms-btn{padding:16px 12px;border-radius:16px;font-size:16px;font-weight:800;cursor:pointer;border:2px solid;display:flex;align-items:center;justify-content:center;gap:10px}
+.tms-btn-no{background:#fff3f1;border-color:#e4a399;color:#8f2c1d}
+.tms-btn-no:hover{background:#fde3df}
+.tms-btn-yes{background:#174e42;border-color:#174e42;color:#fff}
+.tms-btn-yes:hover{background:#0f3d33}
+.tms-card kbd,.tms-actions kbd,.tms-keys kbd{display:inline-block;min-width:20px;text-align:center;padding:1px 6px;border-radius:6px;font:600 11px ui-monospace,monospace;background:rgba(0,0,0,.08);color:inherit}
+.tms-btn-yes kbd{background:rgba(255,255,255,.2)}
+.tms-keys{margin:0;text-align:center;font-size:12px;color:#6b776f;line-height:1.9}
+@media(max-width:640px){.tms-keys{display:none}.tms-text-en.tms-main{font-size:19px}}

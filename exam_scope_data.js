@@ -782,6 +782,7 @@ function getExamTextbookPublishers(subjectName, term) {
 // ========================================================
 
 const MOCK_EXAM_PRESETS = [
+  { id: '2025_10_g1', label: '2025년 10월 고1 학력평가', year: 2025, month: '10월', grade: '고1', org: '경기도교육청' },
   // 2026학년도
   { id: '2026_03_g1', label: '2026년 3월 고1 학력평가', year: 2026, month: '3월', grade: '고1', org: '서울시교육청' },
   // 2025학년도

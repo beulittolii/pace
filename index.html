@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <!-- Custom Styles -->
   <link rel="stylesheet" href="style.css?v=20261124_auto_login01" />
-  <link rel="stylesheet" href="pace.css?v=20261113_motion01" />
+  <link rel="stylesheet" href="pace.css?v=20261209_tms01" />
   <style>
     /* 시험지 밑줄: 보라색 선 절대 방지, 시험지 표준 진회색 밑줄 강제 */
     u, .font-exam u, .passage-text u {
@@ -1294,7 +1294,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v2.1.29</p>
+      <p>v2.1.30</p>
     </div>
   </footer>
 
@@ -3044,7 +3044,7 @@
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">시작 번호</label>
               <div class="flex items-center gap-1">
-                <input type="number" id="formExamScopeMockStart" value="20" min="1" max="45" class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 focus:ring-2 focus:ring-sky-500" />
+                <input type="number" id="formExamScopeMockStart" value="29" min="1" max="45" class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 focus:ring-2 focus:ring-sky-500" />
                 <span class="text-xs font-bold text-slate-500">번 부터</span>
               </div>
             </div>
@@ -4274,7 +4274,7 @@
 <script src="wordmaster_highest_data.js?v=20261109_bookorder02"></script>
 <script src="ybm_english2_data.js?v=20261209_desc34"></script>
 <script src="mock_exam_data.js?v=20261209_mock"></script>
-<script src="exam_scope_data.js?v=20261106_cleanup02"></script>
+<script src="exam_scope_data.js?v=20261209_mock1029"></script>
 <script src="science_questions.js?v=20261012_07"></script>
 <script src="weekly_review_logic.js?v=20261110_zero01"></script>
 <script src="grammar_data.js?v=20261113_relative01"></script>
@@ -7545,7 +7545,7 @@ const AcademicManager = {
         mockSection.classList.remove('hidden');
         if (mockSelect && typeof MOCK_EXAM_PRESETS !== 'undefined') {
           mockSelect.innerHTML = MOCK_EXAM_PRESETS.map((m, idx) => `
-            <option value="${m.id}" ${idx === 2 ? 'selected' : ''}>${m.label}</option>
+            <option value="${m.id}" ${m.id === '2025_10_g1' ? 'selected' : ''}>${m.label}</option>
           `).join('') + `<option value="__custom__">+ 모의고사 직접 입력...</option>`;
           this.onMockPresetChange(mockSelect.value);
         }
@@ -7662,7 +7662,7 @@ const AcademicManager = {
       mockTitle = mockSelect.options[mockSelect.selectedIndex]?.text || '모의고사';
     }
 
-    const startNo = parseInt(document.getElementById('formExamScopeMockStart')?.value || '20', 10);
+    const startNo = parseInt(document.getElementById('formExamScopeMockStart')?.value || '29', 10);
     const endNo = parseInt(document.getElementById('formExamScopeMockEnd')?.value || '40', 10);
     const teacherName = document.getElementById('formExamScopeMockTeacher')?.value.trim() || '';
 
