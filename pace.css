@@ -473,7 +473,7 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
   .pace-dialog-heading{padding:16px clamp(16px,2.5vw,30px)!important;gap:12px}
   .pace-dialog-heading h3{font-size:21px!important}
   .pace-dialog-heading>div{min-width:0}
-  .pace-dialog-body{padding:20px clamp(16px,2.5vw,30px)!important}
+  .pace-dialog-body:not(form){padding:20px clamp(16px,2.5vw,30px)!important}
   .pace-dialog-footer{padding:12px clamp(16px,2.5vw,30px)!important}
 }
 #adminTestFormModal>.pace-dialog-shell{max-width:1160px}
@@ -517,6 +517,7 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 }
 #textMemorizeResultModal{background:var(--pace-paper);overflow-y:auto;overscroll-behavior:contain}
 #tmResultContent{width:min(1120px,calc(100% - 32px));margin:auto;padding-top:clamp(24px,4vw,52px)}
+:is(#tmResultContent,#practiceTestContent) .grammar-result-heading h1{word-break:keep-all;text-wrap:balance;overflow-wrap:anywhere}
 #practiceTestView:has(#practiceTestContent>.grammar-result-page)>div:first-child{display:none}
 #practiceTestContent>.grammar-result-page{margin:0 auto;max-width:1120px}
 #tmResultWrongList,#practiceReview{overflow-wrap:anywhere}

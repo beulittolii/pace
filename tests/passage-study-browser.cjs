@@ -223,6 +223,7 @@ async function check(browser, width) {
   const form=page.locator('#adminTestFormModal form');
   const formWidth=await form.evaluate(el=>el.parentElement.clientWidth);
   assert.ok(width<1000 || formWidth>=1000,`시험 등록 창 ${formWidth}px`);
+  assert.equal(await form.evaluate(e=>getComputedStyle(e).paddingLeft),'0px');
   await form.locator('[value="TEXT_MEMORIZE"]').check();
   assert.ok(!await form.locator('#formVocabSetSection').isVisible());
   const layout=await form.evaluate(el=>{
@@ -233,6 +234,17 @@ async function check(browser, width) {
   await form.locator('button[type=submit]').click({trial:true});
   await form.getByText('취소',{exact:true}).click();
   await page.locator('#adminTestFormModal').waitFor({state:'hidden'});
+  await page.evaluate(()=>App.openEditTestModal('test_7'));
+  await form.locator('[value="VOCAB"]').check();
+  assert.ok(!await form.locator('#formTextMemorizeSection').isVisible());
+  await form.getByText('취소',{exact:true}).click();
+  await page.locator('#adminTestFormModal').waitFor({state:'hidden'});
+  await page.evaluate(()=>App.openEditTestModal('test_7'));
+  assert.ok(!await form.locator('#formVocabSetSection').isVisible());
+  assert.ok(await form.locator('#formTextMemorizeSection').isVisible());
+  assert.equal(await form.locator('.pace-dialog-footer').evaluate(e=>getComputedStyle(e).flexShrink),'0');
+  await form.getByText('취소',{exact:true}).click();
+  await page.locator('#adminTestFormModal').waitFor({state:'hidden'});
   const result=page.locator('#textMemorizeResultModal');
   for(const [mode,passed,score,correct] of [['FULL_SENTENCE',true,50,1],['BLANK',false,50,1],['BLANK',true,100,2]]){
     await page.evaluate(({mode,passed,score,correct})=>{
@@ -240,6 +252,8 @@ async function check(browser, width) {
         wrongList:correct===2?[]:[{userAns:'x'.repeat(400),correctEn:'A',correctWord:'B',ko:'가'}]},'test_7',7);
     },{mode,passed,score,correct});
     assert.match(await result.innerText(),/본문암기 테스트를 마쳤어요\./);
+    assert.equal(await result.locator('h1').evaluate(e=>getComputedStyle(e).wordBreak),'keep-all');
+    if(mode==='FULL_SENTENCE')assert.equal(await result.locator('.grammar-result-score-track span').getAttribute('title'),'통과 기준 오답 1개 이하');
     assert.equal(await result.locator('.grammar-completion-verdict').innerText(),passed?'PASS':'FAIL');
     assert.equal(await result.locator('.vocab-single-result').evaluate(e=>getComputedStyle(e).backgroundColor),passed?'rgb(20, 62, 53)':'rgb(115, 58, 59)');
     assert.match(await result.locator('.grammar-result-panel-bottom').innerText(),mode==='FULL_SENTENCE'?/오답 1개 이하/:/80점 이상/);
