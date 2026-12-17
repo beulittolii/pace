@@ -375,7 +375,7 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 .tms-btn-ghost:disabled{opacity:.4;cursor:not-allowed}
 
 /* 본문 암기학습 */
-#tmStudyModalFooter{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#tmStudyModalFooter,.tms-spoken{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #textMemorizeStudyModal:not(.hidden){position:fixed;inset:0;display:grid;place-items:center;z-index:50;background:#122b28a6}
 #textMemorizeStudyModal>.pace-dialog-shell{
   --accent:#176b65;--soft:#f1f5f3;--edge:clamp(16px,4vw,32px);

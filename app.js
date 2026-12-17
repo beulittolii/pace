@@ -10970,6 +10970,8 @@ const App = {
       const back = isKoToEn ? currentSentence.en : currentSentence.ko;
       const frontCls = isKoToEn ? 'tms-text-ko' : 'tms-text-en';
       const backCls = isKoToEn ? 'tms-text-en' : 'tms-text-ko';
+      const questionLang = isKoToEn ? 'ko' : 'en';
+      const answerLang = isKoToEn ? 'en' : 'ko';
       const pct = ((ts.cardIndex + 1) / ts.flashcardDeck.length) * 100;
 
       container.innerHTML = `
@@ -10981,12 +10983,13 @@ const App = {
           </div>
 
           <div class="tms-card ${flipped ? 'is-flipped' : ''}" onclick="App.tmStudyFlipCard()" role="button" tabindex="0">
+            <span class="tms-spoken">${flipped === isKoToEn ? '영어' : '한글'} ${flipped ? '정답' : '질문'}</span>
             <div class="tms-card-body">
               ${flipped ? `
-                <p class="tms-main ${backCls}">${this.escapeHtml(back)}</p>
-                <p class="tms-sub ${frontCls}">${this.escapeHtml(front)}</p>
+                <p lang="${answerLang}" class="tms-main ${backCls}">${this.escapeHtml(back)}</p>
+                <p lang="${questionLang}" class="tms-sub ${frontCls}">${this.escapeHtml(front)}</p>
               ` : `
-                <p class="tms-main ${frontCls}">${this.escapeHtml(front)}</p>
+                <p lang="${questionLang}" class="tms-main ${frontCls}">${this.escapeHtml(front)}</p>
                 ${ts.showCardHint ? `<p class="tms-hint">힌트: ${this.escapeHtml(isKoToEn ? hintText : back.split(/\s+/)[0] + ' …')}</p>` : ''}
               `}
             </div>
@@ -11322,8 +11325,10 @@ const App = {
   tmStudyFlipCard() {
     const ts = this.state.textMemorizeStudy;
     if (!ts) return;
+    const restoreFocus = document.activeElement?.matches('#tmStudyModalBody .tms-card');
     ts.isCardFlipped = !ts.isCardFlipped;
     this.renderTmStudyContent();
+    if (restoreFocus) document.querySelector('#tmStudyModalBody .tms-card')?.focus({preventScroll:true});
   },
 
   tmStudyMarkSentence(isKnown) {

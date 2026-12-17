@@ -36,6 +36,8 @@ async function check(browser, width) {
   for (const mode of ['Mask','Scramble','Practice','Card']) {
     await modal.locator(`#tmStudyMode${mode}Btn`).click();
     assert.equal(await page.evaluate(()=>App.state.textMemorizeStudy.viewMode),mode.toLowerCase());
+    if (mode==='Mask') assert.doesNotMatch(await modal.locator('.tms-tools').innerText(),/단어 힌트/);
+    if (mode==='Practice') assert.match(await modal.locator('.tms-progress').innerText(),/1 \/ 2/);
     await search.fill('small');
     await search.press('ArrowRight');
     assert.ok(await search.evaluate(el=>el===document.activeElement));
@@ -47,8 +49,11 @@ async function check(browser, width) {
   await modal.getByText('단어 힌트').click();
   assert.match(await modal.locator('.tms-hint').innerText(),/Small habits/);
   await modal.getByText('한글 → 영어').click();
+  assert.match(await modal.locator('.tms-card').ariaSnapshot(),/영어 질문.*Small habits/);
   assert.match(await modal.locator('.tms-main').innerText(),/Small habits/);
-  await modal.locator('.tms-card').click();
+  await modal.locator('.tms-card').press('Space');
+  assert.match(await modal.locator('.tms-card').ariaSnapshot(),/한글 정답.*작은 습관/);
+  assert.ok(await modal.locator('.tms-card').evaluate(el=>el===document.activeElement));
   assert.match(await modal.locator('.tms-main').innerText(),/작은 습관/);
   await modal.locator('.tms-btn-yes').click();
   assert.match(await modal.locator('.tms-main').innerText(),/Long sentence/);
