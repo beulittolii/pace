@@ -1,0 +1,77 @@
+const {chromium} = require('playwright');
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+
+async function check(browser, width) {
+  const page = await browser.newPage({viewport:{width,height:800}});
+  page.setDefaultTimeout(3000);
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route('**/*', route => route.abort());
+  await page.setContent(fs.readFileSync('index.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''));
+  for (const path of ['style.css','pace.css']) await page.addStyleTag({content:fs.readFileSync(path,'utf8').replace(/^@import.*$/gm,'')});
+  await page.addStyleTag({content:'.hidden{display:none!important} *{box-sizing:border-box}'});
+  await page.addScriptTag({path:'app.js'});
+  await page.evaluate(() => {
+    document.getElementById('initialLoadingSkeleton')?.remove();
+    window.AppData = { getTests: () => [{id:'demo',studentId:7,title:'Lesson 3',textMemorizeMode:'FULL_SENTENCE'}], getTextMemorizeResult:()=>null };
+    App.getAllTextMemorizePassages = () => [{id:'one',partTitle:'Lesson 3 · Part 1',sentences:[
+      {en:'Small habits can make a big difference.',ko:'작은 습관이 모이면 큰 변화를 만들 수 있다.'},
+      {en:'Long sentence. '.repeat(45),ko:'긴 문장입니다.'}
+    ]}];
+    App.bindEvents();
+    App.openTextMemorizeStudyModal('demo');
+  });
+  const modal = page.locator('#textMemorizeStudyModal');
+  const more = modal.locator('#tmStudyMore summary');
+  assert.equal(await more.count(),1,'시험 더보기 메뉴');
+  assert.equal(await modal.locator('#tmStudyMore[open]').count(),0);
+  await more.click();
+  assert.ok(await modal.getByText('시험 응시하기').isVisible());
+  await page.keyboard.press('Escape');
+  assert.ok(await modal.isVisible());
+  assert.ok(!await modal.getByText('시험 응시하기').isVisible());
+  const search = modal.locator('#tmStudySearchInput');
+  assert.ok(await modal.locator('#tmStudyModalFooter').evaluate(el=>el.offsetHeight<=1));
+  for (const mode of ['Mask','Scramble','Practice','Card']) {
+    await modal.locator(`#tmStudyMode${mode}Btn`).click();
+    assert.equal(await page.evaluate(()=>App.state.textMemorizeStudy.viewMode),mode.toLowerCase());
+    await search.fill('small');
+    await search.press('ArrowRight');
+    assert.ok(await search.evaluate(el=>el===document.activeElement));
+    assert.ok(await modal.locator('#tmStudyModalBody').evaluate(el=>el.scrollWidth<=el.clientWidth));
+    await search.fill('no match');
+    assert.equal(await modal.locator('#tmStudySubToolbar button:visible').count(),0);
+    await search.fill('');
+  }
+  await modal.getByText('단어 힌트').click();
+  assert.match(await modal.locator('.tms-hint').innerText(),/Small habits/);
+  await modal.getByText('한글 → 영어').click();
+  assert.match(await modal.locator('.tms-main').innerText(),/Small habits/);
+  await modal.locator('.tms-card').click();
+  assert.match(await modal.locator('.tms-main').innerText(),/작은 습관/);
+  await modal.locator('.tms-btn-yes').click();
+  assert.match(await modal.locator('.tms-main').innerText(),/Long sentence/);
+  assert.ok(await modal.locator('.pace-dialog-shell').evaluate(el=>el.scrollWidth<=el.clientWidth && el.clientWidth<=innerWidth));
+  await modal.locator('.tms-btn-yes').click();
+  assert.equal(await modal.getByText(/응시하기/).count(),1);
+  await more.click();
+  await page.evaluate(()=>App.openTextMemorizeStudyModal('demo'));
+  assert.equal(await modal.locator('#tmStudyMore[open]').count(),0);
+  await page.evaluate(()=>App.openTextMemorizeStudyModal('missing'));
+  assert.ok(!await more.isVisible());
+  await page.evaluate(()=>App.openTextMemorizeStudyModal('demo'));
+  await more.click();
+  await modal.getByText('시험 응시하기').click();
+  await modal.waitFor({state:'hidden'});
+  assert.ok(await page.locator('#textMemorizeExamModal').isVisible());
+  assert.ok(!await page.locator('#textMemorizeScheduleModal').isVisible());
+  assert.deepEqual(errors,[]);
+  console.log(`${width}px OK`);
+  await page.close();
+}
+(async()=>{
+  const browser = await chromium.launch(fs.existsSync(chromium.executablePath())?{}:{channel:'chrome'});
+  try { for(const width of [1280,375]) await check(browser,width); }
+  finally { await browser.close(); }
+})();

@@ -143,6 +143,10 @@ const App = {
   restoreSession() { return false; },
 
   bindEvents() {
+    const studyMore = document.getElementById('tmStudyMore');
+    document.addEventListener('click', event => {
+      if (studyMore?.open && !studyMore.contains(event.target)) studyMore.open = false;
+    }, true);
     // 태블릿처럼 hover가 없는 넓은 터치 화면에서는 축소된 좌측 메뉴를
     // 메뉴 영역 터치로 펼치고, 메뉴 밖 터치로 다시 접는다.
     const studentSidebar = document.getElementById('studentSidebar');
@@ -174,6 +178,11 @@ const App = {
 
     // 키보드 ESC로 모달 닫기
     window.addEventListener('keydown', (e) => {
+      if (studyMore?.open && e.key === 'Escape') {
+        studyMore.open = false;
+        studyMore.querySelector('summary').focus();
+        return;
+      }
       if (e.key === 'Escape') {
         // 시험 등록/수정 모달은 작성 중 날아가는 것을 방지하기 위해 ESC로 닫지 않음
         const testFormModal = document.getElementById('adminTestFormModal');
@@ -284,6 +293,8 @@ const App = {
       // 본문 암기학습 모달 키보드 단축키
       const tmStudyModal = document.getElementById('textMemorizeStudyModal');
       if (tmStudyModal && !tmStudyModal.classList.contains('hidden')) {
+        if (studyMore?.open || studyMore?.contains(e.target) || e.target.tagName === 'SELECT') return;
+        if (e.target.tagName === 'BUTTON' && e.key === 'Enter') return;
         const activeTag = document.activeElement ? document.activeElement.tagName : '';
         const tmStudy = this.state.textMemorizeStudy;
         if (tmStudy) {
@@ -292,6 +303,7 @@ const App = {
             this.setTmStudyViewMode(['card', 'mask', 'scramble', 'practice'][Number(e.code.slice(5)) - 1]);
             return;
           }
+          if (!tmStudy.filteredSentences.length) return;
           if (tmStudy.viewMode === 'mask' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && (e.key === ' ' || e.key === 'Spacebar') && !e.ctrlKey && !e.metaKey) {
             e.preventDefault();
             this.revealAllTmStudyMasked();
@@ -10600,33 +10612,19 @@ const App = {
     };
 
     // Header UI
-    const titleEl = document.getElementById('tmStudyTitle');
-    const badgeEl = document.getElementById('tmStudyBadge');
-    const countBadgeEl = document.getElementById('tmStudyCountBadge');
+    const more = document.getElementById('tmStudyMore');
+    more.open = false;
+    more.hidden = !test;
     const searchInput = document.getElementById('tmStudySearchInput');
     const passageSelect = document.getElementById('tmStudyPassageSelect');
 
-    if (titleEl) titleEl.innerText = title;
-    if (badgeEl) {
-      badgeEl.innerText = bookName;
-      // 서술형 대비 문장만 암기학습 배지
-      const existingDescBadge = document.getElementById('tmStudyDescOnlyBadge');
-      if (existingDescBadge) existingDescBadge.remove();
-      if (isDescriptiveOnly && badgeEl.parentNode) {
-        const descBadge = document.createElement('span');
-        descBadge.id = 'tmStudyDescOnlyBadge';
-        descBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300';
-        descBadge.innerHTML = '<i class="fa-solid fa-star text-amber-500 mr-1"></i>서술형 대비 엄선 문장만';
-        badgeEl.parentNode.insertBefore(descBadge, badgeEl.nextSibling);
-      }
-    }
-    if (countBadgeEl) countBadgeEl.innerText = `총 ${filteredSentences.length}문장`;
     if (searchInput) searchInput.value = '';
 
     // 문단 선택 Select 박스 채우기 (서술형 대비 모드면 각 passage 서술형 문장 수 반영)
     if (passageSelect) {
+      passageSelect.title = `${bookName} · ${title}`;
       passageSelect.innerHTML = `
-        <option value="ALL">전체 문단 (총 ${allSentences.length}문장)</option>
+        <option value="ALL">${this.escapeHtml(test?.title || '전체 문단')} · ${isDescriptiveOnly ? '서술형' : '전체'} ${allSentences.length}문장</option>
         ${targetPassages.map(p => {
           const sentCount = isDescriptiveOnly
             ? (p.sentences || []).filter(s => s.isDescriptiveTarget).length
@@ -10654,6 +10652,7 @@ const App = {
   },
 
   closeTextMemorizeStudyModal() {
+    document.getElementById('tmStudyMore').open = false;
     this.hideModal('textMemorizeStudyModal');
     const originTestId = this._textMemorizeStudyOriginTestId;
     this._textMemorizeStudyOriginTestId = null;
@@ -10698,8 +10697,6 @@ const App = {
     ts.filteredSentences = list;
 
     // 카운트 배지 갱신
-    const countBadgeEl = document.getElementById('tmStudyCountBadge');
-    if (countBadgeEl) countBadgeEl.innerText = `총 ${list.length}문장`;
 
     // 플래시카드 덱 갱신
     ts.flashcardDeck = [...list];
@@ -10748,27 +10745,24 @@ const App = {
     if (!ts) return;
 
     const modes = ['card', 'mask', 'scramble', 'practice'];
-    const activeCls = 'px-2.5 py-1 rounded-lg transition bg-white text-indigo-700 shadow-xs flex items-center gap-1 cursor-pointer';
-    const inactiveCls = 'px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer';
 
     modes.forEach(m => {
       const btn = document.getElementById(`tmStudyMode${m.charAt(0).toUpperCase() + m.slice(1)}Btn`);
       if (btn) {
-        btn.className = (ts.viewMode === m) ? activeCls : inactiveCls;
+        btn.setAttribute('aria-pressed', String(ts.viewMode === m));
       }
     });
 
-    const searchWrap = document.getElementById('tmStudySearchInput')?.parentElement;
-    if (searchWrap) {
-      if (ts.viewMode === 'mask') searchWrap.classList.remove('hidden');
-      else searchWrap.classList.add('hidden');
-    }
   },
 
   renderTmStudySubToolbar() {
     const ts = this.state.textMemorizeStudy;
     const sub = document.getElementById('tmStudySubToolbar');
     if (!sub || !ts) return;
+    if (!ts.filteredSentences.length) {
+      sub.replaceChildren();
+      return;
+    }
 
     if (ts.viewMode === 'card') {
       const isKoToEn = ts.cardDirection === 'ko_to_en';
@@ -10776,7 +10770,7 @@ const App = {
         <div class="flex items-center gap-2 flex-wrap text-xs">
           <button type="button" onclick="App.toggleTmStudyCardDirection()" class="px-3 py-1 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold transition flex items-center gap-1.5 shadow-2xs cursor-pointer">
             <i class="fa-solid fa-arrows-rotate text-indigo-600"></i>
-            <span>${isKoToEn ? '한글 보고 ➔ 영어 맞히기' : '영어 보고 ➔ 한글 해석 맞히기'}</span>
+            <span>${isKoToEn ? '한글 → 영어' : '영어 → 한글'}</span>
           </button>
           <button type="button" onclick="App.toggleTmStudyCardHint()" class="px-3 py-1 rounded-xl ${ts.showCardHint ? 'bg-amber-100 border border-amber-300 text-amber-800' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'} font-bold transition flex items-center gap-1 cursor-pointer shadow-2xs">
             <i class="fa-solid fa-lightbulb text-amber-500"></i>
@@ -10787,9 +10781,9 @@ const App = {
     } else if (ts.viewMode === 'mask') {
       const maskModes = [
         { id: 'show_all', label: '전체 보기', icon: 'fa-eye' },
-        { id: 'hide_en', label: '영어 가리기 (해석 연상)', icon: 'fa-eye-slash' },
-        { id: 'hide_ko', label: '해석 가리기 (직독직해)', icon: 'fa-language' },
-        { id: 'cloze', label: '핵심 빈칸 가리기', icon: 'fa-highlighter' }
+        { id: 'hide_en', label: '영어 가리기', icon: 'fa-eye-slash' },
+        { id: 'hide_ko', label: '해석 가리기', icon: 'fa-language' },
+        { id: 'cloze', label: '빈칸', icon: 'fa-highlighter' }
       ];
       sub.innerHTML = `
         <div class="flex items-center gap-1.5 flex-wrap">
@@ -10834,20 +10828,7 @@ const App = {
         </div>
       `;
     } else if (ts.viewMode === 'practice') {
-      sub.innerHTML = '';
-      return;
-    } else if (false) {
-      const curIdx = ts.practiceIndex || 0;
-      const total = ts.filteredSentences.length;
       sub.innerHTML = `
-        <div class="flex items-center gap-2 flex-wrap text-xs">
-          <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-extrabold text-xs">
-            문장 ${curIdx + 1} / ${total}
-          </span>
-          <span class="text-xs font-bold text-slate-600">
-            영작 마스터: <strong class="text-emerald-600">${ts.practiceMasteredSet.size}개</strong>
-          </span>
-        </div>
         <div class="flex items-center gap-1.5">
           <button type="button" onclick="App.tmStudyPracticeToggleHint()" class="px-2.5 py-1 rounded-lg ${ts.practiceShowHint ? 'bg-amber-100 border border-amber-300 text-amber-800' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'} text-xs font-bold transition flex items-center gap-1 cursor-pointer">
             <i class="fa-solid fa-lightbulb text-[10px] text-amber-500"></i>
@@ -10914,12 +10895,6 @@ const App = {
                 <i class="fa-solid fa-eye-slash"></i>
                 <span>본문 가리기 모드로 점검</span>
               </button>
-              ${ts.originTestId ? `
-                <button type="button" onclick="App.closeTextMemorizeStudyModal(); App.startTextMemorizeExam('${ts.originTestId}', ${ts.test?.studentId || App.state.selectedStudentId})" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black transition flex items-center gap-2 shadow-emerald-200 shadow-md cursor-pointer">
-                  <i class="fa-solid fa-paper-plane"></i>
-                  <span>본문암기 시험 응시하기</span>
-                </button>
-              ` : ''}
             </div>
           </div>
         `;
@@ -10993,8 +10968,6 @@ const App = {
       const hintText = words.slice(0, Math.min(2, words.length)).join(' ') + ' ...';
       const front = isKoToEn ? currentSentence.ko : currentSentence.en;
       const back = isKoToEn ? currentSentence.en : currentSentence.ko;
-      const frontLabel = isKoToEn ? '한글' : '영어';
-      const backLabel = isKoToEn ? '영어' : '한글';
       const frontCls = isKoToEn ? 'tms-text-ko' : 'tms-text-en';
       const backCls = isKoToEn ? 'tms-text-en' : 'tms-text-ko';
       const pct = ((ts.cardIndex + 1) / ts.flashcardDeck.length) * 100;
@@ -11003,32 +10976,27 @@ const App = {
         <div class="tms-wrap">
           <div class="tms-progress">
             <span class="tms-progress-text">${ts.round}회차 · <strong>${ts.cardIndex + 1}</strong> / ${ts.flashcardDeck.length}</span>
-            <span class="tms-progress-part">${this.escapeHtml(currentSentence.partTitle)}</span>
+            <button type="button" onclick="App.speakSentence(this.dataset.text)" data-text="${this.escapeHtml(currentSentence.en)}" class="tms-listen" title="발음 듣기 (S)">발음 듣기</button>
             <div class="tms-bar"><div class="tms-bar-fill" style="width:${pct}%"></div></div>
           </div>
 
-          <div class="tms-card ${flipped ? 'is-flipped' : ''}" onclick="App.tmStudyFlipCard()" role="button" tabindex="-1">
-            <div class="tms-card-label">${flipped ? backLabel : frontLabel}</div>
+          <div class="tms-card ${flipped ? 'is-flipped' : ''}" onclick="App.tmStudyFlipCard()" role="button" tabindex="0">
             <div class="tms-card-body">
               ${flipped ? `
                 <p class="tms-main ${backCls}">${this.escapeHtml(back)}</p>
                 <p class="tms-sub ${frontCls}">${this.escapeHtml(front)}</p>
               ` : `
                 <p class="tms-main ${frontCls}">${this.escapeHtml(front)}</p>
-                ${ts.showCardHint && isKoToEn ? `<p class="tms-hint">힌트: ${this.escapeHtml(hintText)}</p>` : ''}
+                ${ts.showCardHint ? `<p class="tms-hint">힌트: ${this.escapeHtml(isKoToEn ? hintText : back.split(/\s+/)[0] + ' …')}</p>` : ''}
               `}
             </div>
-            <div class="tms-card-foot">
-              <button type="button" onclick="event.stopPropagation(); App.speakSentence('${this.escapeHtml(currentSentence.en)}')" class="tms-ghost-btn">발음 듣기 <kbd>S</kbd></button>
-              <span class="tms-card-tip">${flipped ? '카드를 누르면 다시 가려집니다' : '카드를 누르거나 Space'}</span>
-            </div>
+            <span class="tms-card-tip">${flipped ? '다시 가리기' : '정답 보기'} <kbd>Space</kbd></span>
           </div>
 
           <div class="tms-actions">
             <button type="button" onclick="App.tmStudyMarkSentence(false)" class="tms-btn tms-btn-no">모르겠어요 <kbd>←</kbd></button>
             <button type="button" onclick="App.tmStudyMarkSentence(true)" class="tms-btn tms-btn-yes">외웠어요 <kbd>→</kbd></button>
           </div>
-          <p class="tms-keys"><kbd>Space</kbd> 뒤집기 · <kbd>←</kbd> <kbd>1</kbd> 모르겠어요 · <kbd>→</kbd> <kbd>2</kbd> 외웠어요 · <kbd>H</kbd> 힌트 · <kbd>D</kbd> 방향 전환</p>
         </div>
       `;
       return;
@@ -11322,10 +11290,9 @@ const App = {
             <button type="button" onclick="App.tmStudyPracticePrev()" ${curIdx === 0 ? 'disabled' : ''} class="tms-btn tms-btn-ghost">이전 <kbd>Alt+←</kbd></button>
             <button type="button" onclick="${exact ? 'App.tmStudyPracticeNext()' : 'App.tmStudyPracticeCheck()'}" class="tms-btn tms-btn-yes">${exact ? '다음 문장' : '정답 확인'} <kbd>Enter</kbd></button>
           </div>
-          <p class="tms-keys"><kbd>Alt+H</kbd> 첫 글자 힌트 · <kbd>Alt+→</kbd> 다음 문장 · 한글 자판이어도 영어로 입력됩니다</p>
         </div>
       `;
-      setTimeout(() => document.getElementById('tmStudyPracticeTextarea')?.focus(), 0);
+      if (document.activeElement?.id !== 'tmStudySearchInput') document.getElementById('tmStudyPracticeTextarea')?.focus();
       return;
     }
   },
@@ -11335,55 +11302,20 @@ const App = {
     const footer = document.getElementById('tmStudyModalFooter');
     if (!footer || !ts) return;
 
-    let leftInfo = '';
-    if (ts.viewMode === 'card') {
-      leftInfo = `
-        <div class="text-xs font-bold text-slate-600">
-          모르겠어요 <strong>${ts.unknownSentences.length}</strong> · 외웠어요 <strong>${ts.knownSentences.length}</strong>
-        </div>
-      `;
-    } else if (ts.viewMode === 'mask') {
-      leftInfo = `
-        <div class="text-xs text-slate-500 font-bold flex items-center gap-1.5">
-          <i class="fa-solid fa-eye-slash text-indigo-500"></i>
-          <span>본문 가리기 모드 (총 ${ts.filteredSentences.length}문장)</span>
-        </div>
-      `;
-    } else if (ts.viewMode === 'scramble') {
-      leftInfo = `
-        <div class="text-xs text-slate-500 font-bold flex items-center gap-1.5">
-          <i class="fa-solid fa-puzzle-piece text-indigo-500"></i>
-          <span>어순 배열 (${ts.scrambleIndex + 1} / ${ts.filteredSentences.length} · 마스터 ${ts.scrambleMasteredSet.size}개)</span>
-        </div>
-      `;
-    } else if (ts.viewMode === 'practice') {
-      leftInfo = `
-        <div class="text-xs text-slate-500 font-bold flex items-center gap-1.5">
-          <i class="fa-solid fa-pen-clip text-indigo-500"></i>
-          <span>영작 연습 (${ts.practiceIndex + 1} / ${ts.filteredSentences.length} · 마스터 ${ts.practiceMasteredSet.size}개)</span>
-        </div>
-      `;
-    }
+    footer.textContent = ts.viewMode === 'card'
+      ? `모르겠어요 ${ts.unknownSentences.length} · 외웠어요 ${ts.knownSentences.length}`
+      : `총 ${ts.filteredSentences.length}문장`;
+  },
 
-    footer.innerHTML = `
-      ${leftInfo}
-      <div class="flex items-center gap-2 flex-shrink-0">
-        ${ts.originTestId ? `
-          <button type="button" onclick="App.closeTextMemorizeStudyModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer flex items-center gap-1.5">
-            <i class="fa-solid fa-calendar-days text-[11px]"></i>
-            <span>시험 일정 창</span>
-          </button>
-          <button type="button" onclick="App.closeTextMemorizeStudyModal(); App.startTextMemorizeExam('${ts.originTestId}', ${ts.test?.studentId || App.state.selectedStudentId})" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-xs cursor-pointer">
-            <i class="fa-solid fa-paper-plane text-[11px]"></i>
-            <span>시험 응시하기</span>
-          </button>
-        ` : `
-          <button type="button" onclick="App.closeTextMemorizeStudyModal()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer shadow-xs">
-            닫기
-          </button>
-        `}
-      </div>
-    `;
+  startExamFromStudy() {
+    const ts = this.state.textMemorizeStudy;
+    if (!ts?.test) return;
+    document.getElementById('tmStudyMore').open = false;
+    this.startTextMemorizeExam(ts.originTestId, ts.test.studentId || this.state.selectedStudentId);
+    if (this._activeModals.has('textMemorizeExamModal')) {
+      this._textMemorizeStudyOriginTestId = null;
+      this.hideModal('textMemorizeStudyModal');
+    }
   },
 
   // ── 플래시카드 하위 액션 ──

@@ -373,3 +373,65 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 .tms-result-line span{display:inline-block;min-width:34px;margin-right:8px;font-size:11px;font-weight:700;color:#7a857f}
 .tms-btn-ghost{background:#fff;border-color:#cdd6cf;color:#25362f}
 .tms-btn-ghost:disabled{opacity:.4;cursor:not-allowed}
+
+/* 본문 암기학습 */
+#tmStudyModalFooter{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#textMemorizeStudyModal:not(.hidden){position:fixed;inset:0;display:grid;place-items:center;z-index:50;background:#122b28a6}
+#textMemorizeStudyModal>.pace-dialog-shell{
+  --accent:#176b65;--soft:#f1f5f3;--edge:clamp(16px,4vw,32px);
+  width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 32px);
+  background:#fff!important;color:#1c312c;letter-spacing:-.025em;
+}
+#textMemorizeStudyModal :is(button,summary,select){cursor:pointer}
+#textMemorizeStudyModal :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tms-heading,.tms-tools,#tmStudySubToolbar,#tmStudySubToolbar>div{display:flex;align-items:center;gap:8px}
+.tms-heading{padding:18px var(--edge) 8px}
+#tmStudyPassageSelect{max-width:78%;min-width:0;margin-right:auto;background:white;color:#192e29;border:0;font-size:17px;font-weight:750;text-overflow:ellipsis;height:40px}
+.tms-heading>button,#tmStudyMore summary{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:10px;background:transparent;font-size:23px;color:#40564e;line-height:1}
+.tms-heading>button:hover,#tmStudyMore summary:hover,#tmStudyMore[open] summary{background:var(--soft)}
+#tmStudyMore{position:relative;z-index:3}
+#tmStudyMore summary{font-weight:800;list-style:none;letter-spacing:1px}
+#tmStudyMore summary::-webkit-details-marker{display:none}
+#tmStudyMore>div{position:absolute;right:0;top:42px;background:white;box-shadow:0 10px 32px #18382b20;padding:6px;border-radius:14px;width:158px;border:1px solid #dfe7e3}
+#tmStudyMore button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:12px;font-size:14px;font-weight:600;border-radius:9px}
+#tmStudyMore button:hover{background:var(--soft);color:var(--accent)}
+.tms-modes{display:grid;grid-template-columns:repeat(4,1fr);margin-inline:var(--edge);border-bottom:1px solid #e2e9e6}
+#textMemorizeStudyModal .tms-modes button{display:block;padding:13px 0;background:none!important;box-shadow:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:#64766e;font-size:14px;font-weight:600;white-space:nowrap}
+#textMemorizeStudyModal .tms-modes button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:800}
+#textMemorizeStudyModal .tms-modes button:hover{color:var(--accent)}
+.tms-modes i,#tmStudySubToolbar i{display:none}
+.tms-tools{padding:18px var(--edge) 0;flex-wrap:wrap}
+#tmStudySearchInput,#tmStudySubToolbar button{background:var(--soft)!important;color:#324d44;border:0;box-shadow:none;padding:0 14px;font-size:13px;font-weight:600;border-radius:10px;min-height:40px;white-space:nowrap}
+#tmStudySearchInput{flex:1 1 135px;min-width:0;font-weight:500}
+#tmStudySubToolbar,#tmStudySubToolbar>div{flex-wrap:wrap}
+#tmStudySubToolbar button:is(:hover,.bg-indigo-600,.bg-amber-100){background:#dcefe9!important;color:#105850!important}
+#tmStudyModalBody{padding:18px var(--edge) 26px!important;overflow-wrap:anywhere}
+#tmStudyModalBody .tms-wrap{max-width:none;padding:0;gap:16px}
+#tmStudyModalBody .tms-progress{gap:8px;color:#50675e}
+.tms-listen{margin-left:auto;border:none;background:transparent;color:var(--accent);font-size:13px;font-weight:650}
+#tmStudyModalBody .tms-bar-fill{background:var(--accent)}
+#tmStudyModalBody .tms-card{border:1px solid #dfeae5;border-radius:17px;background:#f9fbfa;padding:24px;min-height:clamp(210px,33dvh,330px);text-align:center;word-break:keep-all}
+#tmStudyModalBody .tms-card.is-flipped{background:#f1f8f5;border-color:#c5dfd6}
+#tmStudyModalBody .tms-main{font-size:clamp(20px,3vw,26px);font-weight:700;text-wrap:balance;line-height:1.55}
+#tmStudyModalBody .tms-sub{font-size:16px}
+#tmStudyModalBody .tms-btn{border:0;border-radius:12px;padding:15px 6px;font-weight:700}
+#tmStudyModalBody .tms-btn-no{background:#edf2ef;color:#334c43}
+#tmStudyModalBody .tms-btn-yes{background:var(--accent);color:white}
+#tmStudyModalBody .tms-btn:hover{filter:brightness(.95)}
+@media(max-width:640px){
+  .tms-heading{padding-top:10px;gap:2px}
+  #tmStudyPassageSelect{font-size:15px}
+  #textMemorizeStudyModal .tms-modes button{font-size:12px;padding:11px 0}
+  .tms-tools,#tmStudySubToolbar,#tmStudySubToolbar>div{gap:5px}
+  .tms-tools{padding-top:12px}
+  #tmStudySearchInput{flex-basis:100%;font-size:16px}
+  #tmStudySubToolbar button{font-size:12px;padding:0 9px;min-height:36px}
+  #tmStudyModalBody{padding-block:12px 16px!important}
+  #tmStudyModalBody .tms-card{padding:16px}
+  #tmStudyModalBody .tms-btn{font-size:14px}
+  #tmStudyModalBody kbd{display:none}
+}
+@media(max-height:550px){
+  #textMemorizeStudyModal>.pace-dialog-shell{overflow-y:auto;display:block}
+  #tmStudyModalBody{overflow:visible}
+}

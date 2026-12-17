@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <!-- Custom Styles -->
   <link rel="stylesheet" href="style.css?v=20261124_auto_login01" />
-  <link rel="stylesheet" href="pace.css?v=20261210_tms03" />
+  <link rel="stylesheet" href="pace.css?v=20261217_study" />
   <style>
     /* 시험지 밑줄: 보라색 선 절대 방지, 시험지 표준 진회색 밑줄 강제 */
     u, .font-exam u, .passage-text u {
@@ -1294,7 +1294,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v2.1.33</p>
+      <p>v2.1.34</p>
     </div>
   </footer>
 
@@ -2303,51 +2303,18 @@
   <!-- ===== 본문 암기학습 (미리 외우기) 모달 ===== -->
   <div id="textMemorizeStudyModal" class="pace-dialog fixed inset-0 z-50 hidden flex items-center justify-center p-2 sm:p-4 bg-slate-900/70 backdrop-blur-sm modal-overlay">
     <div class="pace-dialog-shell bg-white rounded-3xl max-w-4xl w-full shadow-2xl modal-content transform scale-95 opacity-0 border border-slate-100 overflow-hidden flex flex-col max-h-[92vh]">
-      <!-- Header -->
-      <div class="pace-dialog-heading p-4 sm:p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between flex-shrink-0">
-        <div class="flex items-center space-x-3 min-w-0">
-          <div class="w-10 h-10 rounded-2xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-lg border border-indigo-400/30 flex-shrink-0">
-            <i class="fa-solid fa-book-open-reader"></i>
+      <div class="tms-heading">
+        <select id="tmStudyPassageSelect" aria-label="학습 지문" onchange="App.onTmStudyPassageChange(this.value)"></select>
+        <details id="tmStudyMore" hidden>
+          <summary aria-label="시험 더보기" title="시험 더보기">···</summary>
+          <div>
+            <button type="button" onclick="App.closeTextMemorizeStudyModal()">시험 일정</button>
+            <button type="button" onclick="App.startExamFromStudy()">시험 응시하기</button>
           </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30" id="tmStudyBadge">본문 암기학습</span>
-              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30" id="tmStudyCountBadge">총 0문장</span>
-            </div>
-            <h3 class="text-base sm:text-lg font-black text-white truncate mt-0.5" id="tmStudyTitle">본문 암기학습</h3>
-          </div>
-        </div>
-        <button type="button" onclick="App.closeTextMemorizeStudyModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition flex-shrink-0">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+        </details>
+        <button type="button" aria-label="암기학습 닫기" onclick="App.closeTextMemorizeStudyModal()">×</button>
       </div>
-
-      <!-- Controls Toolbar -->
-      <div class="pace-dialog-body p-3 sm:p-4 bg-slate-50 border-b border-slate-200 space-y-2.5 flex-shrink-0">
-        <div class="flex flex-wrap items-center justify-between gap-2.5">
-          <!-- 문단 선택 & 검색 필터 -->
-          <div class="flex items-center gap-2 flex-1 min-w-[220px]">
-            <select
-              id="tmStudyPassageSelect"
-              onchange="App.onTmStudyPassageChange(this.value)"
-              class="py-1.5 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:border-indigo-500 transition max-w-[200px] truncate"
-            >
-              <!-- JS Populated -->
-            </select>
-            <div class="relative flex-1 min-w-[140px] max-w-xs">
-              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input
-                type="text"
-                id="tmStudySearchInput"
-                oninput="App.filterTmStudySentences(this.value)"
-                placeholder="문장 또는 우리말 검색..."
-                class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
-              />
-            </div>
-          </div>
-
-          <!-- 4대 뷰 모드 토글 (플래시카드 / 통독 가리기 / 어순 배열 / 영작 연습) -->
-          <div class="inline-flex rounded-xl bg-slate-200/80 p-0.5 text-xs font-bold flex-wrap">
+      <div class="tms-modes" role="group" aria-label="학습 방식">
             <button
               type="button"
               id="tmStudyModeCardBtn" title="플래시카드 (Alt+1)"
@@ -2384,24 +2351,18 @@
               <i class="fa-solid fa-pen-clip text-[11px]"></i>
               <span>영작 연습</span>
             </button>
-          </div>
-        </div>
-
-        <!-- 하위 모드별 서브 툴바 (동적 주입 또는 표시) -->
-        <div id="tmStudySubToolbar" class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-slate-200/60">
-          <!-- Populated by JS -->
-        </div>
+      </div>
+      <div class="tms-tools">
+        <input type="search" id="tmStudySearchInput" aria-label="문장 검색" placeholder="문장 검색" oninput="App.filterTmStudySentences(this.value)">
+        <div id="tmStudySubToolbar"></div>
       </div>
 
       <!-- Modal Body -->
       <div class="pace-dialog-body p-4 sm:p-6 overflow-y-auto flex-1 space-y-4" id="tmStudyModalBody">
         <!-- Populated by JS -->
       </div>
+      <div id="tmStudyModalFooter" role="status" class="sr-only"></div>
 
-      <!-- Modal Footer -->
-      <div class="pace-dialog-footer p-3 sm:p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-shrink-0" id="tmStudyModalFooter">
-        <!-- Populated by JS -->
-      </div>
     </div>
   </div>
 
@@ -4284,7 +4245,7 @@
 <script src="data.js?v=20261112_student_delete01"></script>
 <script src="grammar_store.js?v=20261113_relative01"></script>
 <script src="weekly_review_store.js?v=20261109_delete01"></script>
-<script src="app.js?v=20261210_study04"></script>
+<script src="app.js?v=20261217_study"></script>
 <script src="grammar.js?v=20261113_motion01"></script>
 
 <script src="weekly_review.js?v=20261113_motion01"></script>
