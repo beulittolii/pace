@@ -121,18 +121,30 @@ async function check(browser, width) {
     App.openTextMemorizeStudyModal('demo');
   });
   const progress = modal.locator('#tmWritingProgress');
+  await page.evaluate(()=>{
+    App.state.isAdminStudentPreview=true;
+    App.openTextMemorizeStudyModal('demo');
+    App.setTmStudyViewMode('practice');
+  });
+  assert.match(await progress.innerText(),/관리자 미리보기/);
+  await input.fill('One');await input.press('Enter');
+  assert.ok(await page.evaluate(()=>!App.state.textMemorizeStudy.writingError && !window.saved));
+  await page.evaluate(()=>{App.state.isAdminStudentPreview=false;App.openTextMemorizeStudyModal('demo')});
   await page.evaluate(()=>{window.failRead=true;App.closeTextMemorizeStudyModal();});
   const schedule=page.locator('#tmScheduleBody');
   await schedule.waitFor({state:'visible'});
   assert.equal(await schedule.locator('.test-rail').count(),1,'본문암기 일정 요약');
   await schedule.getByText(/확인하지 못했습니다/).waitFor();
+  assert.equal(await schedule.locator('[data-start-writing]:visible').count(),0);
   assert.equal(await schedule.getByText('다시 확인').count(),1);
   await page.evaluate(()=>{window.failRead=false;});
   await schedule.getByText('다시 확인').click();
   await schedule.getByText(/1회차.*0\/2문장/).waitFor();
-  assert.ok(await schedule.locator('[data-start-writing]').isDisabled());
-  await page.evaluate(()=>App.openTextMemorizeStudyModal('demo'));
-  await modal.locator('#tmStudyModePracticeBtn').click();
+  assert.equal(await schedule.locator('[data-start-writing]:visible').count(),0);
+  const rounds=schedule.locator('progress');
+  assert.deepEqual(await rounds.evaluateAll(nodes=>nodes.map(e=>[e.value,e.max])),[[0,2],[0,2]]);
+  await schedule.getByRole('button',{name:'영작 시작하기'}).click();
+  await modal.locator('#tmStudyPracticeTextarea').waitFor();
   await page.evaluate(()=>App.startTextMemorizeExam('demo',7));
   assert.ok(!await page.locator('#textMemorizeExamModal').isVisible());
   await more.click();
@@ -157,6 +169,13 @@ async function check(browser, width) {
   assert.match(await modal.locator('#tmStudySubmitLabel').innerText(),/2회차 시작/);
   await search.fill('One');await submit('One');
   await progress.getByText(/2회차.*1\/2문장/).waitFor();
+  await modal.getByRole('button',{name:'암기학습 닫기'}).click();
+  await schedule.getByText(/2회차.*1\/2문장/).waitFor();
+  assert.deepEqual(await rounds.evaluateAll(nodes=>nodes.map(e=>e.value)),[2,1]);
+  assert.equal(await schedule.locator('[data-start-writing]:visible').count(),0);
+  await schedule.getByRole('button',{name:'영작 이어하기'}).click();
+  await progress.getByText(/2회차.*1\/2문장/).waitFor();
+  await page.waitForFunction(()=>App.state.textMemorizeStudy.practiceIndex===1);
   await page.evaluate(()=>{
     const run=window.firebaseFns.runTransaction;
     window.firebaseFns.runTransaction=(db,fn)=>{
@@ -173,6 +192,16 @@ async function check(browser, width) {
   await page.evaluate(()=>window.finishSave());
   await schedule.getByText(/2회 완료/).waitFor();
   assert.ok(await schedule.locator('[data-start-writing]').isEnabled());
+  assert.ok(await schedule.locator('[data-start-writing]').isVisible());
+  assert.equal(await rounds.count(),0);
+  await page.evaluate(()=>{
+    window.getTime=App.getTestTimeStatus;
+    App.getTestTimeStatus=()=>({status:'EXPIRED',canStart:false});
+    App.openTextMemorizeScheduleModal('demo');
+  });
+  await schedule.getByText(/2회 완료/).waitFor();
+  assert.equal(await schedule.locator('[data-start-writing]').count(),0);
+  await page.evaluate(()=>{App.getTestTimeStatus=window.getTime});
   await page.evaluate(()=>App.openTextMemorizeStudyModal('demo'));
   await progress.getByText(/2회 완료/).waitFor();
   await more.click();

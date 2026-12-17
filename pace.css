@@ -161,35 +161,6 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 .test-event-pill:is(.bg-violet-100,.bg-indigo-100){background:#cce5dc;color:#174e42;border-color:#7faf9e;}
 .calendar-day-cell.today{background:#e1ede2;}
 
-/* Assessment details: task first, then preparation and score. */
-#academicAssessmentDetailModal>.modal-content{max-width:720px;max-height:calc(100dvh - 32px);border-radius:20px;border:1px solid #dce1d8;background:#f5f5ef;}
-.pace-assess-heading{display:flex;align-items:flex-start;gap:20px;padding:30px 32px 24px;background:#f5f5ef;border-bottom:1px solid #dce1d8;}
-.pace-assess-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;align-items:center;}
-#academicAssessmentDetailModal #detailAssessTitle{font-size:30px;line-height:1.25;letter-spacing:-.055em;color:#193f35;margin-top:14px;font-weight:750;filter:none;overflow-wrap:anywhere;}
-#detailAssessSubject,#detailAssessTeacherBadge,#detailAssessLinkBadge{background:transparent!important;color:#506156!important;padding:0!important;border:0!important;box-shadow:none!important;}
-#detailAssessSubject{font-weight:750!important;}
-#detailAssessLinkBadge{padding-left:8px!important;border-left:1px solid #bfc9be!important;}
-.pace-assess-heading>button{width:40px;height:40px;margin:0;border:1px solid #bfc9be;background:transparent;color:#193f35;}
-.pace-assess-body{padding:28px 32px;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:24px;font-size:13px;line-height:1.7;}
-.pace-assess-facts{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding-bottom:24px;border-bottom:1px solid #dce1d8;}
-.pace-assess-facts>div{background:transparent;border:0;border-radius:0;padding:0;}
-.pace-assess-facts>div>span{color:#65766b;font-weight:500;}
-#detailAssessSchedule,#detailAssessRatio{white-space:normal;overflow:visible;font-size:17px;line-height:1.5;margin-top:8px;color:#193f35;}
-#detailContentWrap,#detailNoteWrap{background:transparent;border:0;padding:0;}
-#detailAssessContent,#detailAssessNote{font-size:13px;line-height:1.85;color:#506156;margin-top:8px;}
-#detailNoteWrap{padding-left:16px;border-left:2px solid #a7c0af;border-radius:0;}
-.pace-assess-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;counter-reset:step;}
-.pace-assess-steps>button{counter-increment:step;min-height:70px;border:1px solid #dce1d8;border-radius:10px;box-shadow:none;}
-.pace-assess-steps>button:before{content:'0' counter(step);display:block;font-size:11px;opacity:.65;margin-bottom:5px;}
-.pace-assess-steps>button.text-white{background:#193f35;}
-.pace-assess-score{padding:24px;background:#e7ecdf;border-radius:14px;display:flex;flex-direction:column;gap:16px;}
-#detailScoreInput{font-size:30px;font-weight:650;letter-spacing:-.04em;padding:12px 32px 12px 16px;border-radius:8px;border-color:#bfc9be;box-shadow:none;}
-.pace-assess-score button{background:#193f35;border-radius:8px;min-height:64px;padding:12px 24px;box-shadow:none;}
-#detailScoreContribResult{background:transparent;border:0;border-top:1px solid #cad4c5;border-radius:0;text-align:left;padding:14px 0 0;box-shadow:none;color:#294235;}
-#academicAssessmentDetailModal>.modal-content>div:last-child{padding:16px 32px;background:#f5f5ef;border-color:#dce1d8;}
-#academicAssessmentDetailModal>.modal-content>div:last-child button{min-height:40px;border-radius:8px;box-shadow:none;}
-@media(max-width:640px){.pace-assess-heading{padding:24px 20px;}.pace-assess-body{padding:24px 20px;}.pace-assess-facts{gap:16px;}#academicAssessmentDetailModal #detailAssessTitle{font-size:26px;}.pace-assess-score{padding:18px;}#academicAssessmentDetailModal>.modal-content>div:last-child{padding:14px 20px;}}
-
 /* Shared editorial dialog layout, with scrolling bodies and anchored actions. */
 .pace-dialog>.pace-dialog-shell{display:flex;flex-direction:column;max-height:calc(100dvh - 32px);border:1px solid #dce1d8;border-radius:20px;background:#f5f5ef!important;overflow:hidden;box-shadow:0 24px 80px #12262030!important;}
 .pace-dialog .pace-dialog-heading{flex-shrink:0;padding:28px 30px!important;gap:20px;background:#f5f5ef!important;background-image:none!important;color:#193f35!important;border-bottom:1px solid #dce1d8;box-shadow:none!important;}
@@ -219,7 +190,7 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 #detailModalBody .weekly-review-modal-stats strong{font-size:24px;font-weight:650;margin-top:8px;}
 #detailModalBody .weekly-review-weekday-card{padding-top:22px;border-top:1px solid #cad4c5;}
 #detailModalBody .weekly-review-weekday-count{margin-top:20px;font-weight:500;}
-.pace-assess-meta{margin-top:0;}
+
 
 /* Exam type controls and admin tables keep labels intact at narrow widths. */
 #adminTabContentTests table{min-width:1100px;}
@@ -426,7 +397,7 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 #vocabStudyModalFooter:empty{display:none}
 #testDetailModal.grammar-detail-modal #detailModalStudentBadge{background:none;color:#526e64;border:none}
 #tmExamProgressBadge{margin-left:auto;white-space:nowrap;font-weight:700}
-.test-split{display:grid;grid-template-columns:minmax(310px,33%) minmax(0,1fr);min-height:0;overflow:auto;overscroll-behavior:contain;background:#fff;line-height:1.55;letter-spacing:-.02em;color:#1b352f}
+.test-split{display:grid;grid-template-columns:var(--rail-width) minmax(0,1fr);min-height:0;overflow:auto;overscroll-behavior:contain;background:#fff;line-height:1.55;letter-spacing:-.02em;color:#1b352f}
 .test-rail,.test-work{min-width:0;overflow-wrap:anywhere;word-break:keep-all}
 .test-rail{background:#123f35;color:#f7f8f0;display:flex;flex-direction:column;align-items:flex-start;padding:36px 30px;gap:10px}
 .test-rail>small{font-size:12px;font-weight:700;color:#b7d4c8;letter-spacing:.12em}
@@ -503,8 +474,8 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 .grade-choice :is(button[aria-pressed=true],label:has(:checked)):last-child{background:#f8e6e3;border-color:#ebc9c4;color:#883e35}
 @media(min-width:901px){
   .test-rail,.test-work{max-height:calc(100dvh - 112px);overflow:auto;min-height:min(418px,52dvh)}
-  :is(#adminTestFormModal,#grammarAssignmentModal,#grammarGradingModal,#vocabGradingModal) .test-split{overflow:hidden;grid-template-rows:minmax(0,1fr)}
-  :is(#adminTestFormModal,#grammarAssignmentModal,#grammarGradingModal,#vocabGradingModal) .test-split>*{min-height:0;max-height:calc(100dvh - 178px)}
+  :is(#adminTestFormModal,#grammarAssignmentModal,#grammarGradingModal,#vocabGradingModal,#academicAssessmentModal) .test-split{overflow:hidden;grid-template-rows:minmax(0,1fr)}
+  :is(#adminTestFormModal,#grammarAssignmentModal,#grammarGradingModal,#vocabGradingModal,#academicAssessmentModal) .test-split>*{min-height:0;max-height:calc(100dvh - 178px)}
   #formStudentCheckboxGrid{grid-template-columns:repeat(4,minmax(0,1fr));max-height:192px}
 }
 @media(max-width:900px){
@@ -528,4 +499,83 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
   .test-date-fields{gap:8px;margin-top:5px}
   .grade-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .grade-row>:last-child{grid-column:1/-1;justify-self:end}
+}
+
+/* The title and the context column share one continuous surface. */
+:is(.modal-content,.pace-dialog-shell):has(.test-split){--rail-width:max(310px,33%);--rail-color:#123f35}
+.test-heading:has(~ .test-split,~ form .test-split){
+  display:grid;grid-template-columns:var(--rail-width) minmax(0,1fr) auto;gap:0;
+  padding:16px 0 0;border:0;color:white;
+  background:linear-gradient(90deg,var(--rail-color) var(--rail-width),#fff var(--rail-width));
+}
+.test-heading:has(~ .test-split,~ form .test-split) h3{padding-inline:30px;color:#d1e5dc;font-size:15px;letter-spacing:-.015em}
+.test-heading:has(~ .test-split)>span{padding-left:38px;overflow-wrap:anywhere}
+.test-heading:has(~ .test-split,~ form .test-split)>button{grid-column:3;margin-right:24px;color:#456358;background:#f2f6f4;border-radius:50%}
+.test-heading:has(~ .test-split,~ form .test-split)>button:hover{background:#dfece6}
+.test-split .test-rail{background:var(--rail-color);padding-top:16px}
+.test-split .test-work{padding-top:14px}
+.test-rail>small{display:none}
+
+/* Assessment schedule, details and score */
+#academicAssessmentDetailModal>.modal-content,#academicAssessmentModal>.pace-dialog-shell{width:100%;max-width:1120px;max-height:calc(100dvh - 32px);border:1px solid #dce1d8;border-radius:20px;background:white!important;overflow:hidden}
+#academicAssessmentModal .pace-dialog-footer{background:white!important;padding:12px 28px!important}
+#academicAssessmentModal .pace-dialog-footer button{font-size:14px}
+#academicAssessmentModal .pace-dialog-footer button[type=submit],.pace-assess-score button,.pace-assess-steps [aria-pressed=true]{background:#164f40;color:#fff}
+#academicAssessmentModal .test-work>div{padding:0;border:0;background:none}
+#academicAssessmentModal .test-work label{font-size:13px}
+#academicAssessmentModal .test-work :is(input,select,textarea){border-radius:8px;font-size:14px}
+#academicAssessmentModal .test-work select{width:100%;text-overflow:ellipsis}
+#academicAssessmentModal .test-work label:has(input[type=radio]){background:white;color:#46685e;border-color:#c9d8d1}
+#academicAssessmentModal .test-work label:has(input:checked){background:#e2f1e9;border-color:#64917d;color:#154c3d}
+.assess-mode{display:flex;gap:4px;margin-top:14px;padding:4px;background:#ffffff1c;border-radius:10px;width:100%}
+.assess-mode button{flex:1;border-radius:7px;padding:9px 4px;font-size:14px;background:none;color:white}
+.assess-mode button[aria-pressed=true]{background:white;color:#164f40}
+#wrapAssessScheduleSingle,#wrapAssessScheduleMulti{width:100%}
+#wrapAssessScheduleSingle label{display:block;font-size:14px;color:#d2e5dd;margin-top:14px}
+#wrapAssessScheduleSingle :is(input,select){display:block;width:100%;min-width:0;background:white;color:#173d33;border-radius:8px;padding:10px;margin-top:6px}
+.add-session{width:100%;border:1px solid #96bbae;border-radius:8px;font-size:14px;padding:9px;margin-top:12px}
+#formAssessSessionsContainer>div{border-top:1px solid #ffffff38;padding:14px 0;display:grid;gap:8px}
+.session-fields{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.session-fields :is(input,select){min-width:0;width:100%;background:white;color:#1b352f;border-radius:7px;padding:8px;font-size:14px}
+.session-fields button{width:40px;justify-self:end;font-size:20px}
+.session-fields input:last-child{grid-column:1/-1}
+.assessment-subject{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#c3ded3;font-size:15px}
+#detailAssessDDay{white-space:nowrap;font-weight:700}
+.assessment-detail>section{margin:0 0 22px;padding:0;background:transparent;border:none}
+.assessment-detail h4{font-size:17px;font-weight:700;line-height:1.5;margin-bottom:10px;color:#193f35}
+.assessment-detail h4 small{font-size:13px;font-weight:500;color:#65766b;margin-left:6px}
+#detailAssessContent,#detailAssessNote,#detailMultiSessionsList p{white-space:pre-wrap;color:#50645d;font-size:15px;line-height:1.75}
+#detailMultiSessionsList>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:10px 0;border-top:1px solid #dce4df;font-size:14px}
+#detailMultiSessionsList p{grid-column:1/-1;font-size:14px}
+.pace-assess-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:#f0f4f1;padding:5px;border-radius:12px}
+.pace-assess-steps button,.score-entry button{border-radius:8px;font-size:14px;min-height:42px;font-weight:650}
+.score-entry{display:flex;gap:10px}
+.score-entry button{padding:10px 19px}
+#detailScoreInput{flex:1;min-width:0;border:1px solid #bfcfc7;border-radius:8px;font-size:18px;padding:9px 12px}
+#detailScoreContribResult{background:none;text-align:left;border:0;padding:10px 0;box-shadow:none}
+
+/* Only confirmed answers fill each round. */
+#tmScheduleBody .tms-requirement{display:grid;grid-template-columns:1fr auto;gap:9px 16px;border-top:1px solid #dce4df;padding-top:18px;margin:12px 0;font-size:14px}
+#tmScheduleBody .tms-requirement button{grid-column:2;grid-row:1/3;background:#164f40;color:#fff;padding:11px 17px}
+.writing-rounds{display:flex;gap:5px;grid-column:1;min-width:0}
+.writing-rounds progress{flex:1;width:0;min-width:0;height:9px;border:0;border-radius:8px;background:#e1ebe5;overflow:hidden;appearance:none}
+.writing-rounds progress::-webkit-progress-bar{background:#e1ebe5}
+.writing-rounds progress::-webkit-progress-value{background:#237c60;border-radius:8px}
+.writing-rounds progress::-moz-progress-bar{background:#237c60;border-radius:8px}
+#tmScheduleBody .tms-requirement:has(+ [data-start-writing]){margin:0;border:0;padding:0 0 8px}
+@media(max-width:900px){
+  .test-heading:has(~ .test-split,~ form .test-split){display:flex;background:var(--rail-color);padding:14px 20px 0!important;gap:12px}
+  .test-heading:has(~ .test-split,~ form .test-split) h3{padding:0}
+  .test-heading:has(~ .test-split)>span,#testDetailModal.grammar-detail-modal #detailModalStudentBadge{padding:0;color:#c7ded4}
+  .test-heading:has(~ .test-split,~ form .test-split)>button{color:#fff;margin-right:0;background:#ffffff19}
+  .test-split .test-rail{padding-top:10px}
+  .test-split .test-work{padding-top:20px}
+  #academicAssessmentModal .test-rail{gap:8px}
+  #wrapAssessScheduleSingle{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px}
+  #wrapAssessScheduleSingle.hidden{display:none}
+}
+@media(max-width:520px){
+  #tmScheduleBody .tms-requirement{grid-template-columns:minmax(0,1fr)}
+  #tmScheduleBody .tms-requirement button{grid-area:auto;margin-top:4px}
+  .score-entry button{padding:8px 12px}
 }

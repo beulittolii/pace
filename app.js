@@ -8965,20 +8965,41 @@ const App = {
       const note = document.createElement('div');
       note.className = 'tms-requirement';
       note.setAttribute('role','status');
-      body.querySelector('.test-passages').before(note);
       const start = body.querySelector('[data-start-writing]');
-      if (start) start.disabled = true;
+      if (start) start.replaceWith(note);
+      else body.querySelector('.test-passages').after(note);
       note.textContent = '영작 연습 2회 필수 · 진도 확인 중';
       WritingProgress.sync(test).then(progress => {
-        if (start) start.disabled = progress.rounds < 2;
-        note.textContent = progress.label;
-        if (!isAdmin && progress.rounds < 2) {
+        note.textContent = progress.rounds === 2 ? progress.label : `${progress.label} · 2회 필수`;
+        if (progress.rounds === 2) {
+          if (start) note.after(start);
+          return;
+        }
+        const total = test.writingScope.length;
+        const bars = document.createElement('div');
+        bars.className = 'writing-rounds';
+        [progress.first, progress.second].forEach((ids, index) => {
+          const meter = document.createElement('progress');
+          meter.max = total;
+          meter.value = ids.length;
+          meter.setAttribute('aria-label', `영작 ${index + 1}회차`);
+          meter.setAttribute('aria-valuetext', `${total}문장 중 ${ids.length}문장`);
+          bars.append(meter);
+        });
+        note.append(bars);
+        if (!isAdmin) {
           const practice = document.createElement('button');
           practice.type = 'button';
-          practice.textContent = '영작 연습하기';
-          practice.onclick = () => {
-            this.openTextMemorizeStudyModal(test.id);
+          practice.textContent = this.state.isAdminStudentPreview ? '영작 미리보기' : progress.first.length ? '영작 이어하기' : '영작 시작하기';
+          practice.onclick = async () => {
+            const ready = this.openTextMemorizeStudyModal(test.id);
+            const study = this.state.textMemorizeStudy;
+            if (!study || study.testId !== test.id) return;
             this.setTmStudyViewMode('practice');
+            await ready;
+            if (this.state.textMemorizeStudy === study && study.viewMode === 'practice' && this._activeModals.has('textMemorizeStudyModal')) {
+              this.resumeWritingPractice();
+            }
           };
           note.append(practice);
         }
@@ -10335,19 +10356,24 @@ const App = {
     this.renderTmStudyFooter();
 
     const ts = this.state.textMemorizeStudy;
-    ts.writingRequired = Boolean(test?.writingScope && !this.state.isAdminLoggedIn);
+    ts.writingPreview = Boolean(test?.writingScope && (this.state.isAdminLoggedIn || this.state.isAdminStudentPreview));
+    ts.writingRequired = Boolean(test?.writingScope && !ts.writingPreview);
     this.renderWritingProgress();
-    if (ts.writingRequired) this.syncWritingProgress(ts);
     this.showModal('textMemorizeStudyModal');
+    if (ts.writingRequired) return this.syncWritingProgress(ts);
   },
 
   renderWritingProgress() {
     const ts = this.state.textMemorizeStudy;
     const bar = document.getElementById('tmWritingProgress');
     const start = document.getElementById('tmStudyStartExam');
-    bar.hidden = !ts.writingRequired;
-    start.disabled = ts.writingRequired && ts.writing?.rounds !== 2;
+    bar.hidden = !ts.writingRequired && !ts.writingPreview;
+    start.disabled = (ts.writingPreview && !this.state.isAdminLoggedIn) || (ts.writingRequired && ts.writing?.rounds !== 2);
     bar.replaceChildren();
+    if (ts.writingPreview) {
+      bar.textContent = '관리자 미리보기 · 학생 진도에 저장되지 않습니다.';
+      return;
+    }
     if (!ts.writingRequired) return;
     const label = document.createElement('span');
     const button = document.createElement('button');

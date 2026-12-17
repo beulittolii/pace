@@ -216,6 +216,32 @@ const server = http.createServer((req, res) => {
     assert.equal(await vocabRow.locator('.admin-exam-type').evaluate(el => getComputedStyle(el).whiteSpace), 'nowrap');
     await page.screenshot({ path: `/private/tmp/pace-admin-types-${width}.png`, fullPage: true });
   }
+  await page.evaluate(()=>{
+    AcademicManager.getAssessments=()=>[{id:'demo',studentId:501,title:'현대시 비평문',subject:'국어',ratio:20,maxScore:100,
+      dueDate:'2026-12-18',status:'준비 후',isMultiSchedule:true,content:'자료'.repeat(150),sessions:[
+        {sessionNum:1,date:'2026-12-17',title:'초안',period:'2교시',memo:'길게'.repeat(80)},
+        {sessionNum:2,date:'2026-12-18',title:'발표',period:'3교시'}]}];
+    App.state.adminSelectedStudentId=501;
+  });
+  for(const width of [1280,375]) {
+    await page.setViewportSize({width,height:720});
+    await page.evaluate(()=>AcademicManager.openAssessmentDetailModal('demo',true));
+    const detail=page.locator('#academicAssessmentDetailModal');
+    assert.equal(await detail.locator('.test-rail #detailAssessTitle').count(),1);
+    assert.equal(await detail.locator('#detailMultiSessionsList>div').count(),2);
+    assert.equal(await detail.locator('.test-heading').evaluate(el=>getComputedStyle(el).borderBottomWidth),'0px');
+    await detail.locator('#detailScoreInput').fill('95');
+    assert.match(await detail.locator('#detailScoreContribResult').innerText(),/19.00점/);
+    await detail.getByRole('button',{name:'수행평가 상세 닫기'}).click();
+    await page.evaluate(()=>AcademicManager.openAssessmentModal('demo',true));
+    const form=page.locator('#academicAssessmentModal');
+    assert.equal(await form.locator('.test-rail #formAssessSessionsContainer input[type=date]').count(),2);
+    assert.ok(await form.locator('.test-split').evaluate(el=>[el,...el.children].every(x=>x.scrollWidth<=x.clientWidth+1)));
+    await form.locator('#btnAssessScheduleSingle').click();
+    assert.equal(await form.locator('#formAssessDate').inputValue(),'2026-12-17');
+    await form.locator('button[type=submit]').click({trial:true});
+    await form.getByText('취소',{exact:true}).click();
+  }
   await page.evaluate(() => App.showLanding());
   await page.setViewportSize({ width: 390, height: 950 });
   assert.equal(await page.locator('#mobileSidebarToggleBtn').isVisible(), false, 'Returning to login hides the menu');

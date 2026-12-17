@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <!-- Custom Styles -->
   <link rel="stylesheet" href="style.css?v=20261124_auto_login01" />
-  <link rel="stylesheet" href="pace.css?v=20261217_split" />
+  <link rel="stylesheet" href="pace.css?v=20261217_assessment" />
   <style>
     /* 시험지 밑줄: 보라색 선 절대 방지, 시험지 표준 진회색 밑줄 강제 */
     u, .font-exam u, .passage-text u {
@@ -1294,7 +1294,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v2.1.47</p>
+      <p>v2.1.48</p>
     </div>
   </footer>
 
@@ -2215,44 +2215,47 @@
   <!-- ========================================== -->
 
   <!-- 1. 수행평가 등록 / 수정 모달 -->
-  <div id="academicAssessmentModal" class="pace-dialog fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
+  <div id="academicAssessmentModal" role="dialog" aria-modal="true" aria-labelledby="assessModalTitle" class="pace-dialog fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
     <div class="pace-dialog-shell bg-white rounded-3xl max-w-xl w-full shadow-2xl modal-content transform scale-95 opacity-0 border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] animate-scale-up">
-      <div class="pace-dialog-heading p-6 bg-gradient-to-r from-emerald-600 to-teal-700 text-white flex items-center justify-between flex-shrink-0">
-        <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg text-emerald-100">
-            <i class="fa-solid fa-list-check"></i>
-          </div>
-          <div>
-            <h3 class="text-lg font-bold" id="assessModalTitle">수행평가 과제 등록</h3>
-            <p class="text-xs text-emerald-100">일정, 준비 단계, 배점 및 내 획득 점수를 관리합니다.</p>
-          </div>
-        </div>
-        <button onclick="AcademicManager.closeAssessmentModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <form onsubmit="AcademicManager.handleSaveAssessment(event)" class="pace-dialog-body p-6 space-y-4 overflow-y-auto flex-1 text-xs sm:text-sm">
+      <header class="test-heading"><h3 id="assessModalTitle">수행평가 등록</h3>
+        <button type="button" onclick="AcademicManager.closeAssessmentModal()" aria-label="수행평가 등록 닫기">×</button>
+      </header>
+      <form onsubmit="AcademicManager.handleSaveAssessment(event)" class="assignment-form">
         <input type="hidden" id="formAssessId" />
         <input type="hidden" id="formAssessStudentId" />
-
+        <div class="test-split">
+          <aside class="test-rail">
+            <h3>평가 일정</h3>
+            <div class="assess-mode">
+              <button type="button" id="btnAssessScheduleSingle" onclick="AcademicManager.setScheduleMode('single')">한 번</button>
+              <button type="button" id="btnAssessScheduleMulti" onclick="AcademicManager.setScheduleMode('multi')">여러 차시</button>
+            </div>
+            <div id="wrapAssessScheduleSingle">
+              <label>평가일<input type="date" id="formAssessDate"></label>
+              <label>교시<select id="formAssessPeriod">
+                <option>1교시</option>
+                <option>2교시</option>
+                <option>3교시</option>
+                <option>4교시</option>
+                <option>5교시</option>
+                <option>6교시</option>
+                <option>7교시</option>
+              </select></label>
+            </div>
+            <div id="wrapAssessScheduleMulti" class="hidden">
+              <div id="formAssessSessionsContainer"></div>
+              <button type="button" class="add-session" onclick="AcademicManager.addScheduleSession()">＋ 차시 추가</button>
+            </div>
+            <input type="hidden" id="formAssessTime" value="23:59" />
+          </aside>
+          <div class="test-work test-form-settings">
         <!-- 학생 선택 (관리자일 때만 노출) -->
         <div id="formAssessStudentSelectWrap" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200">
           <label class="block text-xs font-bold text-slate-700 mb-1">대상 학생 <span class="text-rose-500">*</span></label>
           <select id="formAssessStudentSelect" class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800"></select>
         </div>
 
-        <!-- 학생 모드 등록 알림 바 -->
-        <div id="formAssessStudentSelfNotice" class="hidden p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 flex items-center justify-between text-xs font-bold text-emerald-950">
-          <span class="flex items-center gap-1.5">
-            <i class="fa-solid fa-user-graduate text-emerald-600"></i>
-            <span>등록 학생:</span>
-            <strong id="formAssessStudentSelfName" class="text-emerald-900 font-extrabold text-sm">학생</strong>
-          </span>
-          <span class="text-[11px] text-emerald-700 font-bold bg-white px-2.5 py-1 rounded-lg border border-emerald-200 shadow-3xs">
-            학생 대시보드 직접 등록
-          </span>
-        </div>
+        <div id="formAssessStudentSelfNotice" class="hidden">학생　<strong id="formAssessStudentSelfName"></strong></div>
 
         <!-- 과목 & 내신 연계 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2287,91 +2290,17 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-2">
-            <label class="block text-xs font-bold text-slate-700 mb-1">수행평가 과제명 / 시험명 <span class="text-rose-500">*</span></label>
+            <label class="block text-xs font-bold text-slate-700 mb-1">과제명 <span class="text-rose-500">*</span></label>
             <input type="text" id="formAssessTitle" placeholder="예: 현대시 심층 비평문 작성 및 구술 평가" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 font-medium" required />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1 flex items-center gap-1">
               <i class="fa-solid fa-chalkboard-user text-emerald-600 text-[11px]"></i>
-              <span>담당 쌤 이름</span>
+              <span>담당 선생님</span>
               <span class="text-[10px] text-slate-400 font-normal">(선택)</span>
             </label>
-            <input type="text" id="formAssessTeacher" placeholder="예: 김국어 쌤" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 font-medium text-slate-800" />
+            <input type="text" id="formAssessTeacher" placeholder="선생님 이름" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 font-medium text-slate-800" />
           </div>
-        </div>
-
-        <!-- 학교 수행평가 실시 일정: 단일 진행 vs 여러 번 진행(다회차) 선택 -->
-        <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-2.5">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <label class="block text-xs font-bold text-emerald-950 flex items-center gap-1.5">
-              <i class="fa-solid fa-school text-emerald-600"></i>
-              <span>수행평가 실시 일정 (날짜 및 교시) <span class="text-rose-500">*</span></span>
-            </label>
-            
-            <!-- 단일 진행 vs 다회차 전환 탭 -->
-            <div class="flex items-center gap-1 bg-white p-0.5 rounded-xl border border-emerald-200 shadow-3xs">
-              <button type="button" id="btnAssessScheduleSingle" onclick="AcademicManager.setScheduleMode('single')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow-3xs">1회 단일 진행</button>
-              <button type="button" id="btnAssessScheduleMulti" onclick="AcademicManager.setScheduleMode('multi')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-slate-50 text-slate-600 hover:bg-slate-100">여러 번 진행 (다회차)</button>
-            </div>
-          </div>
-
-          <!-- 1) 1회 단일 진행 폼 -->
-          <div id="wrapAssessScheduleSingle" class="space-y-2.5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">실시 날짜 (몇월 몇일) <span class="text-rose-500">*</span></label>
-                <input type="date" id="formAssessDate" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">실시 교시 선택 (1~7교시) <span class="text-rose-500">*</span></label>
-                <select id="formAssessPeriod" onchange="AcademicManager.setQuickPeriod(this.value)" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 bg-white font-bold text-emerald-800 focus:ring-2 focus:ring-emerald-500">
-                  <option value="1교시">1교시</option>
-                  <option value="2교시">2교시</option>
-                  <option value="3교시">3교시</option>
-                  <option value="4교시">4교시</option>
-                  <option value="5교시">5교시</option>
-                  <option value="6교시">6교시</option>
-                  <option value="7교시">7교시</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- 1~7교시 빠른 원클릭 선택 버튼 바 -->
-            <div>
-              <div class="text-[10px] font-bold text-emerald-800 mb-1 flex items-center gap-1">
-                <i class="fa-regular fa-clock text-emerald-600"></i>
-                <span>교시 빠른 선택:</span>
-              </div>
-              <div class="grid grid-cols-7 gap-1 sm:gap-1.5">
-                <button type="button" onclick="AcademicManager.setQuickPeriod('1교시')" data-period="1교시" class="quick-period-chip py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-900 shadow-3xs transition text-center">1교시</button>
-                <button type="button" onclick="AcademicManager.setQuickPeriod('2교시')" data-period="2교시" class="quick-period-chip py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-900 shadow-3xs transition text-center">2교시</button>
-                <button type="button" onclick="AcademicManager.setQuickPeriod('3교시')" data-period="3교시" class="quick-period-chip py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-900 shadow-3xs transition text-center">3교시</button>
-                <button type="button" onclick="AcademicManager.setQuickPeriod('4교시')" data-period="4교시" class="quick-period-chip py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-900 shadow-3xs transition text-center">4교시</button>
-                <button type="button" onclick="AcademicManager.setQuickPeriod('5교시')" data-period="5교시" class="quick-period-chip py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-900 shadow-3xs transition text-center">5교시</button>
-                <button type="button" onclick="AcademicManager.setQuickPeriod('6교시')" data-period="6교시" class="quick-period-chip py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-900 shadow-3xs transition text-center">6교시</button>
-                <button type="button" onclick="AcademicManager.setQuickPeriod('7교시')" data-period="7교시" class="quick-period-chip py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-900 shadow-3xs transition text-center">7교시</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- 2) 여러 번 진행 (다회차 일정) 폼 -->
-          <div id="wrapAssessScheduleMulti" class="hidden space-y-2.5">
-            <div class="p-2.5 rounded-xl bg-white border border-emerald-200 text-xs text-emerald-950 flex items-center justify-between gap-2">
-              <span class="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800">
-                <i class="fa-solid fa-circle-info text-emerald-600"></i>
-                <span>한 수행평가를 여러 날짜에 나누어 진행합니다. 각 날짜마다 캘린더에 뱃지가 표시됩니다.</span>
-              </span>
-              <button type="button" onclick="AcademicManager.addScheduleSession()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-1 shadow-3xs flex-shrink-0">
-                <i class="fa-solid fa-plus text-[10px]"></i>
-                <span>차시 추가</span>
-              </button>
-            </div>
-
-            <!-- 회차 목록 렌더링 컨테이너 -->
-            <div id="formAssessSessionsContainer" class="space-y-2 max-h-[220px] overflow-y-auto pr-1"></div>
-          </div>
-
-          <input type="hidden" id="formAssessTime" value="23:59" />
         </div>
 
         <!-- 진행 상태 (사용자 피드백 3단계 반영: 준비 전, 준비 후, 응시 후) -->
@@ -2391,7 +2320,6 @@
               <span>응시 후</span>
             </label>
           </div>
-          <p class="text-[11px] text-emerald-700">과제 완료 시 '응시 후'로 변경하고 아래에 본인이 획득한 점수를 입력하세요.</p>
         </div>
 
         <!-- 배점, 반영 비율, 학생 직접 획득 점수 입력 -->
@@ -2409,12 +2337,12 @@
               </div>
             </div>
             <div>
-              <label class="block text-xs font-bold text-emerald-900 mb-1">학생 획득 점수 (100점 기준)</label>
+              <label class="block text-xs font-bold text-emerald-900 mb-1">획득 점수 (100점 기준)</label>
               <input type="number" id="formAssessStudentScore" min="0" max="100" step="0.5" placeholder="미응시 시 공란" oninput="AcademicManager.updateAssessCalcPreview()" class="w-full py-2 px-3 rounded-xl border border-emerald-300 bg-white font-black text-emerald-700 focus:ring-2 focus:ring-emerald-500" />
             </div>
           </div>
           <div class="p-2 rounded-xl bg-emerald-50 text-[11px] text-emerald-800 font-medium flex items-center justify-between" id="formAssessCalcPreview">
-            <span>💡 환산 내신 기여도: <strong>학생 획득 점수 × (반영 비율 ÷ 100)</strong></span>
+            <span>획득 점수 × 반영 비율</span>
             <span class="font-black text-emerald-700" id="formAssessCalcResult">내신 기여: - 점</span>
           </div>
         </div>
@@ -2431,8 +2359,9 @@
           <textarea id="formAssessNote" rows="2" placeholder="학생에게 전달할 보완점 또는 칭찬 코멘트를 작성하세요." class="w-full py-2 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500"></textarea>
         </div>
 
-        <!-- 버튼 -->
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          </div>
+        </div>
+        <div class="pace-dialog-footer flex items-center justify-end gap-3">
           <button type="button" onclick="AcademicManager.closeAssessmentModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs hover:bg-slate-50 transition">
             취소
           </button>
@@ -2448,80 +2377,25 @@
   <div id="academicAssessmentDetailModal" role="dialog" aria-modal="true" aria-labelledby="detailAssessTitle" class="fixed inset-0 z-[65] hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
     <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl modal-content transform scale-95 opacity-0 border border-emerald-100/50 overflow-hidden flex flex-col max-h-[90vh] animate-scale-up">
       
-      <!-- Modal Header (수행평가 시그니처 에메랄드/틸 그라데이션) -->
-      <div class="pace-assess-heading">
-        <div class="min-w-0 flex-1">
-          <div class="pace-assess-meta">
-            <span id="detailAssessSubject" class="px-2.5 py-0.5 rounded-lg text-[11px] font-black bg-white text-emerald-800 shadow-3xs">과목</span>
-            <span id="detailAssessTeacherBadge" class="hidden px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-900/50 text-emerald-100 border border-emerald-300/30 flex items-center gap-1 shadow-3xs">
-              <i class="fa-solid fa-chalkboard-user text-emerald-300 text-[10px]"></i>
-              <span id="detailAssessTeacher"></span>
-            </span>
-            <span id="detailAssessDDay" class="px-2 py-0.5 rounded-lg text-[11px] font-black bg-emerald-950/50 text-emerald-100 border border-emerald-300/30 shadow-3xs">D-Day</span>
-            <span id="detailAssessLinkBadge" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-indigo-950/50 text-indigo-100 border border-indigo-300/30 shadow-3xs">내신 연계</span>
-          </div>
-          <h3 id="detailAssessTitle" class="text-lg sm:text-xl font-black text-white mt-2 leading-snug break-keep drop-shadow-xs">수행평가 과제명</h3>
-        </div>
-        <button type="button" aria-label="수행평가 상세 닫기" onclick="AcademicManager.closeAssessmentDetailModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition flex-shrink-0 -mr-1 -mt-1 cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <!-- Modal Body -->
-      <div class="pace-assess-body">
-        <input type="hidden" id="detailAssessId" />
-
-        <!-- 1. 학교 일정 & 배점 카드 (에메랄드/틸 산뜻한 2열 카드) -->
-        <div class="pace-assess-facts">
-          <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-0.5 min-w-0">
-            <span class="text-[11px] font-bold text-emerald-800 flex items-center gap-1">
-              <i class="fa-solid fa-calendar-day text-emerald-600 text-[10px]"></i>
-              <span>실시 일정</span>
-            </span>
-            <div id="detailAssessSchedule" class="text-xs sm:text-sm font-black text-slate-900 truncate pt-0.5">
-              -
-            </div>
-          </div>
-          <div class="p-3.5 rounded-2xl bg-teal-50/70 border border-teal-200/80 space-y-0.5 min-w-0">
-            <span class="text-[11px] font-bold text-teal-800 flex items-center gap-1">
-              <i class="fa-solid fa-calculator text-teal-600 text-[10px]"></i>
-              <span>배점 및 반영 비율</span>
-            </span>
-            <div id="detailAssessRatio" class="text-xs sm:text-sm font-black text-slate-900 truncate pt-0.5">
-              100점 만점 / 20%
-            </div>
-          </div>
-        </div>
-
-        <!-- 다회차 진행 일정 리스트 (다회차 과제일 때만 표시) -->
-        <div id="detailMultiSessionsWrap" class="hidden p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-2">
-          <div class="flex items-center justify-between text-xs font-bold text-emerald-950">
-            <span class="flex items-center gap-1.5">
-              <i class="fa-solid fa-repeat text-emerald-600"></i>
-              <span>다회차 진행 일정 (<span id="detailMultiSessionsCount">0</span>차시)</span>
-            </span>
-            <span class="text-[10px] text-emerald-700 font-semibold bg-white px-2 py-0.5 rounded border border-emerald-200">각 날짜 캘린더 연동</span>
-          </div>
-          <div id="detailMultiSessionsList" class="grid grid-cols-1 gap-1.5 pt-0.5"></div>
-        </div>
-
-        <!-- 4. 과제 내용 및 평가 방식 -->
-        <div id="detailContentWrap" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
-          <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-            <i class="fa-solid fa-file-lines text-slate-400"></i>
-            <span>과제 내용 및 안내</span>
-          </span>
-          <p id="detailAssessContent" class="text-xs text-slate-600 whitespace-pre-line leading-relaxed font-normal pt-0.5"></p>
-        </div>
-
-        <!-- 5. 코멘트 -->
-        <div id="detailNoteWrap" class="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200/70 space-y-1">
-          <span class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
-            <i class="fa-solid fa-comment-dots text-indigo-500"></i>
-            <span>코멘트</span>
-          </span>
-          <p id="detailAssessNote" class="text-xs text-indigo-950 whitespace-pre-line leading-relaxed font-normal pt-0.5"></p>
-        </div>
+      <header class="test-heading"><h3>수행평가</h3>
+        <button type="button" aria-label="수행평가 상세 닫기" onclick="AcademicManager.closeAssessmentDetailModal()">×</button>
+      </header>
+      <input type="hidden" id="detailAssessId">
+      <div class="test-split">
+        <aside class="test-rail">
+          <div class="assessment-subject"><span id="detailAssessSubject"></span><span id="detailAssessDDay"></span></div>
+          <h3 id="detailAssessTitle"></h3>
+          <p id="detailAssessTeacherBadge" class="hidden">담당 · <span id="detailAssessTeacher"></span></p>
+          <dl>
+            <div><dt>평가 일정</dt><dd id="detailAssessSchedule"></dd></div>
+            <div><dt>배점</dt><dd id="detailAssessRatio"></dd></div>
+            <div><dt>내신</dt><dd id="detailAssessLinkBadge"></dd></div>
+          </dl>
+        </aside>
+        <div class="test-work assessment-detail">
+          <section id="detailContentWrap"><h4>과제 내용과 평가 기준</h4><p id="detailAssessContent"></p></section>
+          <section id="detailMultiSessionsWrap" class="hidden"><h4>평가 일정 · <span id="detailMultiSessionsCount"></span>차시</h4><div id="detailMultiSessionsList"></div></section>
+          <section id="detailNoteWrap"><h4>코멘트</h4><p id="detailAssessNote"></p></section>
         <section id="assessmentPdfArea" hidden class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2" aria-label="자료 PDF">
           <h4 class="text-xs font-bold text-slate-800">자료 PDF</h4>
           <p id="assessmentPdfStatus" class="text-xs text-slate-600" role="status"></p>
@@ -2533,80 +2407,28 @@
           </div>
           <p id="assessmentPdfDrop" hidden class="rounded-xl border-2 border-dashed border-emerald-200 bg-white px-3 py-4 text-center text-xs text-emerald-800">여기에 PDF를 드래그해 첨부</p>
         </section>
-        <!-- 2. 진행 상태 3단계 퀵 탭 -->
-        <div class="pace-assess-progress">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-slate-800 flex items-center gap-1.5">
-              <i class="fa-solid fa-bars-progress text-emerald-600"></i>
-              <span>진행 상태</span>
-            </span>
-            <span id="detailAssessStatusBadge" class="text-[11px] font-black px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">
-              준비 전
-            </span>
-          </div>
-          
-          <div class="pace-assess-steps">
-            <button type="button" id="detailStatusBtnBefore" onclick="AcademicManager.changeDetailModalStatus('준비 전')" class="py-2 px-2 rounded-lg text-xs font-medium transition text-center cursor-pointer">
-              준비 전
-            </button>
-            <button type="button" id="detailStatusBtnReady" onclick="AcademicManager.changeDetailModalStatus('준비 후')" class="py-2 px-2 rounded-lg text-xs font-medium transition text-center cursor-pointer">
-              준비 후
-            </button>
-            <button type="button" id="detailStatusBtnDone" onclick="AcademicManager.changeDetailModalStatus('응시 후')" class="py-2 px-2 rounded-lg text-xs font-medium transition text-center cursor-pointer">
-              응시 완료
-            </button>
-          </div>
-        </div>
-
-        <!-- 3. 점수 직접 입력 & 실시간 내신 기여도 카드 -->
-        <div class="pace-assess-score">
-          <div class="flex items-center justify-between">
-            <label for="detailScoreInput" class="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
-              <i class="fa-solid fa-award text-emerald-600"></i>
-              <span>내가 받은 점수 입력</span>
-            </label>
-            <span class="text-[11px] font-bold text-emerald-700 bg-white px-2 py-0.5 rounded border border-emerald-200 shadow-3xs">
-              100점 만점 기준
-            </span>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <div class="relative flex-1">
-              <input type="number" id="detailScoreInput" min="0" max="100" step="0.5" placeholder="예: 95" oninput="AcademicManager.updateDetailScorePreview()" onkeydown="if(event.key==='Enter'){event.preventDefault();AcademicManager.saveDetailModalScore();}" class="w-full py-2 px-3 pr-8 rounded-xl border border-emerald-200 bg-white text-base font-black text-emerald-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 focus:outline-none transition shadow-2xs" />
-              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-600/70 pointer-events-none">점</span>
+          <section class="pace-assess-progress">
+            <h4>진행 상태</h4>
+            <div class="pace-assess-steps">
+              <button type="button" id="detailStatusBtnBefore" onclick="AcademicManager.changeDetailModalStatus('준비 전')">준비 전</button>
+              <button type="button" id="detailStatusBtnReady" onclick="AcademicManager.changeDetailModalStatus('준비 후')">준비 후</button>
+              <button type="button" id="detailStatusBtnDone" onclick="AcademicManager.changeDetailModalStatus('응시 후')">응시 완료</button>
             </div>
-            <button type="button" onclick="AcademicManager.saveDetailModalScore()" class="py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs transition flex-shrink-0 shadow-sm shadow-emerald-200 cursor-pointer">
-              저장
-            </button>
-          </div>
-
-          <!-- 환산 내신 반영 기여 결과 뱃지 -->
-          <div id="detailScoreContribResult" class="text-xs text-emerald-950 bg-white py-2 px-3 rounded-xl border border-emerald-200/80 font-bold text-center shadow-3xs">
-            환산 내신 기여: - 점
+          </section>
+          <section class="pace-assess-score">
+            <h4><label for="detailScoreInput">획득 점수 <small>100점 기준</small></label></h4>
+            <div class="score-entry">
+              <input type="number" id="detailScoreInput" min="0" max="100" step="0.5" placeholder="예: 95" oninput="AcademicManager.updateDetailScorePreview()" onkeydown="if(event.key==='Enter'){event.preventDefault();AcademicManager.saveDetailModalScore()}">
+              <button type="button" onclick="AcademicManager.saveDetailModalScore()">점수 저장</button>
+            </div>
+            <div id="detailScoreContribResult" aria-live="polite"></div>
+          </section>
+          <div class="test-admin">
+            <button type="button" onclick="AcademicManager.editCurrentAssessmentFromDetail()">수정</button>
+            <button type="button" class="text-rose-700" onclick="AcademicManager.deleteCurrentAssessmentFromDetail()">삭제</button>
           </div>
         </div>
-
-
       </div>
-
-      <!-- Modal Footer -->
-      <div class="p-4 bg-white border-t border-slate-100 flex items-center justify-between flex-shrink-0 flex-wrap gap-2">
-        <div class="flex items-center gap-1.5">
-          <button type="button" onclick="AcademicManager.editCurrentAssessmentFromDetail()" class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 transition flex items-center gap-1.5 cursor-pointer shadow-3xs">
-            <i class="fa-solid fa-pen text-[10px] text-slate-400"></i>
-            <span>수정</span>
-          </button>
-          <button type="button" onclick="AcademicManager.deleteCurrentAssessmentFromDetail()" class="px-3 py-1.5 rounded-xl border border-rose-200 hover:bg-rose-50 text-xs font-bold text-rose-600 transition flex items-center gap-1.5 cursor-pointer shadow-3xs">
-            <i class="fa-solid fa-trash text-[10px] text-rose-400"></i>
-            <span>삭제</span>
-          </button>
-        </div>
-
-        <button type="button" onclick="AcademicManager.closeAssessmentDetailModal()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer shadow-sm">
-          닫기
-        </button>
-      </div>
-
     </div>
   </div>
 
@@ -2777,7 +2599,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">
-                교과서 담당 쌤 이름 <span class="text-amber-600 text-[11px] font-normal">(선택사항)</span>
+                교과서 담당 선생님 <span class="text-amber-600 text-[11px] font-normal">(선택사항)</span>
               </label>
               <div class="relative">
                 <i class="fa-solid fa-chalkboard-user absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
@@ -2829,7 +2651,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">
-                모의고사 담당 쌤 이름 <span class="text-amber-600 text-[11px] font-normal">(선택사항)</span>
+                모의고사 담당 선생님 <span class="text-amber-600 text-[11px] font-normal">(선택사항)</span>
               </label>
               <div class="relative">
                 <i class="fa-solid fa-chalkboard-user absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
@@ -2900,7 +2722,7 @@
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">
-                담당 쌤 이름 <span class="text-amber-600 text-[11px] font-normal">(선택사항)</span>
+                담당 선생님 <span class="text-amber-600 text-[11px] font-normal">(선택사항)</span>
               </label>
               <div class="relative">
                 <i class="fa-solid fa-chalkboard-user absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
@@ -4090,7 +3912,7 @@
 <script src="grammar_store.js?v=20261113_relative01"></script>
 <script src="weekly_review_store.js?v=20261109_delete01"></script>
 <script src="writing-progress.js?v=20261217_writing"></script>
-<script src="app.js?v=20261217_split"></script>
+<script src="app.js?v=20261217_assessment"></script>
 <script src="grammar.js?v=20261217_split"></script>
 
 <script src="weekly_review.js?v=20261217_split"></script>
@@ -6974,23 +6796,6 @@ const AcademicManager = {
     }
 
     if (select) select.value = target;
-    this.highlightQuickPeriodChips(target);
-  },
-
-  setQuickPeriod(period) {
-    this.setFormPeriodValue(period);
-  },
-
-  highlightQuickPeriodChips(currentPeriod) {
-    const chips = document.querySelectorAll('.quick-period-chip');
-    chips.forEach(chip => {
-      const p = chip.getAttribute('data-period');
-      if (p === currentPeriod) {
-        chip.className = 'quick-period-chip py-1.5 rounded-xl bg-emerald-600 text-white border border-emerald-700 text-xs font-black shadow-xs transition text-center';
-      } else {
-        chip.className = 'quick-period-chip py-1.5 rounded-xl bg-white hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-emerald-900 shadow-3xs transition text-center';
-      }
-    });
   },
 
   // ----------------------------------------------------
@@ -7006,9 +6811,9 @@ const AcademicManager = {
     const wrapSingle = document.getElementById('wrapAssessScheduleSingle');
     const wrapMulti = document.getElementById('wrapAssessScheduleMulti');
 
+    btnSingle.setAttribute('aria-pressed', String(mode === 'single'));
+    btnMulti.setAttribute('aria-pressed', String(mode === 'multi'));
     if (mode === 'multi') {
-      if (btnSingle) btnSingle.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-slate-50 text-slate-600 hover:bg-slate-100';
-      if (btnMulti) btnMulti.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow-3xs';
       if (wrapSingle) wrapSingle.classList.add('hidden');
       if (wrapMulti) wrapMulti.classList.remove('hidden');
 
@@ -7029,8 +6834,6 @@ const AcademicManager = {
       }
       this.renderScheduleSessions();
     } else {
-      if (btnSingle) btnSingle.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow-3xs';
-      if (btnMulti) btnMulti.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-slate-50 text-slate-600 hover:bg-slate-100';
       if (wrapSingle) wrapSingle.classList.remove('hidden');
       if (wrapMulti) wrapMulti.classList.add('hidden');
 
@@ -7108,28 +6911,13 @@ const AcademicManager = {
       `).join('');
 
       return `
-        <div class="p-2.5 rounded-xl bg-white border border-emerald-200/90 shadow-3xs flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 flex-1 min-w-0">
-              <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white font-black text-xs flex items-center justify-center flex-shrink-0">${s.sessionNum}</span>
-              <input type="text" value="${this.escapeHtml(s.title || (idx + 1) + '차')}" onchange="AcademicManager.updateScheduleSession(${idx}, 'title', this.value)" placeholder="차시명" class="py-1 px-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-800 w-20 flex-shrink-0" />
-              <input type="date" value="${s.date || ''}" onchange="AcademicManager.updateScheduleSession(${idx}, 'date', this.value)" class="py-1 px-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-900 flex-1 min-w-[120px]" required />
-              <select onchange="AcademicManager.updateScheduleSession(${idx}, 'period', this.value)" class="py-1 px-2 rounded-lg border border-slate-300 text-xs font-bold text-emerald-800 bg-white flex-shrink-0">
-                ${periodOptions}
-              </select>
-            </div>
-            ${this.currentSessions.length > 1 ? `
-              <button type="button" onclick="AcademicManager.removeScheduleSession(${idx})" class="w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs transition flex-shrink-0" title="차시 삭제">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
-            ` : ''}
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="text-[10px] font-bold text-slate-400 whitespace-nowrap">단계/메모:</span>
-            <input type="text" value="${this.escapeHtml(s.memo || '')}" oninput="AcademicManager.updateScheduleSession(${idx}, 'memo', this.value)" placeholder="예: 1차 개요 작성 및 자료 조사 (선택)" class="py-1 px-2 rounded-lg border border-slate-200 text-[11px] font-medium text-slate-700 w-full" />
-          </div>
-        </div>
-      `;
+        <div class="session-fields">
+          <input aria-label="${idx+1}차시 이름" value="${this.escapeHtml(s.title || `${idx+1}차`)}" onchange="AcademicManager.updateScheduleSession(${idx}, 'title', this.value)">
+          ${this.currentSessions.length > 1 ? `<button type="button" aria-label="${idx+1}차시 삭제" onclick="AcademicManager.removeScheduleSession(${idx})">×</button>` : '<span></span>'}
+          <input type="date" aria-label="${idx+1}차시 날짜" value="${this.escapeHtml(s.date || '')}" onchange="AcademicManager.updateScheduleSession(${idx}, 'date', this.value)">
+          <select aria-label="${idx+1}차시 교시" onchange="AcademicManager.updateScheduleSession(${idx}, 'period', this.value)">${periodOptions}</select>
+          <input aria-label="${idx+1}차시 메모" value="${this.escapeHtml(s.memo || '')}" oninput="AcademicManager.updateScheduleSession(${idx}, 'memo', this.value)" placeholder="차시 메모 (선택)">
+        </div>`;
     }).join('');
   },
 
@@ -7798,7 +7586,7 @@ const AcademicManager = {
     if (id) {
       const item = this.getAssessments().find(a => a.id === id);
       if (item) {
-        document.getElementById('assessModalTitle').textContent = '학교 수행평가 과제 수정';
+        document.getElementById('assessModalTitle').textContent = '수행평가 수정';
         const itemTerm = item.term || activeTerm;
         this.populateAssessmentSubjects(currentStudentId, item.subject || '국어', itemTerm);
         document.getElementById('formAssessTitle').value = item.title || '';
@@ -7835,7 +7623,7 @@ const AcademicManager = {
         }
       }
     } else {
-      document.getElementById('assessModalTitle').textContent = '새 학교 수행평가 과제 등록';
+      document.getElementById('assessModalTitle').textContent = '수행평가 등록';
       this.populateAssessmentSubjects(currentStudentId, null, activeTerm);
       document.getElementById('formAssessTitle').value = '';
       const teacherEl = document.getElementById('formAssessTeacher');
@@ -7862,6 +7650,7 @@ const AcademicManager = {
     this.updateAssessCalcPreview();
 
     modal.classList.remove('hidden');
+    modal.querySelectorAll('.test-split, .test-rail, .test-work').forEach(panel => { panel.scrollTop = 0; });
     const content = modal.querySelector('.modal-content');
     if (content) {
       content.classList.remove('opacity-0', 'scale-95');
@@ -8031,16 +7820,7 @@ const AcademicManager = {
     // D-Day
     const dDay = this.calculateDDay(item.dueDate);
     const dDayEl = document.getElementById('detailAssessDDay');
-    if (dDayEl) {
-      dDayEl.textContent = dDay;
-      if (dDay.includes('마감') || dDay.includes('D+')) {
-        dDayEl.className = 'px-2 py-0.5 rounded-lg text-[11px] font-black bg-rose-500 text-white shadow-3xs';
-      } else if (dDay === 'D-Day') {
-        dDayEl.className = 'px-2 py-0.5 rounded-lg text-[11px] font-black bg-amber-400 text-amber-950 shadow-3xs';
-      } else {
-        dDayEl.className = 'px-2 py-0.5 rounded-lg text-[11px] font-black bg-emerald-950/50 text-emerald-100 border border-emerald-300/30 shadow-3xs';
-      }
-    }
+    if (dDayEl) dDayEl.textContent = dDay;
 
     // 학교 실시 일정 & 다회차 일정 노출
     const scheduleEl = document.getElementById('detailAssessSchedule');
@@ -8054,16 +7834,11 @@ const AcademicManager = {
       }
       if (multiWrap && multiList) {
         if (multiCount) multiCount.textContent = item.sessions.length;
-        multiList.innerHTML = item.sessions.map((s, idx) => `
-          <div class="p-2 rounded-xl bg-white border border-emerald-100 flex items-center justify-between text-xs shadow-3xs">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded text-[10px] flex-shrink-0">${this.escapeHtml(s.title || (idx + 1) + '차')}</span>
-              <span class="font-medium text-slate-800 flex-shrink-0">${this.formatDateShort(s.date)}</span>
-              <span class="font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded text-[10px] flex-shrink-0">${this.escapeHtml(s.period || '3교시')}</span>
-            </div>
-            ${s.memo ? `<span class="text-slate-400 font-medium text-[10px] truncate ml-1 max-w-[120px]" title="${this.escapeHtml(s.memo)}">${this.escapeHtml(s.memo)}</span>` : ''}
-          </div>
-        `).join('');
+        multiList.innerHTML = item.sessions.map((session, i) => `
+          <div><strong>${this.escapeHtml(session.title || `${i+1}차`)}</strong>
+            <span>${this.formatDateShort(session.date)} · ${this.escapeHtml(session.period || '교시 미정')}</span>
+            ${session.memo ? `<p>${this.escapeHtml(session.memo)}</p>` : ''}
+          </div>`).join('');
         multiWrap.classList.remove('hidden');
       }
     } else {
@@ -8083,15 +7858,8 @@ const AcademicManager = {
     // 내신 연계 뱃지 세팅
     const linkBadge = document.getElementById('detailAssessLinkBadge');
     if (linkBadge) {
-      const linkMap = {
-        'assess1': { text: '수행평가 1 연계', cls: 'bg-emerald-950/60 text-emerald-100 border-emerald-300/30' },
-        'assess2': { text: '수행평가 2 연계', cls: 'bg-teal-950/60 text-teal-100 border-teal-300/30' },
-        'obtained': { text: '절대평가 연계', cls: 'bg-indigo-950/60 text-indigo-100 border-indigo-300/30' },
-        'none': { text: '연계 없음', cls: 'bg-slate-900/40 text-slate-200 border-slate-500/30' }
-      };
-      const info = linkMap[item.linkType] || { text: '연계 없음', cls: 'bg-slate-900/40 text-slate-200 border-slate-500/30' };
-      linkBadge.textContent = info.text;
-      linkBadge.className = `px-2 py-0.5 rounded-lg text-[11px] font-bold border shadow-3xs ${info.cls}`;
+      const labels = {assess1:'수행평가 1 연계', assess2:'수행평가 2 연계', obtained:'절대평가 연계'};
+      linkBadge.textContent = labels[item.linkType] || '연계 없음';
     }
 
     // 상태 뱃지 & 버튼 렌더링
@@ -8125,6 +7893,7 @@ const AcademicManager = {
     }
 
     modal.classList.remove('hidden');
+    modal.querySelectorAll('.test-split, .test-rail, .test-work').forEach(panel => { panel.scrollTop = 0; });
     void window.AssessmentPdf?.mount({ assessmentId: item.id, studentId: Number(item.studentId), isAdmin, calendarOnly: App.isCalendarOnlyStudent() });
     const content = modal.querySelector('.modal-content');
     if (content) {
@@ -8141,47 +7910,8 @@ const AcademicManager = {
   },
 
   renderDetailStatusButtons(status) {
-    const badge = document.getElementById('detailAssessStatusBadge');
-    const btnBefore = document.getElementById('detailStatusBtnBefore');
-    const btnReady = document.getElementById('detailStatusBtnReady');
-    const btnDone = document.getElementById('detailStatusBtnDone');
-
-    if (badge) {
-      if (status === '응시 후') {
-        badge.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
-        badge.textContent = '응시 완료';
-      } else if (status === '준비 후') {
-        badge.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
-        badge.textContent = '준비 후';
-      } else {
-        badge.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 border border-slate-300';
-        badge.textContent = '준비 전';
-      }
-    }
-
-    if (btnBefore) {
-      if (status === '준비 전') {
-        btnBefore.className = 'py-2 px-2 rounded-lg text-xs font-black transition text-center bg-slate-900 text-white shadow-xs cursor-pointer';
-      } else {
-        btnBefore.className = 'py-2 px-2 rounded-lg text-xs font-medium transition text-center text-slate-500 hover:text-slate-900 cursor-pointer';
-      }
-    }
-
-    if (btnReady) {
-      if (status === '준비 후') {
-        btnReady.className = 'py-2 px-2 rounded-lg text-xs font-black transition text-center bg-amber-500 text-white shadow-xs cursor-pointer';
-      } else {
-        btnReady.className = 'py-2 px-2 rounded-lg text-xs font-medium transition text-center text-slate-500 hover:text-amber-600 cursor-pointer';
-      }
-    }
-
-    if (btnDone) {
-      if (status === '응시 후') {
-        btnDone.className = 'py-2 px-2 rounded-lg text-xs font-black transition text-center bg-emerald-600 text-white shadow-xs cursor-pointer';
-      } else {
-        btnDone.className = 'py-2 px-2 rounded-lg text-xs font-medium transition text-center text-slate-500 hover:text-emerald-600 cursor-pointer';
-      }
-    }
+    const buttons = ['detailStatusBtnBefore', 'detailStatusBtnReady', 'detailStatusBtnDone'];
+    buttons.forEach((id,i) => document.getElementById(id).setAttribute('aria-pressed', String(status === ['준비 전','준비 후','응시 후'][i])));
   },
 
   changeDetailModalStatus(newStatus) {
