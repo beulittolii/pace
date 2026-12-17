@@ -10189,10 +10189,13 @@ const App = {
     if (!text || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
-      const clean = text.replace(/["“”'‘’]/g, '').trim();
+      const clean = text.replace(/["“”]/g, '').replace(/[‘’]/g, "'").trim();
       const utterance = new SpeechSynthesisUtterance(clean);
       utterance.lang = 'en-US';
-      utterance.rate = 0.88;
+      utterance.rate = 1;
+      const voices = window.speechSynthesis.getVoices?.() ?? [];
+      const samantha = voices.find(v => /^en[-_]US$/i.test(v.lang) && /^Samantha\b/i.test(v.name));
+      if (samantha) utterance.voice = samantha;
       window.speechSynthesis.speak(utterance);
     } catch (e) {
       console.warn('Sentence TTS Error:', e);
