@@ -298,22 +298,17 @@ const App = {
         const activeTag = document.activeElement ? document.activeElement.tagName : '';
         const tmStudy = this.state.textMemorizeStudy;
         if (tmStudy) {
-          if (e.altKey && /^Digit[1-4]$/.test(e.code || '')) {
+          if (e.altKey && /^Digit[1-3]$/.test(e.code || '')) {
             e.preventDefault();
-            this.setTmStudyViewMode(['card', 'mask', 'scramble', 'practice'][Number(e.code.slice(5)) - 1]);
+            this.setTmStudyViewMode(['card', 'scramble', 'practice'][Number(e.code.slice(5)) - 1]);
             return;
           }
           if (!tmStudy.filteredSentences.length) return;
-          if (tmStudy.viewMode === 'mask' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && (e.key === ' ' || e.key === 'Spacebar') && !e.ctrlKey && !e.metaKey) {
-            e.preventDefault();
-            this.revealAllTmStudyMasked();
-            return;
-          }
           if (tmStudy.viewMode === 'card' && activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && !e.ctrlKey && !e.metaKey && !e.altKey) {
             if (tmStudy.isMasteryFinished) {
               if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
                 e.preventDefault();
-                this.setTmStudyViewMode('mask');
+                this.setTmStudyViewMode('practice');
                 return;
               }
             } else if (tmStudy.isRoundFinished) {
@@ -3704,6 +3699,7 @@ const App = {
     document.getElementById('formPracticeCutoff').value = '80';
     if (document.getElementById('formTextMemorizeDescriptiveOnly')) {
       document.getElementById('formTextMemorizeDescriptiveOnly').checked = false;
+      document.getElementById('formTextMemorizeRequireWriting').checked = false;
     }
     document.getElementById('formScore').value = '';
     document.getElementById('formRetestDate').value = '';
@@ -3804,6 +3800,7 @@ const App = {
 
     if (document.getElementById('formTextMemorizeDescriptiveOnly')) {
       document.getElementById('formTextMemorizeDescriptiveOnly').checked = Boolean(test.textMemorizeDescriptiveOnly);
+      document.getElementById('formTextMemorizeRequireWriting').checked = Boolean(test.writingScope);
     }
 
     document.getElementById('formScore').value = test.score || '';
@@ -4723,6 +4720,12 @@ const App = {
     // TEXT_MEMORIZE: collect selected passage IDs
     const selectedPassageCheckboxes = document.querySelectorAll('input[name="formPassageCheckbox"]:checked');
     const selectedPassageIds = Array.from(selectedPassageCheckboxes).map(cb => cb.value);
+    const writingScope = isTextMemorize && document.getElementById('formTextMemorizeRequireWriting').checked
+      ? WritingProgress.scopeFor(this.getAllTextMemorizePassages(), selectedPassageIds, textMemorizeDescriptiveOnly) : null;
+    if (writingScope && !writingScope.length) {
+      this.toast('영작 연습에 포함할 문장이 있는 지문을 선택해 주세요.', 'error');
+      return;
+    }
     const passageBook = document.getElementById('formTextMemorizeBookSelect')?.value || '';
 
     let scope = document.getElementById('formScope').value.trim();
@@ -4948,6 +4951,7 @@ const App = {
             textMemorizeMaxWrong: isTextMemorize ? textMemorizeMaxWrong : null,
             textMemorizeMode: isTextMemorize ? textMemorizeMode : null,
             textMemorizeDescriptiveOnly: isTextMemorize ? textMemorizeDescriptiveOnly : (existingTest?.textMemorizeDescriptiveOnly || false),
+            writingScope,
             extendedDate: existingTest?.extendedDate || null,
             extendedEndTime: existingTest?.extendedEndTime || null,
             allowLate: existingTest?.allowLate || false,
@@ -5000,6 +5004,7 @@ const App = {
               textMemorizeMaxWrong: isTextMemorize ? textMemorizeMaxWrong : null,
               textMemorizeMode: isTextMemorize ? textMemorizeMode : null,
               textMemorizeDescriptiveOnly: isTextMemorize ? textMemorizeDescriptiveOnly : (matchingExistingTest.textMemorizeDescriptiveOnly || false),
+              writingScope,
               type: testType,
 
               vocabQuestionCounts: isVocabTest ? vocabQuestionCounts : null
@@ -5043,6 +5048,7 @@ const App = {
               textMemorizeMaxWrong: isTextMemorize ? textMemorizeMaxWrong : null,
               textMemorizeMode: isTextMemorize ? textMemorizeMode : null,
               textMemorizeDescriptiveOnly: isTextMemorize ? textMemorizeDescriptiveOnly : false,
+              writingScope,
               type: testType,
 
               vocabQuestionCounts: isVocabTest ? vocabQuestionCounts : null
@@ -5097,6 +5103,7 @@ const App = {
           textMemorizeMaxWrong: isTextMemorize ? textMemorizeMaxWrong : null,
           textMemorizeMode: isTextMemorize ? textMemorizeMode : null,
           textMemorizeDescriptiveOnly: isTextMemorize ? textMemorizeDescriptiveOnly : false,
+          writingScope,
           type: testType,
 
           vocabQuestionCounts: isVocabTest ? vocabQuestionCounts : null
@@ -9112,7 +9119,7 @@ const App = {
                 <button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}')" class="py-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200 transition flex items-center justify-center gap-2 cursor-pointer">
                   <i class="fa-solid fa-book-open-reader"></i> 본문 다시 외우기
                 </button>
-                <button type="button" onclick="App.closeTextMemorizeScheduleModal(); App.startTextMemorizeExam('${test.id}', ${test.studentId})" class="py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
+                <button type="button" data-start-writing onclick="App.startTextMemorizeExam('${test.id}', ${test.studentId})" class="py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
                   <i class="fa-solid fa-rotate-right"></i> 본문암기 재시험 응시
                 </button>
               </div>
@@ -9161,7 +9168,7 @@ const App = {
       } else {
         actionButtonHtml = `
           <div class="space-y-2 pt-2">
-            <button type="button" onclick="App.closeTextMemorizeScheduleModal(); App.startTextMemorizeExam('${test.id}', ${test.studentId})" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm transition shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 cursor-pointer">
+            <button type="button" data-start-writing onclick="App.startTextMemorizeExam('${test.id}', ${test.studentId})" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm transition shadow-lg shadow-indigo-200 flex items-center justify-center gap-2 cursor-pointer">
               <i class="fa-solid fa-play"></i> 본문암기 테스트 시작하기 (${totalSentences}문장)
             </button>
           </div>
@@ -9209,7 +9216,7 @@ const App = {
               <h4 class="text-sm font-black text-slate-900 truncate">본문 미리 외우기</h4>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-200 text-indigo-800">총 ${totalSentences}문장</span>
             </div>
-            <p class="text-xs text-slate-500 mt-0.5">플래시카드 · 가리기 · 어순배열로 미리 암기하세요</p>
+            <p class="text-xs text-slate-500 mt-0.5">플래시카드 · 어순 배열 · 영작 연습</p>
           </div>
         </div>
         <button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs flex-shrink-0 cursor-pointer">
@@ -9244,6 +9251,29 @@ const App = {
       ${actionButtonHtml}
     `;
 
+    if (test.writingScope) {
+      const note = document.createElement('div');
+      note.className = 'tms-requirement';
+      note.setAttribute('role','status');
+      body.prepend(note);
+      const start = body.querySelector('[data-start-writing]');
+      if (start) start.disabled = true;
+      note.textContent = '영작 연습 2회 필수 · 진도 확인 중';
+      WritingProgress.sync(test).then(progress => {
+        if (start) start.disabled = progress.rounds < 2;
+        note.textContent = progress.label;
+        if (!isAdmin && progress.rounds < 2) {
+          const practice = document.createElement('button');
+          practice.type = 'button';
+          practice.textContent = '영작 연습하기';
+          practice.onclick = () => {
+            this.openTextMemorizeStudyModal(test.id);
+            this.setTmStudyViewMode('practice');
+          };
+          note.append(practice);
+        }
+      }).catch(() => { note.textContent = '영작 진도를 확인하지 못했습니다. 일정을 다시 열어 주세요.'; });
+    }
     this.showModal('textMemorizeScheduleModal');
   },
 
@@ -9252,9 +9282,29 @@ const App = {
   },
 
   // ── 학생 본문암기 시험 응시 엔진 ────────────────────────────
-  startTextMemorizeExam(testId, studentId) {
+  async startTextMemorizeExam(testId, studentId) {
     const test = AppData.getTests().find(t => t.id === testId);
     if (!test) { this.toast('시험 정보를 찾을 수 없습니다.', 'error'); return; }
+    if (!this.state.isAdminLoggedIn) {
+      if (this._checkingWriting) return;
+      this._checkingWriting = true;
+      try {
+        if (test.writingScope || window.firebaseDB) {
+          const progress = await WritingProgress.sync(test);
+          if (progress && progress.rounds < 2) {
+            this.toast('시험 범위 전체의 영작 연습을 2회 완료해 주세요.', 'info');
+            return;
+          }
+        }
+      } catch (error) {
+        this.toast('응시 조건을 확인하지 못했습니다. 연결을 확인하고 일정을 다시 열어 주세요.', 'error');
+        return;
+      } finally {
+        this._checkingWriting = false;
+      }
+      const time = this.getTestTimeStatus(test);
+      if (!time.canStart && !test.allowRetest) { this.toast(time.message || time.label, 'info'); return; }
+    }
 
     const existingResult = AppData.getTextMemorizeResult(test.studentId, test.id);
     const isPassed = test.status === 'PASS' || existingResult?.passed;
@@ -9370,6 +9420,7 @@ const App = {
       : `0 / ${allBlanks.length}`;
 
     this.renderTextMemorizeExamBody();
+    if (this._activeModals.has('textMemorizeScheduleModal')) this.closeTextMemorizeScheduleModal();
     this.showModal('textMemorizeExamModal');
 
     // 첫 번째 인풋/텍스트에어리어에 자동 포커스
@@ -10461,9 +10512,8 @@ const App = {
   // ========================================================
   // 본문 암기학습 (미리 외우기) 엔진
   // 1) 플래시카드 암기 (모르는 문장 0개까지 반복 루프)
-  // 2) 본문 통독 & 가리기 (전체보기 / 영어 가리기 / 해석 가리기 / 빈칸 가리기)
-  // 3) 어순 배열 퍼즐 (단어 칩 순서 맞추기)
-  // 4) 영작 자가 연습 (한글 보고 직접 타이핑 & 실시간 힌트/정답 확인)
+  // 2) 어순 배열 퍼즐
+  // 3) 영작 자가 연습
   // ========================================================
 
   speakSentence(text) {
@@ -10574,7 +10624,7 @@ const App = {
       filteredSentences,
       selectedPassageId: initialPassageId,
       searchQuery: '',
-      viewMode: 'card', // 'card' | 'mask' | 'scramble' | 'practice'
+      viewMode: 'card',
 
       // Mode 1: Flashcard
       flashcardDeck: [...filteredSentences],
@@ -10587,12 +10637,6 @@ const App = {
       isMasteryFinished: false,
       cardDirection: 'ko_to_en', // 'ko_to_en' | 'en_to_ko'
       showCardHint: false,
-
-      // Mode 2: Masking View
-      maskMode: 'hide_en', // 'show_all' | 'hide_en' | 'hide_ko' | 'cloze'
-      revealedEnSet: new Set(),
-      revealedKoSet: new Set(),
-      revealedClozeSet: new Set(),
 
       // Mode 3: Scramble Puzzle
       scrambleIndex: 0,
@@ -10648,7 +10692,73 @@ const App = {
     this.renderTmStudyContent();
     this.renderTmStudyFooter();
 
+    const ts = this.state.textMemorizeStudy;
+    ts.writingRequired = Boolean(test?.writingScope && !this.state.isAdminLoggedIn);
+    this.renderWritingProgress();
+    if (ts.writingRequired) this.syncWritingProgress(ts);
     this.showModal('textMemorizeStudyModal');
+  },
+
+  renderWritingProgress() {
+    const ts = this.state.textMemorizeStudy;
+    const bar = document.getElementById('tmWritingProgress');
+    const start = document.getElementById('tmStudyStartExam');
+    bar.hidden = !ts.writingRequired;
+    start.disabled = ts.writingRequired && ts.writing?.rounds !== 2;
+    bar.replaceChildren();
+    if (!ts.writingRequired) return;
+    const label = document.createElement('span');
+    const button = document.createElement('button');
+    button.type = 'button';
+    bar.append(label);
+    if (ts.writingError) {
+      label.textContent = ts.pendingStep ? '진도를 저장하지 못했습니다.' : '진도를 확인하지 못했습니다.';
+      button.textContent = ts.pendingStep ? '다시 저장' : '다시 확인';
+      button.onclick = () => this.syncWritingProgress(ts, ts.pendingStep);
+    } else if (ts.writingBusy || !ts.writing) {
+      label.textContent = ts.pendingStep ? '영작 진도 저장 중…' : '영작 진도 확인 중…';
+      return;
+    } else {
+      label.textContent = ts.writing.label;
+      if (ts.writing.rounds === 2) return;
+      button.textContent = ts.writing.done.length ? '이어서 풀기' : `${ts.writing.rounds + 1}회차 시작`;
+      button.onclick = () => this.resumeWritingPractice();
+    }
+    bar.append(button);
+  },
+
+  async syncWritingProgress(ts, step = null) {
+    if (ts.writingBusy) return;
+    ts.writingBusy = true;
+    ts.writingError = false;
+    ts.pendingStep = step;
+    this.renderWritingProgress();
+    try {
+      ts.writing = await WritingProgress.sync(ts.test, step);
+      ts.pendingStep = null;
+      ts.practiceMasteredSet = new Set(ts.writing.done);
+    } catch (error) {
+      ts.writingError = true;
+    } finally {
+      ts.writingBusy = false;
+      if (this.state.textMemorizeStudy === ts) {
+        this.renderWritingProgress();
+        if (ts.viewMode === 'practice') this.renderTmStudyContent();
+      }
+    }
+  },
+
+  resumeWritingPractice() {
+    const ts = this.state.textMemorizeStudy;
+    const next = ts.allSentences.findIndex(s => !ts.writing.done.includes(s.id));
+    if (next < 0) return;
+    ts.selectedPassageId = 'ALL';
+    ts.searchQuery = '';
+    document.getElementById('tmStudyPassageSelect').value = 'ALL';
+    document.getElementById('tmStudySearchInput').value = '';
+    this.applyTmStudyFilter();
+    ts.practiceIndex = next;
+    this.setTmStudyViewMode('practice');
   },
 
   closeTextMemorizeStudyModal() {
@@ -10744,7 +10854,7 @@ const App = {
     const ts = this.state.textMemorizeStudy;
     if (!ts) return;
 
-    const modes = ['card', 'mask', 'scramble', 'practice'];
+    const modes = ['card', 'scramble', 'practice'];
 
     modes.forEach(m => {
       const btn = document.getElementById(`tmStudyMode${m.charAt(0).toUpperCase() + m.slice(1)}Btn`);
@@ -10776,27 +10886,6 @@ const App = {
             <i class="fa-solid fa-lightbulb text-amber-500"></i>
             <span>${ts.showCardHint ? '힌트 켜짐' : '단어 힌트'}</span>
           </button>
-        </div>
-      `;
-    } else if (ts.viewMode === 'mask') {
-      const maskModes = [
-        { id: 'show_all', label: '전체 보기', icon: 'fa-eye' },
-        { id: 'hide_en', label: '영어 가리기', icon: 'fa-eye-slash' },
-        { id: 'hide_ko', label: '해석 가리기', icon: 'fa-language' },
-        { id: 'cloze', label: '빈칸', icon: 'fa-highlighter' }
-      ];
-      sub.innerHTML = `
-        <div class="flex items-center gap-1.5 flex-wrap">
-          ${maskModes.map(m => `
-            <button
-              type="button"
-              onclick="App.setTmStudyMaskMode('${m.id}')"
-              class="px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 cursor-pointer ${ts.maskMode === m.id ? 'bg-indigo-600 text-white shadow-2xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'}"
-            >
-              <i class="fa-solid ${m.icon} text-[10px]"></i>
-              <span>${m.label}</span>
-            </button>
-          `).join('')}
         </div>
       `;
     } else if (ts.viewMode === 'scramble') {
@@ -10869,16 +10958,15 @@ const App = {
                 <i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>
                 모르는 문장이 없어질 때까지 완벽하게 숙달했습니다.
               </p>
-              <p class="text-[11px] text-emerald-700">이제 본문암기 시험을 치르거나, 가리기 모드와 어순 배열로 최종 점검해보세요!</p>
+              <p class="text-[11px] text-emerald-700">영작 연습으로 문장을 확인해 보세요.</p>
             </div>
             <div class="flex items-center justify-center gap-3 pt-2 flex-wrap">
               <button type="button" onclick="App.tmStudyRestartMastery()" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-xs cursor-pointer">
                 <i class="fa-solid fa-rotate-right"></i>
                 <span>처음부터 다시 학습하기</span>
               </button>
-              <button type="button" onclick="App.setTmStudyViewMode('mask')" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer">
-                <i class="fa-solid fa-eye-slash"></i>
-                <span>본문 가리기 모드로 점검</span>
+              <button type="button" onclick="App.setTmStudyViewMode('practice')" class="tms-btn tms-btn-ghost">
+                <span>영작 연습</span>
               </button>
             </div>
           </div>
@@ -10935,9 +11023,8 @@ const App = {
                 <span>${ts.round + 1}회차 시작하기 (모르는 문장 ${ts.unknownSentences.length}개 반복)</span>
                 <kbd class="hidden sm:inline px-1.5 py-0.5 rounded bg-black/20 text-white/90 text-[10px] font-mono">Enter</kbd>
               </button>
-              <button type="button" onclick="App.setTmStudyViewMode('mask')" class="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 cursor-pointer">
-                <i class="fa-solid fa-eye-slash"></i>
-                <span>본문 가리기 모드로 점검</span>
+              <button type="button" onclick="App.setTmStudyViewMode('practice')" class="tms-btn tms-btn-ghost">
+                <span>영작 연습</span>
               </button>
             </div>
           </div>
@@ -10987,99 +11074,6 @@ const App = {
           </div>
         </div>
       `;
-      return;
-    }
-
-    // ── 뷰 모드 2: 본문 통독 & 가리기 (Masking) ──
-    if (ts.viewMode === 'mask') {
-      let html = `<div class="tms-reading">
-        <div class="tms-reading-head"><span>${ts.filteredSentences.length}문장</span>
-          ${ts.maskMode === 'show_all' ? '' : '<button type="button" onclick="App.revealAllTmStudyMasked()" title="Space">모두 펼치기 / 가리기</button>'}
-        </div>`;
-
-      ts.filteredSentences.forEach((s, idx) => {
-        const startsPart = idx === 0 || ts.filteredSentences[idx - 1].passageId !== s.passageId;
-        const partLabel = startsPart ? this.escapeHtml(s.partTitle || s.lessonTitle || '') : '';
-
-        const isEnRevealed = ts.maskMode === 'show_all' || ts.revealedEnSet.has(s.id);
-        const isKoRevealed = ts.maskMode === 'show_all' || ts.maskMode === 'hide_en' || ts.maskMode === 'cloze' || ts.revealedKoSet.has(s.id);
-
-        let enContentHtml = '';
-        if (ts.maskMode === 'hide_en' && !isEnRevealed) {
-          enContentHtml = `
-            <button type="button" onclick="App.toggleTmStudySentenceEnReveal('${s.id}')" class="tms-reveal">
-              <span>영어 보기</span><small>${s.wordCount}단어</small>
-            </button>
-          `;
-        } else if (ts.maskMode === 'cloze') {
-          const cloze = this.generateClozeBlanks(s.en, s.globalIndex);
-          enContentHtml = `
-            <div class="tms-cloze" lang="en">
-              ${cloze.tokens.map(token => {
-                if (!token.isBlank) {
-                  return `<span>${this.escapeHtml(token.text)}</span>`;
-                }
-                const b = token.blankObj;
-                const isRevealed = ts.revealedClozeSet.has(b.id);
-                if (isRevealed) {
-                  return `
-                    <button type="button" onclick="App.toggleTmStudyClozeBlankReveal('${b.id}')" class="is-revealed" title="다시 가리기">
-                      ${this.escapeHtml(b.word)}
-                    </button>
-                  `;
-                } else {
-                  return `
-                    <button type="button" onclick="App.toggleTmStudyClozeBlankReveal('${b.id}')" title="단어 보기">
-                      ${b.firstChar}${'_'.repeat(Math.max(2, b.length - 1))}
-                    </button>
-                  `;
-                }
-              }).join('')}
-            </div>
-          `;
-        } else {
-          enContentHtml = `
-            <div class="tms-line">
-              <p lang="en">${this.escapeHtml(s.en)}</p>
-              ${ts.maskMode === 'hide_en' ? `
-                <button type="button" onclick="App.toggleTmStudySentenceEnReveal('${s.id}')">다시 가리기</button>
-              ` : ''}
-            </div>
-          `;
-        }
-
-        let koContentHtml = '';
-        if (ts.maskMode === 'hide_ko' && !isKoRevealed) {
-          koContentHtml = `
-            <button type="button" onclick="App.toggleTmStudySentenceKoReveal('${s.id}')" class="tms-reveal">해석 보기</button>
-          `;
-        } else {
-          koContentHtml = `
-            <div class="tms-line">
-              <p lang="ko">${this.escapeHtml(s.ko)}</p>
-              ${ts.maskMode === 'hide_ko' ? `
-                <button type="button" onclick="App.toggleTmStudySentenceKoReveal('${s.id}')">다시 가리기</button>
-              ` : ''}
-            </div>
-          `;
-        }
-
-        html += `
-          <div class="tms-reading-row">
-            <div class="tms-reading-head">
-              <strong>${String(idx + 1).padStart(2,'0')}</strong>
-              ${partLabel ? `<span class="tms-part" title="${partLabel}">${partLabel}</span>` : ''}
-              <button type="button" onclick="App.speakSentence(this.dataset.text)" data-text="${this.escapeHtml(s.en)}">듣기</button>
-              <button type="button" onclick="App.jumpToTmStudySentence(${idx}, 'scramble')">어순 배열</button>
-              <button type="button" onclick="App.jumpToTmStudySentence(${idx}, 'practice')">영작</button>
-            </div>
-            ${ts.maskMode === 'hide_en' ? koContentHtml + enContentHtml : enContentHtml + koContentHtml}
-          </div>
-        `;
-      });
-
-      html += '</div>';
-      container.innerHTML = html;
       return;
     }
 
@@ -11157,6 +11151,9 @@ const App = {
       const pct = ((curIdx + 1) / total) * 100;
       const exact = ts.practiceChecked && ts.practiceResult?.isExact;
       const last = curIdx === total - 1;
+      const needsWriting = ts.writing?.rounds < 2;
+      const nextLabel = needsWriting && ts.writing.rounds === 1 && !ts.writing.done.length ? '2회차 시작'
+        : last && !needsWriting ? '다시 쓰기' : '다음 문장';
       container.innerHTML = `
         <div class="tms-wrap">
           <div class="tms-progress">
@@ -11172,14 +11169,14 @@ const App = {
 
           ${ts.practiceChecked ? `
             <div role="status" class="tms-result ${exact ? 'is-ok' : 'is-ng'}">
-              <strong>${exact ? (last ? '정답입니다 · 마지막 문장' : '정답입니다') : '원문과 비교해 보세요'}</strong>
+              <strong>${exact ? (last && !needsWriting ? '정답입니다 · 마지막 문장' : '정답입니다') : '원문과 비교해 보세요'}</strong>
               ${exact ? '' : `<p class="tms-result-line" lang="en">${this.escapeHtml(s.en)}</p>`}
             </div>
           ` : ''}
 
           <div class="tms-actions">
             <button type="button" onclick="App.tmStudyPracticePrev()" ${curIdx === 0 ? 'disabled' : ''} class="tms-btn tms-btn-ghost">이전 <kbd>Alt+←</kbd></button>
-            <button type="button" onclick="App.tmStudyPracticeSubmit()" class="tms-btn tms-btn-yes"><span id="tmStudySubmitLabel">${exact ? (last ? '다시 쓰기' : '다음 문장') : '정답 확인'}</span> <kbd>Enter</kbd></button>
+            <button type="button" onclick="App.tmStudyPracticeSubmit()" ${ts.writingBusy || ts.writingError ? 'disabled' : ''} class="tms-btn tms-btn-yes"><span id="tmStudySubmitLabel">${exact ? nextLabel : '정답 확인'}</span> <kbd>Enter</kbd></button>
           </div>
         </div>
       `;
@@ -11198,11 +11195,11 @@ const App = {
       : `총 ${ts.filteredSentences.length}문장`;
   },
 
-  startExamFromStudy() {
+  async startExamFromStudy() {
     const ts = this.state.textMemorizeStudy;
     if (!ts?.test) return;
     document.getElementById('tmStudyMore').open = false;
-    this.startTextMemorizeExam(ts.originTestId, ts.test.studentId || this.state.selectedStudentId);
+    await this.startTextMemorizeExam(ts.originTestId, ts.test.studentId || this.state.selectedStudentId);
     if (this._activeModals.has('textMemorizeExamModal')) {
       this._textMemorizeStudyOriginTestId = null;
       this.hideModal('textMemorizeStudyModal');
@@ -11298,95 +11295,6 @@ const App = {
     ts.showCardHint = !ts.showCardHint;
     this.renderTmStudySubToolbar();
     this.renderTmStudyContent();
-  },
-
-  // ── 본문 통독 & 가리기 하위 액션 ──
-  setTmStudyMaskMode(mode) {
-    const ts = this.state.textMemorizeStudy;
-    if (!ts) return;
-    ts.maskMode = mode;
-    ts.revealedEnSet.clear();
-    ts.revealedKoSet.clear();
-    ts.revealedClozeSet.clear();
-    this.renderTmStudySubToolbar();
-    this.renderTmStudyContent();
-  },
-
-  toggleTmStudySentenceEnReveal(sentenceId) {
-    const ts = this.state.textMemorizeStudy;
-    if (!ts) return;
-    if (ts.revealedEnSet.has(sentenceId)) {
-      ts.revealedEnSet.delete(sentenceId);
-    } else {
-      ts.revealedEnSet.add(sentenceId);
-    }
-    this.renderTmStudyContent();
-  },
-
-  toggleTmStudySentenceKoReveal(sentenceId) {
-    const ts = this.state.textMemorizeStudy;
-    if (!ts) return;
-    if (ts.revealedKoSet.has(sentenceId)) {
-      ts.revealedKoSet.delete(sentenceId);
-    } else {
-      ts.revealedKoSet.add(sentenceId);
-    }
-    this.renderTmStudyContent();
-  },
-
-  toggleTmStudyClozeBlankReveal(blankId) {
-    const ts = this.state.textMemorizeStudy;
-    if (!ts) return;
-    if (ts.revealedClozeSet.has(blankId)) {
-      ts.revealedClozeSet.delete(blankId);
-    } else {
-      ts.revealedClozeSet.add(blankId);
-    }
-    this.renderTmStudyContent();
-  },
-
-  revealAllTmStudyMasked() {
-    const ts = this.state.textMemorizeStudy;
-    if (!ts) return;
-
-    if (ts.maskMode === 'hide_en') {
-      if (ts.revealedEnSet.size >= ts.filteredSentences.length) {
-        ts.revealedEnSet.clear();
-      } else {
-        ts.filteredSentences.forEach(s => ts.revealedEnSet.add(s.id));
-      }
-    } else if (ts.maskMode === 'hide_ko') {
-      if (ts.revealedKoSet.size >= ts.filteredSentences.length) {
-        ts.revealedKoSet.clear();
-      } else {
-        ts.filteredSentences.forEach(s => ts.revealedKoSet.add(s.id));
-      }
-    } else if (ts.maskMode === 'cloze') {
-      if (ts.revealedClozeSet.size > 0) {
-        ts.revealedClozeSet.clear();
-      } else {
-        ts.filteredSentences.forEach(s => {
-          const cloze = this.generateClozeBlanks(s.en, s.globalIndex);
-          cloze.blanks.forEach(b => ts.revealedClozeSet.add(b.id));
-        });
-      }
-    }
-    this.renderTmStudyContent();
-  },
-
-  jumpToTmStudySentence(sentIndex, viewMode) {
-    const ts = this.state.textMemorizeStudy;
-    if (!ts) return;
-    ts.viewMode = viewMode;
-    if (viewMode === 'scramble') {
-      this.initTmStudyScramble(sentIndex);
-    } else if (viewMode === 'practice') {
-      this.initTmStudyPractice(sentIndex);
-    }
-    this.updateTmStudyModeButtons();
-    this.renderTmStudySubToolbar();
-    this.renderTmStudyContent();
-    this.renderTmStudyFooter();
   },
 
   // ── 어순 배열 하위 액션 ──
@@ -11550,7 +11458,9 @@ const App = {
 
   tmStudyPracticeSubmit() {
     const ts = this.state.textMemorizeStudy;
+    if (ts.writingBusy || ts.writingError) return;
     if (!ts.practiceChecked || !ts.practiceResult?.isExact) return this.tmStudyPracticeCheck();
+    if (ts.writing?.rounds < 2 && (!ts.writing.done.length || ts.practiceIndex === ts.filteredSentences.length - 1)) return this.resumeWritingPractice();
     if (ts.practiceIndex === ts.filteredSentences.length - 1) return this.tmStudyPracticeReset();
     this.tmStudyPracticeNext();
   },
@@ -11608,7 +11518,11 @@ const App = {
     ts.practiceResult = { isExact, userAns, target: s.en };
 
     if (isExact) {
-      ts.practiceMasteredSet.add(s.id);
+      if (ts.writingRequired && ts.writing?.rounds < 2) {
+        this.syncWritingProgress(ts, {round:ts.writing.rounds, id:s.id});
+      } else {
+        ts.practiceMasteredSet.add(s.id);
+      }
       this.speakSentence(s.en);
     }
 

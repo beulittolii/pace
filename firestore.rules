@@ -118,7 +118,47 @@ service cloud.firestore {
       allow read: if admin() || member();
       allow write: if admin();
     }
+    function writingReady(testId, t) {
+      let scope = t.get('writingScope', null);
+      let path = /databases/$(database)/documents/tests/$(testId)/writingProgress/$(string(t.studentId));
+      return t.type != 'TEXT_MEMORIZE' || scope == null || (exists(path)
+        && get(path).data.scope == scope && get(path).data.second.size() == scope.size());
+    }
+    function writingResultReady(data) {
+      let id = data.get('testId', '');
+      let path = /databases/$(database)/documents/tests/$(id);
+      return id == '' || !exists(path) || writingReady(id, get(path).data);
+    }
     match /tests/{id} {
+      match /writingProgress/{owner} {
+        function assignment() {
+          return get(/databases/$(database)/documents/tests/$(id)).data;
+        }
+        function ownWriting() {
+          let t = assignment();
+          return t.type == 'TEXT_MEMORIZE' && owner == string(t.studentId)
+            && linkedWritable(t.studentId) && t.get('writingScope', null) is list
+            && t.writingScope.size() > 0;
+        }
+        function nextStep(previous) {
+          let progress = request.resource.data;
+          let scope = assignment().writingScope;
+          let first = progress.first.toSet();
+          let second = progress.second.toSet();
+          let oldFirst = previous.get('first', []);
+          let oldSecond = previous.get('second', []);
+          return progress.keys().hasOnly(['scope','first','second']) && progress.scope == scope
+            && first.size() == progress.first.size() && second.size() == progress.second.size()
+            && first.hasOnly(scope) && second.hasOnly(scope)
+            && first.hasAll(oldFirst) && second.hasAll(oldSecond)
+            && first.size() + second.size() == oldFirst.size() + oldSecond.size() + 1
+            && (second.size() == 0 || oldFirst.size() == scope.size());
+        }
+        allow get: if admin() || ownWriting();
+        allow create: if ownWriting() && nextStep({});
+        allow update: if ownWriting() && nextStep(resource.data.scope == assignment().writingScope ? resource.data : {});
+        allow delete: if admin();
+      }
       allow read: if admin() || own(resource.data.studentId);
       // Transactions must be able to read their not-yet-created weekly document.
       allow get: if !exists(/databases/$(database)/documents/tests/$(id))
@@ -126,7 +166,7 @@ service cloud.firestore {
         && id.matches('^weekly_review_' + string(studentId()) + '_[0-9]{4}-[0-9]{2}-[0-9]{2}$');
       allow create: if admin() || ((writable(request.resource.data.studentId) || calendarWritable(request.resource.data.studentId)) && request.resource.data.type == 'VOCAB_REVIEW'
         && id == 'weekly_review_' + string(request.resource.data.studentId) + '_' + request.resource.data.weekStart);
-      allow update: if admin() || (writable(resource.data.studentId)
+      allow update: if admin() || (writingReady(id, resource.data) && ((writable(resource.data.studentId)
         && request.resource.data.studentId == resource.data.studentId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'status','score','retestStatus','retestDate','allowRetest','practiceResult','vocabResult','textMemorizeResult',
@@ -134,15 +174,19 @@ service cloud.firestore {
           'reviewStage','reviewRevision','questions','sourceRefs','sourceSignature','unlockedAt','updatedAt',
           'missingDays','completedDays','requiredDays','dataIssues','reviewMessage','initialWrongCount',
           'sourceTestIds','assignedDays','weekdayCompletion','unresolvedCount','blockedReason','reviewVersion'
-        ])) || calendarTestUpdate();
+        ])) || calendarTestUpdate()));
       allow delete: if admin();
     }
     match /{collection}/{id} {
       allow read: if collection in ['vocabTestResults','textMemorizeResults'] && (admin() || own(resource.data.studentId));
-      allow create: if collection in ['vocabTestResults','textMemorizeResults'] && (admin() || writable(request.resource.data.studentId)
+      allow create: if collection in ['vocabTestResults','textMemorizeResults']
+        && (collection != 'textMemorizeResults' || admin() || writingResultReady(request.resource.data))
+        && (admin() || writable(request.resource.data.studentId)
         || (collection == 'vocabTestResults' && calendarResult(request.resource.data, 'VOCAB'))
         || (collection == 'textMemorizeResults' && calendarResult(request.resource.data, 'TEXT_MEMORIZE')));
-      allow update: if collection in ['vocabTestResults','textMemorizeResults'] && (admin()
+      allow update: if collection in ['vocabTestResults','textMemorizeResults']
+        && (collection != 'textMemorizeResults' || admin() || writingResultReady(request.resource.data))
+        && (admin()
         || (request.resource.data.studentId == resource.data.studentId && (writable(resource.data.studentId)
           || (((collection == 'vocabTestResults' && calendarResult(request.resource.data, 'VOCAB'))
               || (collection == 'textMemorizeResults' && calendarResult(request.resource.data, 'TEXT_MEMORIZE')))

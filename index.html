@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <!-- Custom Styles -->
   <link rel="stylesheet" href="style.css?v=20261124_auto_login01" />
-  <link rel="stylesheet" href="pace.css?v=20261217_compact" />
+  <link rel="stylesheet" href="pace.css?v=20261217_writing" />
   <style>
     /* 시험지 밑줄: 보라색 선 절대 방지, 시험지 표준 진회색 밑줄 강제 */
     u, .font-exam u, .passage-text u {
@@ -1294,7 +1294,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v2.1.38</p>
+      <p>v2.1.39</p>
     </div>
   </footer>
 
@@ -1607,6 +1607,10 @@
               </label>
               <span id="formTextMemorizeDescriptiveCountBadge" class="text-[11px] font-black text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full">0문장</span>
             </div>
+            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-indigo-900">
+              <input type="checkbox" id="formTextMemorizeRequireWriting" class="w-4 h-4 rounded text-indigo-600">
+              영작 연습 2회 완료 후 응시
+            </label>
           </div>
 
           <!-- 본문 암기 출제 교재 선택 -->
@@ -2309,7 +2313,7 @@
           <summary aria-label="시험 더보기" title="시험 더보기">···</summary>
           <div>
             <button type="button" onclick="App.closeTextMemorizeStudyModal()">시험 일정</button>
-            <button type="button" onclick="App.startExamFromStudy()">시험 응시하기</button>
+            <button type="button" id="tmStudyStartExam" onclick="App.startExamFromStudy()">시험 응시하기</button>
           </div>
         </details>
         <button type="button" aria-label="암기학습 닫기" onclick="App.closeTextMemorizeStudyModal()">×</button>
@@ -2326,16 +2330,7 @@
             </button>
             <button
               type="button"
-              id="tmStudyModeMaskBtn" title="본문 가리기 (Alt+2)"
-              onclick="App.setTmStudyViewMode('mask')"
-              class="px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
-            >
-              <i class="fa-solid fa-eye-slash text-[11px]"></i>
-              <span>본문 가리기</span>
-            </button>
-            <button
-              type="button"
-              id="tmStudyModeScrambleBtn" title="어순 배열 (Alt+3)"
+              id="tmStudyModeScrambleBtn" title="어순 배열 (Alt+2)"
               onclick="App.setTmStudyViewMode('scramble')"
               class="px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
             >
@@ -2344,7 +2339,7 @@
             </button>
             <button
               type="button"
-              id="tmStudyModePracticeBtn" title="영작 연습 (Alt+4)"
+              id="tmStudyModePracticeBtn" title="영작 연습 (Alt+3)"
               onclick="App.setTmStudyViewMode('practice')"
               class="px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
             >
@@ -2357,7 +2352,7 @@
         <div id="tmStudySubToolbar"></div>
       </div>
 
-      <!-- Modal Body -->
+      <div id="tmWritingProgress" class="tms-requirement" role="status" hidden></div>
       <div class="pace-dialog-body p-4 sm:p-6 overflow-y-auto flex-1 space-y-4" id="tmStudyModalBody">
         <!-- Populated by JS -->
       </div>
@@ -4245,7 +4240,8 @@
 <script src="data.js?v=20261112_student_delete01"></script>
 <script src="grammar_store.js?v=20261113_relative01"></script>
 <script src="weekly_review_store.js?v=20261109_delete01"></script>
-<script src="app.js?v=20261217_dash"></script>
+<script src="writing-progress.js?v=20261217_writing"></script>
+<script src="app.js?v=20261217_writing"></script>
 <script src="grammar.js?v=20261113_motion01"></script>
 
 <script src="weekly_review.js?v=20261113_motion01"></script>

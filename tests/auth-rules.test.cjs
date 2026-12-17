@@ -17,6 +17,54 @@ function engine(uid){
  auth.raw=f;auth.db=db;auth.auth={currentUser:{uid,email:`${uid}@accounts.pace.invalid`,displayName:'학생'}};
  return {auth,db};
 }
+test('writing progress belongs to one student and advances one sentence at a time',async()=>{
+ const {auth,db}=engine('writer');await auth.redeem('AB12CD');
+ const id=(await f.getDoc(f.doc(db,'members','writer'))).data().studentId;
+ const teacher=engine('teacher').db;
+ const scope=['a','b'];
+ await f.setDoc(f.doc(teacher,'tests/demo'),{type:'TEXT_MEMORIZE',studentId:id,writingScope:scope});
+ const ref=f.doc(db,`tests/demo/writingProgress/${id}`);
+ const result=f.doc(db,'textMemorizeResults/demo');
+ const grade={studentId:id,testId:'demo',score:100};
+ await assertFails(f.setDoc(result,grade));
+ await assertFails(f.updateDoc(f.doc(db,'tests/demo'),{status:'PASS'}));
+ await assertSucceeds(f.getDoc(ref));
+ await assertFails(f.updateDoc(f.doc(db,'tests/demo'),{writingScope:null}));
+ await assertFails(f.setDoc(ref,{scope,first:scope,second:scope}));
+ const one={scope,first:['a'],second:[]};
+ await assertSucceeds(f.setDoc(ref,one));
+ await assertFails(f.setDoc(ref,{...one,second:['b']}));
+ await assertFails(f.setDoc(ref,{...one,first:['a','a']}));
+ await assertFails(f.setDoc(ref,{...one,first:['a','z']}));
+ const other=f.doc(engine('reader').db,ref.path);
+ await assertFails(f.getDoc(other));await assertFails(f.setDoc(other,one));
+ await assertFails(f.setDoc(f.doc(db,'tests/demo/writingProgress/123'),one));
+ await assertSucceeds(f.setDoc(ref,{scope,first:scope,second:[]}));
+ await assertSucceeds(f.setDoc(ref,{scope,first:scope,second:['b']}));
+ await assertSucceeds(f.setDoc(ref,{scope,first:scope,second:['b','a']}));
+ await assertSucceeds(f.setDoc(result,grade));
+ await assertSucceeds(f.updateDoc(f.doc(db,'tests/demo'),{status:'PASS'}));
+});
+test('writing transactions combine devices, honor descriptive scope and reset on new sentences',async()=>{
+ const {auth,db}=engine('learner');await auth.redeem('AB12CD');
+ const id=(await f.getDoc(f.doc(db,'members','learner'))).data().studentId;
+ const teacher=engine('teacher').db;
+ const store=new Function('window',fs.readFileSync('writing-progress.js','utf8')+';return WritingProgress;')({firebaseDB:db,firebaseFns:f});
+ const passages=[{id:'p',sentences:[{},{isDescriptiveTarget:true}]},{id:'q',sentences:[{}]}];
+ const scope=store.scopeFor(passages,['p'],true);
+ assert.deepEqual(scope,['tm_sent_p_1']);
+ const test={id:'demo',studentId:id,type:'TEXT_MEMORIZE',writingScope:scope};
+ await f.setDoc(f.doc(teacher,'tests/demo'),test);
+ await Promise.all([0,1].map(()=>store.sync(test,{id:scope[0],round:0})));
+ assert.equal((await store.sync(test)).rounds,1);
+ assert.equal((await store.sync(test,{id:scope[0],round:1})).rounds,2);
+ const updated={...test,writingScope:store.scopeFor(passages,['p'],false)};
+ await f.setDoc(f.doc(teacher,'tests/demo'),updated);
+ await assert.rejects(store.sync(test));
+ assert.equal((await store.sync(updated)).rounds,0);
+ await f.updateDoc(f.doc(teacher,'students',String(id)),{accessMode:'CALENDAR_ONLY'});
+ assert.equal((await store.sync(updated,{id:scope[0],round:0})).done.length,1);
+});
 test('actual redemption writes one member/profile and consumes the invitation',async()=>{
  const {auth,db}=engine('student1');await auth.redeem('AB12CD');
  const member=(await f.getDoc(f.doc(db,'members','student1'))).data();

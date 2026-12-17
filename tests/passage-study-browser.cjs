@@ -11,6 +11,7 @@ async function check(browser, width) {
   await page.setContent(fs.readFileSync('index.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,''));
   for (const path of ['style.css','pace.css']) await page.addStyleTag({content:fs.readFileSync(path,'utf8').replace(/^@import.*$/gm,'')});
   await page.addStyleTag({content:'.hidden{display:none!important} *{box-sizing:border-box}'});
+  await page.addScriptTag({path:'writing-progress.js'});
   await page.addScriptTag({path:'app.js'});
   await page.evaluate(() => {
     document.getElementById('initialLoadingSkeleton')?.remove();
@@ -38,10 +39,12 @@ async function check(browser, width) {
   assert.ok(!await modal.getByText('시험 응시하기').isVisible());
   const search = modal.locator('#tmStudySearchInput');
   assert.ok(await modal.locator('#tmStudyModalFooter').evaluate(el=>el.offsetHeight<=1));
-  for (const mode of ['Mask','Scramble','Practice','Card']) {
+  assert.equal(await modal.locator('.tms-modes button').count(),3);
+  assert.equal(await page.locator('#formTextMemorizeRequireWriting:checked').count(),0);
+  assert.equal(await page.locator('#formTextMemorizeRequireWriting').count(),1);
+  for (const mode of ['Scramble','Practice','Card']) {
     await modal.locator(`#tmStudyMode${mode}Btn`).click();
     assert.equal(await page.evaluate(()=>App.state.textMemorizeStudy.viewMode),mode.toLowerCase());
-    if (mode==='Mask') assert.doesNotMatch(await modal.locator('.tms-tools').innerText(),/단어 힌트/);
     if (mode==='Practice') assert.match(await modal.locator('.tms-progress').innerText(),/1 \/ 2/);
     await search.fill('small');
     await search.press('ArrowRight');
@@ -51,19 +54,7 @@ async function check(browser, width) {
     assert.equal(await modal.locator('#tmStudySubToolbar button:visible').count(),0);
     await search.fill('');
   }
-  await modal.locator('#tmStudyModeMaskBtn').click();
-  const row = modal.locator('.tms-reading-row').first();
-  assert.equal(await modal.locator('.tms-reading-row').count(),2);
-  const part = row.locator('.tms-reading-head').getByText('Lesson 3 · Part 1');
-  assert.equal(await part.count(),1,'지문 제목은 첫 문장 번호 옆에 표시');
-  assert.equal(await modal.locator('.tms-reading h4').count(),0);
-  assert.ok(await part.evaluate(el=>el.offsetHeight<=22));
-  assert.equal(await modal.locator('.tms-reading-row').last().getByText('Lesson 3 · Part 1').count(),0);
-  await row.getByText('영어 보기').click();
-  assert.match(await row.innerText(),/Small habits/);
-  await row.getByText('다시 가리기').click();
-  assert.doesNotMatch(await row.innerText(),/Small habits/);
-  await row.getByText('어순 배열').click();
+  await modal.locator('#tmStudyModeScrambleBtn').click();
   assert.match(await modal.locator('.tms-progress').innerText(),/1 \/ 2/);
   const bank = modal.locator('.tms-bank');
   const answer = modal.locator('.tms-answer');
@@ -115,12 +106,93 @@ async function check(browser, width) {
   assert.equal(await modal.locator('#tmStudyMore[open]').count(),0);
   await page.evaluate(()=>App.openTextMemorizeStudyModal('missing'));
   assert.ok(!await more.isVisible());
+  await page.evaluate(()=>{
+    const test={id:'demo',type:'TEXT_MEMORIZE',studentId:7,title:'Lesson 3',passageIds:['one'],writingScope:['tm_sent_one_0','tm_sent_one_1']};
+    AppData.getTests=()=>[test];
+    AppData.getStudentById=()=>({name:'학생'});
+    App.toast=()=>{};
+    App.getAllTextMemorizePassages=()=>[{id:'one',partTitle:'Lesson 3',sentences:[{en:'One',ko:'하나'},{en:'Two',ko:'둘'}]}];
+    window.firebaseDB={};
+    window.failSave=true;
+    window.firebaseFns={doc:(_, ...parts)=>parts.join('/'),runTransaction:async(_,fn)=>fn({
+      get:async ref=>({data:()=>ref==='tests/demo'?test:window.saved}),
+      set:(_,value)=>{if(window.failSave)throw Error('offline');window.saved=structuredClone(value);}
+    })};
+    App.openTextMemorizeStudyModal('demo');
+  });
+  const progress = modal.locator('#tmWritingProgress');
+  await page.evaluate(()=>App.openTextMemorizeScheduleModal('demo'));
+  const schedule=page.locator('#tmScheduleBody');
+  await schedule.getByText(/1회차.*0\/2문장/).waitFor();
+  assert.ok(await schedule.locator('[data-start-writing]').isDisabled());
   await page.evaluate(()=>App.openTextMemorizeStudyModal('demo'));
+  await modal.locator('#tmStudyModePracticeBtn').click();
+  await page.evaluate(()=>App.startTextMemorizeExam('demo',7));
+  assert.ok(!await page.locator('#textMemorizeExamModal').isVisible());
+  await more.click();
+  assert.ok(await modal.getByText('시험 응시하기').isDisabled());
+  await more.click();
+  const submit=async text=>{await input.fill(text);await input.press('Enter');};
+  await search.fill('One');
+  await submit('wrong');
+  assert.match(await progress.innerText(),/0\/2문장/);
+  await submit('One');
+  await progress.getByText('다시 저장').waitFor();
+  await page.evaluate(()=>{window.failSave=false;});
+  await progress.getByText('다시 저장').click();
+  await progress.getByText(/1\/2문장/).waitFor();
+  await submit('One');
+  assert.match(await progress.innerText(),/1\/2문장/);
+  await page.evaluate(()=>App.openTextMemorizeStudyModal('demo'));
+  await modal.locator('#tmStudyModePracticeBtn').click();
+  await progress.getByText(/1\/2문장/).waitFor();
+  await search.fill('Two');await submit('Two');
+  await progress.getByText(/2회차.*0\/2문장/).waitFor();
+  assert.match(await modal.locator('#tmStudySubmitLabel').innerText(),/2회차 시작/);
+  await search.fill('One');await submit('One');
+  await progress.getByText(/2회차.*1\/2문장/).waitFor();
+  await search.fill('Two');await submit('Two');
+  await progress.getByText(/2회 완료/).waitFor();
+  await page.evaluate(()=>App.openTextMemorizeScheduleModal('demo'));
+  await schedule.getByText(/2회 완료/).waitFor();
+  assert.ok(await schedule.locator('[data-start-writing]').isEnabled());
+  await page.evaluate(()=>App.openTextMemorizeStudyModal('demo'));
+  await progress.getByText(/2회 완료/).waitFor();
   await more.click();
   await modal.getByText('시험 응시하기').click();
   await modal.waitFor({state:'hidden'});
   assert.ok(await page.locator('#textMemorizeExamModal').isVisible());
   assert.ok(!await page.locator('#textMemorizeScheduleModal').isVisible());
+  const settings=await page.evaluate(async()=>{
+    const tests=[];
+    AppData.getStudents=()=>[{id:7,name:'A'},{id:8,name:'B'}];
+    AppData.getVocabSets=()=>[];
+    AppData.getTests=()=>tests;
+    AppData.saveOrUpdateTest=async t=>{
+      if(t.id)Object.assign(tests.find(x=>x.id===t.id),t);
+      else tests.push({...t,id:`test_${t.studentId}`});
+    };
+    App.getAllTextMemorizePassages=()=>[{id:'p',book:'YBM',lesson:1,partTitle:'Lesson 1',lessonTitle:'Title',sentences:[{en:'A',ko:'가'},{en:'B',ko:'나',isDescriptiveTarget:true}]}];
+    App.initUnifiedGrammarForm=()=>{};
+    App.renderAdminDashboard=()=>{};
+    App.state.isAdminLoggedIn=true;
+    App.openAddTestModal();
+    document.querySelector('input[name="formTestType"][value="TEXT_MEMORIZE"]').checked=true;
+    App.toggleTestFormType();
+    document.querySelectorAll('input[name="formStudentCheckbox"],input[name="formPassageCheckbox"]').forEach(el=>el.checked=true);
+    const required=document.getElementById('formTextMemorizeRequireWriting');
+    required.checked=true;
+    document.getElementById('formTextMemorizeDescriptiveOnly').checked=true;
+    await App.handleSaveTestForm(new Event('submit'));
+    const created=tests.map(t=>t.writingScope);
+    required.checked=false;
+    App.openEditTestModal('test_7');
+    const restored=required.checked;
+    required.checked=false;
+    await App.handleSaveTestForm(new Event('submit'));
+    return {created,restored,updated:tests.map(t=>t.writingScope)};
+  });
+  assert.deepEqual(settings,{created:[['tm_sent_p_1'],['tm_sent_p_1']],restored:true,updated:[null,null]});
   assert.deepEqual(errors,[]);
   console.log(`${width}px OK`);
   await page.close();
