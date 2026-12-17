@@ -140,6 +140,7 @@ async function check(browser, width) {
   await page.evaluate(()=>{window.failRead=false;});
   await schedule.getByText('다시 확인').click();
   await schedule.getByText(/1회차.*0\/2문장/).waitFor();
+  assert.doesNotMatch(await schedule.locator('.test-copy').innerText(),/응시 가능/);
   assert.equal(await schedule.locator('[data-start-writing]:visible').count(),0);
   const rounds=schedule.locator('progress');
   assert.deepEqual(await rounds.evaluateAll(nodes=>nodes.map(e=>[e.value,e.max])),[[0,2],[0,2]]);
@@ -202,6 +203,9 @@ async function check(browser, width) {
   await schedule.getByText(/2회 완료/).waitFor();
   assert.equal(await schedule.locator('[data-start-writing]').count(),0);
   await page.evaluate(()=>{App.getTestTimeStatus=window.getTime});
+  await page.evaluate(async()=>{App.state.isAdminStudentPreview=true;await App.openTextMemorizeStudyModal('demo')});
+  assert.ok(await modal.locator('#tmStudyStartExam').isEnabled(),'완료한 학생의 미리보기 응시 상태');
+  await page.evaluate(()=>{App.state.isAdminStudentPreview=false});
   await page.evaluate(()=>App.openTextMemorizeStudyModal('demo'));
   await progress.getByText(/2회 완료/).waitFor();
   await more.click();

@@ -568,6 +568,7 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
   .test-heading:has(~ .test-split,~ form .test-split) h3{padding:0}
   .test-heading:has(~ .test-split)>span,#testDetailModal.grammar-detail-modal #detailModalStudentBadge{padding:0;color:#c7ded4}
   .test-heading:has(~ .test-split,~ form .test-split)>button{color:#fff;margin-right:0;background:#ffffff19}
+  .test-heading:has(~ .test-split,~ form .test-split)>button:hover{background:#ffffff32}
   .test-split .test-rail{padding-top:10px}
   .test-split .test-work{padding-top:20px}
   #academicAssessmentModal .test-rail{gap:8px}

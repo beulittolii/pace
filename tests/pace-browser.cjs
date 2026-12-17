@@ -230,6 +230,12 @@ const server = http.createServer((req, res) => {
     assert.equal(await detail.locator('.test-rail #detailAssessTitle').count(),1);
     assert.equal(await detail.locator('#detailMultiSessionsList>div').count(),2);
     assert.equal(await detail.locator('.test-heading').evaluate(el=>getComputedStyle(el).borderBottomWidth),'0px');
+    assert.equal(await detail.locator('#detailStatusBtnReady').getAttribute('aria-pressed'),'true');
+    if(width===375){
+      const close=detail.getByRole('button',{name:'수행평가 상세 닫기'});
+      await close.hover();
+      assert.notEqual(await close.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(223, 236, 230)');
+    }
     await detail.locator('#detailScoreInput').fill('95');
     assert.match(await detail.locator('#detailScoreContribResult').innerText(),/19.00점/);
     await detail.getByRole('button',{name:'수행평가 상세 닫기'}).click();

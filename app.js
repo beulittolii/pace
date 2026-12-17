@@ -8966,13 +8966,19 @@ const App = {
       note.className = 'tms-requirement';
       note.setAttribute('role','status');
       const start = body.querySelector('[data-start-writing]');
-      if (start) start.replaceWith(note);
-      else body.querySelector('.test-passages').after(note);
+      const summary = body.querySelector('.test-copy');
+      if (start) {
+        start.replaceWith(note);
+        summary.textContent = `영작 연습 필수 · ${cutoffText}`;
+      } else body.querySelector('.test-passages').after(note);
       note.textContent = '영작 연습 2회 필수 · 진도 확인 중';
       WritingProgress.sync(test).then(progress => {
         note.textContent = progress.rounds === 2 ? progress.label : `${progress.label} · 2회 필수`;
         if (progress.rounds === 2) {
-          if (start) note.after(start);
+          if (start) {
+            summary.textContent = `${statusBadge.label} · ${cutoffText}`;
+            note.after(start);
+          }
           return;
         }
         const total = test.writingScope.length;
@@ -10361,6 +10367,16 @@ const App = {
     this.renderWritingProgress();
     this.showModal('textMemorizeStudyModal');
     if (ts.writingRequired) return this.syncWritingProgress(ts);
+    if (ts.writingPreview && this.state.isAdminStudentPreview) {
+      // Read eligibility only. Practice in a preview must never advance the student's record.
+      return WritingProgress.sync(test).then(progress => {
+        ts.previewReady = progress?.rounds === 2;
+        if (this.state.textMemorizeStudy === ts) this.renderWritingProgress();
+      }).catch(() => {
+        ts.previewReadFailed = true;
+        if (this.state.textMemorizeStudy === ts) this.renderWritingProgress();
+      });
+    }
   },
 
   renderWritingProgress() {
@@ -10368,10 +10384,11 @@ const App = {
     const bar = document.getElementById('tmWritingProgress');
     const start = document.getElementById('tmStudyStartExam');
     bar.hidden = !ts.writingRequired && !ts.writingPreview;
-    start.disabled = (ts.writingPreview && !this.state.isAdminLoggedIn) || (ts.writingRequired && ts.writing?.rounds !== 2);
+    start.disabled = (ts.writingPreview && !this.state.isAdminLoggedIn && !ts.previewReady) || (ts.writingRequired && ts.writing?.rounds !== 2);
     bar.replaceChildren();
     if (ts.writingPreview) {
       bar.textContent = '관리자 미리보기 · 학생 진도에 저장되지 않습니다.';
+      if (ts.previewReadFailed) bar.append(' 응시 조건을 확인하려면 일정을 다시 열어 주세요.');
       return;
     }
     if (!ts.writingRequired) return;
