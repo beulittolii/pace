@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <!-- Custom Styles -->
   <link rel="stylesheet" href="style.css?v=20261124_auto_login01" />
-  <link rel="stylesheet" href="pace.css?v=20261217_writing" />
+  <link rel="stylesheet" href="pace.css?v=20261217_dialogs" />
   <style>
     /* 시험지 밑줄: 보라색 선 절대 방지, 시험지 표준 진회색 밑줄 강제 */
     u, .font-exam u, .passage-text u {
@@ -1294,7 +1294,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v2.1.41</p>
+      <p>v2.1.42</p>
     </div>
   </footer>
 
@@ -1447,12 +1447,8 @@
     <div class="pace-dialog-shell bg-white rounded-3xl max-w-xl w-full shadow-2xl modal-content transform scale-95 opacity-0 border border-slate-100 overflow-hidden">
       <div class="pace-dialog-heading p-6 bg-slate-900 text-white flex items-center justify-between">
         <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-lg text-white">
-            <i class="fa-solid fa-pen-to-square"></i>
-          </div>
           <div>
             <h3 class="text-lg font-bold text-white" id="adminFormModalTitle">새 시험 일정 등록</h3>
-            <p class="text-xs text-slate-400">시험 일정, 범위, 커트라인 및 통과 여부를 설정합니다.</p>
           </div>
         </div>
         <button onclick="App.closeAdminTestFormModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition">
@@ -1460,23 +1456,21 @@
         </button>
       </div>
 
-      <form onsubmit="App.handleSaveTestForm(event)" class="pace-dialog-body p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+      <form onsubmit="App.handleSaveTestForm(event)" class="pace-dialog-body">
         <input type="hidden" id="formTestId" />
         <input type="radio" name="formTestType" value="REGULAR" hidden aria-hidden="true" tabindex="-1">
 
-        <div class="p-3.5 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2">
-          <label class="block text-xs font-bold text-indigo-900">추가할 일정 유형</label>
-          <div class="test-type-options">
+        <div class="test-form-fields">
+        <div class="test-form-assignment">
+          <div class="test-type-options" role="radiogroup" aria-label="시험 유형">
             <label><input type="radio" name="formTestType" value="VOCAB" checked onchange="App.toggleTestFormType()"> <span>단어</span></label>
             <label><input type="radio" name="formTestType" value="PRACTICE"  onchange="App.toggleTestFormType()"> <span>문제풀이</span></label>
             <label><input type="radio" name="formTestType" value="TEXT_MEMORIZE"  onchange="App.toggleTestFormType()"> <span>본문암기</span></label>
             <label><input type="radio" name="formTestType" value="GRAMMAR"  onchange="App.toggleTestFormType()"> <span>문법</span></label>
 
           </div>
-        </div>
-
         <!-- Student Selector: Checkbox Grid for Add & Edit Modes -->
-        <div id="formStudentSection" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+        <div id="formStudentSection" class="space-y-2.5">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
               <label class="block text-xs font-bold text-slate-800">
@@ -1500,6 +1494,13 @@
           </div>
         </div>
 
+        <div class="test-date-fields">
+          <label>시험 날짜<input type="date" id="formDate" required></label>
+          <label id="formTimeSection" class="form-time-applicable">시작 시간<input type="time" id="formTime"></label>
+          <label id="formEndTimeSection" class="form-time-applicable">종료 시간<input type="time" id="formEndTime"></label>
+        </div>
+        </div>
+        <div class="test-form-settings">
         <div id="formGrammarSection" class="hidden space-y-4">
           <div><label for="formGrammarStudent" class="block text-xs font-bold mb-2">대상 학생</label>
             <select id="formGrammarStudent" onchange="App.renderGrammarAssignmentParts(true)" class="w-full p-3 border border-slate-300 rounded-xl"></select></div>
@@ -1625,22 +1626,6 @@
           <!-- 문단 선택 체크박스 컨테이너 -->
           <div id="formTextMemorizePassageList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
             <!-- Populated dynamically by JS -->
-          </div>
-        </div>
-
-        <!-- Date & Time Window -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">시험 날짜 <span class="text-rose-500">*</span></label>
-            <input type="date" id="formDate" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs sm:text-sm" required />
-          </div>
-          <div id="formTimeSection" class="form-time-applicable">
-            <label class="block text-xs font-bold text-slate-700 mb-1">시작 시간</label>
-            <input type="time" id="formTime" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs sm:text-sm" />
-          </div>
-          <div id="formEndTimeSection" class="form-time-applicable">
-            <label class="block text-xs font-bold text-slate-700 mb-1">종료 시간</label>
-            <input type="time" id="formEndTime" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs sm:text-sm" />
           </div>
         </div>
 
@@ -1887,8 +1872,10 @@
           <textarea id="formTeacherNote" rows="2" placeholder="학생에게 전달할 격려의 말이나 취약점 복습 가이드를 작성하세요." class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 text-xs sm:text-sm"></textarea>
         </div>
 
+        </div>
+        </div>
         <!-- Submit Actions -->
-        <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+        <div class="pace-dialog-footer flex items-center justify-end gap-3">
           <button type="button" onclick="App.closeAdminTestFormModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs sm:text-sm hover:bg-slate-50 transition">
             취소
           </button>
@@ -4241,7 +4228,7 @@
 <script src="grammar_store.js?v=20261113_relative01"></script>
 <script src="weekly_review_store.js?v=20261109_delete01"></script>
 <script src="writing-progress.js?v=20261217_writing"></script>
-<script src="app.js?v=20261217_writing"></script>
+<script src="app.js?v=20261217_dialogs"></script>
 <script src="grammar.js?v=20261113_motion01"></script>
 
 <script src="weekly_review.js?v=20261113_motion01"></script>

@@ -379,7 +379,7 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 #textMemorizeStudyModal:not(.hidden){position:fixed;inset:0;display:grid;place-items:center;z-index:50;background:#122b28a6}
 #textMemorizeStudyModal>.pace-dialog-shell{
   --accent:#176b65;--soft:#f1f5f3;--edge:clamp(16px,4vw,32px);
-  width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 32px);
+  width:min(1040px,calc(100vw - 28px));max-width:100%;max-height:calc(100dvh - 32px);
   background:#fff!important;color:#1c312c;letter-spacing:-.025em;
 }
 #textMemorizeStudyModal :is(button,summary,select){cursor:pointer}
@@ -465,4 +465,53 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 @media(max-height:550px){
   #textMemorizeStudyModal>.pace-dialog-shell{overflow-y:auto;display:block}
   #tmStudyModalBody{overflow:visible}
+}
+
+/* Test dialogs: keep utilities and the academic forms outside this layout. */
+:is(#adminTestFormModal,#vocabSetModal,#vocabStudyModal,#vocabGradingModal,#grammarAssignmentModal,#grammarGradingModal,#grammarResultModal,#textMemorizeScheduleModal,#extendTestModal,#rescheduleTestModal)>.pace-dialog-shell{
+  width:100%;min-width:0;overflow-wrap:anywhere;background:#fff!important;
+  .pace-dialog-heading{padding:16px clamp(16px,2.5vw,30px)!important;gap:12px}
+  .pace-dialog-heading h3{font-size:21px!important}
+  .pace-dialog-heading>div{min-width:0}
+  .pace-dialog-body{padding:20px clamp(16px,2.5vw,30px)!important}
+  .pace-dialog-footer{padding:12px clamp(16px,2.5vw,30px)!important}
+}
+#adminTestFormModal>.pace-dialog-shell{max-width:1160px}
+#adminTestFormModal form.pace-dialog-body{display:flex;flex-direction:column;overflow:hidden;padding:0!important;max-height:none}
+.test-form-fields{display:grid;grid-template-columns:minmax(0,1fr);overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.test-form-assignment,.test-form-settings{min-width:0;padding:clamp(16px,2.3vw,28px);display:flex;flex-direction:column;gap:20px}
+.test-form-assignment{background:#f7f9f6;border-bottom:1px solid #dce1d8}
+.test-form-fields :is(input,textarea,select),.test-form-fields .flex>*{min-width:0;max-width:100%}
+.test-form-fields :is(#formVocabSetSection,#formTextMemorizeSection,#formPracticeSection,#formVocabCutoffSection,#formTextMemorizeCutoffSection){padding:0;background:none;border:none}
+.test-form-settings>div:has(>#formRegularCutoffSection):not(:has(>div:not(.hidden))){display:none}
+.test-date-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:13px;font-weight:600}
+.test-date-fields label:first-child{grid-column:1/-1}
+.test-date-fields input{display:block;margin-top:5px;width:100%;border:1px solid;padding:9px;font-weight:400;font-size:14px}
+#formStudentCheckboxGrid{max-height:clamp(155px,32vh,340px);overflow:auto;padding:2px}
+#formStudentCheckboxGrid label{min-width:0;padding:8px;gap:4px;font-size:13px}
+#adminTestFormModal .pace-dialog-footer button{padding:9px 22px}
+#adminTestFormModal .pace-dialog-footer button[type=submit]{background:#193f35;color:white}
+#testDetailModal>.modal-content,#textMemorizeScheduleModal>.pace-dialog-shell,#grammarAssignmentModal>.pace-dialog-shell{max-width:880px}
+#testDetailModal .pace-detail-heading{padding:20px clamp(16px,2.5vw,30px)}
+#testDetailModal #detailModalTitle{font-size:24px;margin-top:5px}
+#testDetailModal #detailModalBody{padding-block:18px;overflow-wrap:anywhere}
+#tmScheduleBody>div+div{margin-top:16px}
+#tmScheduleBody>div:has(>button){flex-wrap:wrap}
+#vocabStudyModal>.pace-dialog-shell,#vocabSetModal>.pace-dialog-shell,#vocabGradingModal>.pace-dialog-shell,#grammarGradingModal>.pace-dialog-shell,#grammarResultModal>.pace-dialog-shell,#textMemorizeExamModal>.glass-card{max-width:1080px}
+#tmExamBody,#vocabGradingQuestionsList,#grammarResultBody{overflow-wrap:anywhere}
+#vocabGradingQuestionsList>div>div:first-child,#vocabGradingSummaryBar{flex-wrap:wrap}
+#vocabStudyModalBody>.max-w-xl,#practiceTestContent>.max-w-3xl{max-width:1000px}
+@media(min-width:960px){
+  .test-form-fields{grid-template-columns:minmax(370px,39%) minmax(0,1fr)}
+  .test-form-assignment{border:0;border-right:1px solid #dce1d8}
+  #grammarGradingItems .grammar-history{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 28px;align-items:center}
+  #grammarGradingItems .grammar-history>.flex{grid-area:1/2/3/3}
+  #grammarGradingItems .grammar-history>.grid{margin:0}
+  #vocabGradingQuestionsList>[id^=grading-item-]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center}
+  #vocabGradingQuestionsList>[id^=grading-item-]>div:first-child{display:contents}
+  #vocabGradingQuestionsList>[id^=grading-item-]>div:first-child>div:last-child{grid-area:1/2/3/3}
+  #vocabGradingQuestionsList>[id^=grading-item-]>.grid{margin:0}
+  #tmExamBody{padding:28px 36px}
+  #textMemorizeExamModal button[onclick*='submitTextMemorizeExam'],#grammarGradingSave{width:auto;min-width:190px}
+  #grammarGradingModal .pace-dialog-footer{text-align:right}
 }

@@ -215,6 +215,24 @@ async function check(browser, width) {
     return {created,restored,updated:tests.map(t=>t.writingScope)};
   });
   assert.deepEqual(settings,{created:[['tm_sent_p_1'],['tm_sent_p_1']],restored:true,updated:[null,null]});
+  await page.setViewportSize({width,height:580});
+  await page.addStyleTag({content:`.fixed{position:fixed;inset:0}.flex{display:flex}.items-center{align-items:center}.justify-center{justify-content:center}.w-full{width:100%}.max-w-xl{max-width:576px}.grid{display:grid}button,input,select{max-width:100%}`});
+  await page.evaluate(()=>App.hideModal('textMemorizeStudyModal'));
+  await modal.waitFor({state:'hidden'});
+  await page.evaluate(()=>{App.closeAllModals();App.openAddTestModal()});
+  const form=page.locator('#adminTestFormModal form');
+  const formWidth=await form.evaluate(el=>el.parentElement.clientWidth);
+  assert.ok(width<1000 || formWidth>=1000,`시험 등록 창 ${formWidth}px`);
+  await form.locator('[value="TEXT_MEMORIZE"]').check();
+  assert.ok(!await form.locator('#formVocabSetSection').isVisible());
+  const layout=await form.evaluate(el=>{
+    const x=id=>el.querySelector(id).getBoundingClientRect().x;
+    return {overflow:el.scrollWidth-el.clientWidth,split:x('#formTextMemorizeSection')-x('#formStudentSection')>200};
+  });
+  assert.deepEqual(layout,{overflow:0,split:width>=1000});
+  await form.locator('button[type=submit]').click({trial:true});
+  await form.getByText('취소',{exact:true}).click();
+  await page.locator('#adminTestFormModal').waitFor({state:'hidden'});
   assert.deepEqual(errors,[]);
   console.log(`${width}px OK`);
   await page.close();

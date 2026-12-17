@@ -9208,16 +9208,7 @@ const App = {
       <!-- 본문 미리 외우기 (암기학습) 배너 카드 -->
       <div class="p-4 rounded-2xl bg-gradient-to-r from-indigo-50 via-purple-50 to-blue-50 border border-indigo-200 shadow-2xs flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center text-lg shadow-xs flex-shrink-0">
-            <i class="fa-solid fa-book-open-reader"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <h4 class="text-sm font-black text-slate-900 truncate">본문 미리 외우기</h4>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-200 text-indigo-800">총 ${totalSentences}문장</span>
-            </div>
-            <p class="text-xs text-slate-500 mt-0.5">플래시카드 · 어순 배열 · 영작 연습</p>
-          </div>
+          <p class="text-sm text-slate-700">플래시카드 · 어순 배열 · 영작 연습</p>
         </div>
         <button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs flex-shrink-0 cursor-pointer">
           <i class="fa-solid fa-graduation-cap text-[11px]"></i>
