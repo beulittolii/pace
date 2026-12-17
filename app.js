@@ -10992,19 +10992,14 @@ const App = {
 
     // ── 뷰 모드 2: 본문 통독 & 가리기 (Masking) ──
     if (ts.viewMode === 'mask') {
-      let currentPart = '';
       let html = `<div class="tms-reading">
         <div class="tms-reading-head"><span>${ts.filteredSentences.length}문장</span>
           ${ts.maskMode === 'show_all' ? '' : '<button type="button" onclick="App.revealAllTmStudyMasked()" title="Space">모두 펼치기 / 가리기</button>'}
         </div>`;
 
       ts.filteredSentences.forEach((s, idx) => {
-        if (s.partTitle !== currentPart) {
-          currentPart = s.partTitle;
-          html += `
-            <h4>${this.escapeHtml([s.lessonTitle,s.partTitle].filter(Boolean).join(' · '))}</h4>
-          `;
-        }
+        const startsPart = idx === 0 || ts.filteredSentences[idx - 1].passageId !== s.passageId;
+        const partLabel = startsPart ? this.escapeHtml(s.partTitle || s.lessonTitle || '') : '';
 
         const isEnRevealed = ts.maskMode === 'show_all' || ts.revealedEnSet.has(s.id);
         const isKoRevealed = ts.maskMode === 'show_all' || ts.maskMode === 'hide_en' || ts.maskMode === 'cloze' || ts.revealedKoSet.has(s.id);
@@ -11073,6 +11068,7 @@ const App = {
           <div class="tms-reading-row">
             <div class="tms-reading-head">
               <strong>${String(idx + 1).padStart(2,'0')}</strong>
+              ${partLabel ? `<span class="tms-part" title="${partLabel}">${partLabel}</span>` : ''}
               <button type="button" onclick="App.speakSentence(this.dataset.text)" data-text="${this.escapeHtml(s.en)}">듣기</button>
               <button type="button" onclick="App.jumpToTmStudySentence(${idx}, 'scramble')">어순 배열</button>
               <button type="button" onclick="App.jumpToTmStudySentence(${idx}, 'practice')">영작</button>

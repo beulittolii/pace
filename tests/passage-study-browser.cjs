@@ -49,6 +49,11 @@ async function check(browser, width) {
   await modal.locator('#tmStudyModeMaskBtn').click();
   const row = modal.locator('.tms-reading-row').first();
   assert.equal(await modal.locator('.tms-reading-row').count(),2);
+  const part = row.locator('.tms-reading-head').getByText('Lesson 3 · Part 1');
+  assert.equal(await part.count(),1,'지문 제목은 첫 문장 번호 옆에 표시');
+  assert.equal(await modal.locator('.tms-reading h4').count(),0);
+  assert.ok(await part.evaluate(el=>el.offsetHeight<=22));
+  assert.equal(await modal.locator('.tms-reading-row').last().getByText('Lesson 3 · Part 1').count(),0);
   await row.getByText('영어 보기').click();
   assert.match(await row.innerText(),/Small habits/);
   await row.getByText('다시 가리기').click();
