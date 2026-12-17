@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <!-- Custom Styles -->
   <link rel="stylesheet" href="style.css?v=20261124_auto_login01" />
-  <link rel="stylesheet" href="pace.css?v=20261217_dialogs" />
+  <link rel="stylesheet" href="pace.css?v=20261217_split" />
   <style>
     /* 시험지 밑줄: 보라색 선 절대 방지, 시험지 표준 진회색 밑줄 강제 */
     u, .font-exam u, .passage-text u {
@@ -1294,7 +1294,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v2.1.45</p>
+      <p>v2.1.46</p>
     </div>
   </footer>
 
@@ -1305,54 +1305,52 @@
   <!-- 1. Test Details Modal (시험 상세 보기 모달) -->
   <div id="grammarAssignmentModal" role="dialog" aria-modal="true" aria-labelledby="grammarAssignmentTitle" class="pace-dialog fixed inset-0 z-[60] hidden flex items-center justify-center p-3 bg-slate-900/60 backdrop-blur-sm modal-overlay">
     <div class="pace-dialog-shell bg-white rounded-3xl max-w-xl w-full shadow-2xl modal-content max-h-[92vh] overflow-y-auto">
-      <div class="pace-dialog-heading p-5 bg-slate-900 text-white flex justify-between items-center"><h3 id="grammarAssignmentTitle" class="font-bold">문법 테스트 배정</h3><button type="button" onclick="App.hideModal('grammarAssignmentModal')" aria-label="닫기" class="p-2">✕</button></div>
-      <form onsubmit="App.saveGrammarAssignment(event)" class="pace-dialog-body p-5 space-y-4">
-        <label class="grammar-field">학생<select id="grammarAssignmentStudent" onchange="App.renderGrammarAssignmentParts()" required></select></label>
-        <label class="grammar-field">문법 단원<select id="grammarAssignmentUnit" onchange="App.renderGrammarAssignmentParts()" required></select></label>
-        <div id="grammarAssignmentParts" class="grammar-notice"></div>
-        <label class="grammar-field">시험 날짜<input id="grammarAssignmentDate" type="date" min="2026-11-01" required></label>
-        <div class="grid grid-cols-2 gap-3"><label class="grammar-field">시작 시간<input id="grammarAssignmentTime" type="time" required></label><label class="grammar-field">마감 시간<input id="grammarAssignmentEndTime" type="time" required></label></div>
-        <label class="grammar-field">안내<textarea id="grammarAssignmentNote" rows="3"></textarea></label>
-        <button id="grammarAssignmentSave" type="submit" class="grammar-button w-full">시험 일정 저장</button>
+      <header class="test-heading"><h3 id="grammarAssignmentTitle">문법 테스트 배정</h3><button type="button" onclick="App.hideModal('grammarAssignmentModal')" aria-label="닫기">×</button></header>
+      <form onsubmit="App.saveGrammarAssignment(event)" class="assignment-form">
+        <div class="test-split">
+          <aside class="test-rail"><small>SCHEDULE</small><h3>시험 일정</h3>
+            <div class="test-date-fields">
+              <label>시험 날짜<input id="grammarAssignmentDate" type="date" min="2026-11-01" required></label>
+              <label>시작 시간<input id="grammarAssignmentTime" type="time" required></label>
+              <label>마감 시간<input id="grammarAssignmentEndTime" type="time" required></label>
+            </div>
+          </aside>
+          <section class="test-work space-y-4">
+            <label class="grammar-field">학생<select id="grammarAssignmentStudent" onchange="App.renderGrammarAssignmentParts()" required></select></label>
+            <label class="grammar-field">문법 단원<select id="grammarAssignmentUnit" onchange="App.renderGrammarAssignmentParts()" required></select></label>
+            <div id="grammarAssignmentParts" class="grammar-notice"></div>
+            <label class="grammar-field">안내<textarea id="grammarAssignmentNote" rows="3"></textarea></label>
+          </section>
+        </div>
+        <div class="pace-dialog-footer flex justify-end gap-3"><button type="button" onclick="App.hideModal('grammarAssignmentModal')">취소</button><button id="grammarAssignmentSave" type="submit" class="grammar-button">시험 일정 저장</button></div>
       </form>
     </div>
   </div>
   <div id="grammarGradingModal" role="dialog" aria-modal="true" aria-labelledby="grammarGradingTitle" class="pace-dialog fixed inset-0 z-[70] hidden flex items-center justify-center p-3 bg-slate-900/60 backdrop-blur-sm modal-overlay">
     <div class="pace-dialog-shell bg-white rounded-3xl max-w-3xl w-full shadow-2xl modal-content flex flex-col max-h-[92vh] overflow-hidden">
-      <div class="pace-dialog-heading p-5 bg-slate-900 text-white flex justify-between gap-3"><div><h3 id="grammarGradingTitle" class="font-bold">개념 답안 수동 채점</h3><p id="grammarGradingSummary" class="text-xs mt-2" aria-live="polite"></p></div><button type="button" onclick="App.hideModal('grammarGradingModal')" aria-label="닫기">✕</button></div>
-      <div id="grammarGradingItems" class="pace-dialog-body p-4 sm:p-5 space-y-3 overflow-y-auto"></div>
-      <div class="pace-dialog-footer p-4 border-t"><button id="grammarGradingSave" type="button" onclick="App.saveGrammarGrading()" class="grammar-button w-full">채점 결과 저장</button></div>
+      <header class="test-heading"><h3 id="grammarGradingTitle">문법 채점</h3><button type="button" onclick="App.hideModal('grammarGradingModal')" aria-label="닫기">×</button></header>
+      <div class="test-split">
+        <aside class="test-rail"><small>GRAMMAR</small><h3 id="grammarGradingStudent"></h3><p id="grammarGradingUnit"></p><p id="grammarGradingSummary" aria-live="polite"></p></aside>
+        <section class="test-work"><h4>개념 답안 검토</h4><div id="grammarGradingItems"></div></section>
+      </div>
+      <div class="pace-dialog-footer p-4 border-t"><button id="grammarGradingSave" type="button" onclick="App.saveGrammarGrading()" class="grammar-button w-full">채점 저장</button></div>
     </div>
   </div>
   <div id="grammarResultModal" role="dialog" aria-modal="true" aria-labelledby="grammarResultTitle" class="pace-dialog fixed inset-0 z-[70] hidden flex items-center justify-center p-3 bg-slate-900/60 backdrop-blur-sm modal-overlay">
     <div class="pace-dialog-shell bg-white rounded-3xl max-w-3xl w-full shadow-2xl modal-content flex flex-col max-h-[92vh] overflow-hidden">
-      <div class="pace-dialog-heading p-5 bg-slate-900 text-white flex justify-between gap-3"><h3 id="grammarResultTitle" class="font-bold">문법 테스트 결과</h3><button type="button" onclick="App.hideModal('grammarResultModal')" aria-label="닫기">✕</button></div>
+      <header class="test-heading"><h3 id="grammarResultTitle">문법 테스트 결과</h3>
+        <button type="button" onclick="App.hideModal('grammarResultModal')" aria-label="닫기">×</button>
+      </header>
       <div id="grammarResultBody" class="pace-dialog-body p-4 sm:p-5 space-y-3 overflow-y-auto"></div>
     </div>
   </div>
   <div id="testDetailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
     <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl modal-content transform scale-95 opacity-0 border border-slate-100 overflow-hidden">
-      <div class="pace-detail-heading">
-        <div class="pace-detail-heading-copy">
-          <span id="detailModalStudentBadge">학생 이름</span>
-          <h3 id="detailModalTitle">시험명</h3>
-        </div>
-        <button type="button" onclick="App.closeTestDetailModal()" class="pace-detail-close" aria-label="상세 닫기">
-          <span aria-hidden="true">✕</span>
-        </button>
-      </div>
-
-      <!-- Modal Body -->
-      <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto" id="detailModalBody">
-        <!-- Populated by JS -->
-      </div>
-
-      <!-- Modal Footer -->
-      <div class="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end">
-        <button onclick="App.closeTestDetailModal()" class="px-5 py-2 rounded-xl bg-slate-900 text-white font-semibold text-xs sm:text-sm hover:bg-slate-800 transition">
-          확인 완료
-        </button>
-      </div>
+      <header class="test-heading">
+        <h3 id="detailModalTitle"></h3><span id="detailModalStudentBadge"></span>
+        <button type="button" onclick="App.closeTestDetailModal()" aria-label="상세 닫기">×</button>
+      </header>
+      <div class="test-split" id="detailModalBody"></div>
     </div>
   </div>
 
@@ -1360,23 +1358,9 @@
   <div id="vocabStudyModal" class="pace-dialog fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm modal-overlay">
     <div class="pace-dialog-shell bg-white rounded-3xl max-w-4xl w-full shadow-2xl modal-content transform scale-95 opacity-0 border border-slate-100 overflow-hidden flex flex-col max-h-[90vh]">
       <!-- Header -->
-      <div class="pace-dialog-heading p-4 sm:p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between flex-shrink-0">
-        <div class="flex items-center space-x-3 min-w-0">
-          <div class="w-10 h-10 rounded-2xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-lg border border-indigo-400/30 flex-shrink-0">
-            <i class="fa-solid fa-book-open"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30" id="vocabStudyBadge">단어장 학습</span>
-              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30" id="vocabStudyCountBadge">총 0단어</span>
-            </div>
-            <h3 class="text-base sm:text-lg font-black text-white truncate mt-0.5" id="vocabStudyTitle">단어장</h3>
-          </div>
-        </div>
-        <button type="button" onclick="App.closeVocabStudyModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition flex-shrink-0">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
+      <header class="test-heading"><div><h3 id="vocabStudyTitle">단어장</h3><p><span id="vocabStudyBadge"></span> · <span id="vocabStudyCountBadge"></span></p></div>
+        <button type="button" onclick="App.closeVocabStudyModal()" aria-label="닫기">×</button>
+      </header>
 
       <!-- Controls Toolbar -->
       <div class="pace-dialog-footer p-3 sm:p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-start gap-2.5 flex-shrink-0">
@@ -1403,7 +1387,7 @@
             title="한글 뜻을 가리고 영어 단어만 보며 암기합니다"
           >
             <i class="fa-solid fa-eye-slash text-indigo-600" id="vocabStudyMeaningToggleIcon"></i>
-            <span id="vocabStudyMeaningToggleText">단어만 보기 (뜻 가리기)</span>
+            <span id="vocabStudyMeaningToggleText">뜻 가리기</span>
           </button>
 
           <!-- View Mode Toggle (목록 / 플래시카드 암기학습) -->
@@ -1415,7 +1399,7 @@
               class="px-2.5 py-1 rounded-lg transition bg-white text-indigo-700 shadow-xs flex items-center gap-1 cursor-pointer"
             >
               <i class="fa-solid fa-list text-[11px]"></i>
-              <span class="hidden sm:inline">목록형 크게 보기</span>
+              <span>목록</span>
             </button>
             <button
               type="button"
@@ -1424,7 +1408,7 @@
               class="px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
             >
               <i class="fa-solid fa-clone text-[11px]"></i>
-              <span>플래시카드 암기학습</span>
+              <span>플래시카드</span>
             </button>
           </div>
         </div>
@@ -1445,23 +1429,22 @@
   <!-- 3. Add / Edit Test Modal (선생님 시험 등록/수정 모달) -->
   <div id="adminTestFormModal" class="pace-dialog fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
     <div class="pace-dialog-shell bg-white rounded-3xl max-w-xl w-full shadow-2xl modal-content transform scale-95 opacity-0 border border-slate-100 overflow-hidden">
-      <div class="pace-dialog-heading p-6 bg-slate-900 text-white flex items-center justify-between">
-        <div class="flex items-center space-x-3">
-          <div>
-            <h3 class="text-lg font-bold text-white" id="adminFormModalTitle">새 시험 일정 등록</h3>
-          </div>
-        </div>
-        <button onclick="App.closeAdminTestFormModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
+      <header class="test-heading"><h3 id="adminFormModalTitle">시험 등록</h3>
+        <button type="button" onclick="App.closeAdminTestFormModal()" aria-label="닫기">×</button>
+      </header>
       <form onsubmit="App.handleSaveTestForm(event)" class="pace-dialog-body">
         <input type="hidden" id="formTestId" />
         <input type="radio" name="formTestType" value="REGULAR" hidden aria-hidden="true" tabindex="-1">
 
-        <div class="test-form-fields">
-        <div class="test-form-assignment">
+        <div class="test-split">
+        <aside class="test-rail"><small>SCHEDULE</small><h3>시험 일정</h3>
+        <div class="test-date-fields">
+          <label>시험 날짜<input type="date" id="formDate" required></label>
+          <label id="formTimeSection" class="form-time-applicable">시작 시간<input type="time" id="formTime"></label>
+          <label id="formEndTimeSection" class="form-time-applicable">종료 시간<input type="time" id="formEndTime"></label>
+        </div>
+        </aside>
+        <div class="test-work test-form-settings">
           <div class="test-type-options" role="radiogroup" aria-label="시험 유형">
             <label><input type="radio" name="formTestType" value="VOCAB" checked onchange="App.toggleTestFormType()"> <span>단어</span></label>
             <label><input type="radio" name="formTestType" value="PRACTICE"  onchange="App.toggleTestFormType()"> <span>문제풀이</span></label>
@@ -1474,7 +1457,7 @@
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
               <label class="block text-xs font-bold text-slate-800">
-                대상 학생 선택 <span class="text-rose-500">*</span>
+                대상 학생
               </label>
               <span id="formStudentSelectCount" class="text-[11px] text-indigo-600 font-semibold">1명 선택됨</span>
             </div>
@@ -1494,13 +1477,6 @@
           </div>
         </div>
 
-        <div class="test-date-fields">
-          <label>시험 날짜<input type="date" id="formDate" required></label>
-          <label id="formTimeSection" class="form-time-applicable">시작 시간<input type="time" id="formTime"></label>
-          <label id="formEndTimeSection" class="form-time-applicable">종료 시간<input type="time" id="formEndTime"></label>
-        </div>
-        </div>
-        <div class="test-form-settings">
         <div id="formGrammarSection" class="hidden space-y-4">
           <div><label for="formGrammarStudent" class="block text-xs font-bold mb-2">대상 학생</label>
             <select id="formGrammarStudent" onchange="App.renderGrammarAssignmentParts(true)" class="w-full p-3 border border-slate-300 rounded-xl"></select></div>
@@ -1891,20 +1867,9 @@
   <div id="vocabSetModal" class="pace-dialog fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
     <div class="pace-dialog-shell bg-white rounded-3xl max-w-2xl w-full shadow-2xl modal-content transform scale-95 opacity-0 border border-slate-100 overflow-hidden flex flex-col max-h-[92vh]">
       <!-- Modal Header -->
-      <div class="pace-dialog-heading p-6 bg-gradient-to-r from-indigo-900 to-violet-900 text-white flex items-center justify-between flex-shrink-0">
-        <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-lg">
-            <i class="fa-solid fa-spell-check text-indigo-200"></i>
-          </div>
-          <div>
-            <h3 class="text-lg font-bold text-white" id="vocabModalTitle">새 단어 세트 등록</h3>
-            <p class="text-xs text-indigo-200">단어를 입력하고 대상 학생을 선택하세요</p>
-          </div>
-        </div>
-        <button onclick="App.closeVocabSetModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
+      <header class="test-heading"><h3 id="vocabModalTitle">단어 세트 등록</h3>
+        <button type="button" onclick="App.closeVocabSetModal()" aria-label="닫기">×</button>
+      </header>
 
       <!-- Modal Body -->
       <div class="pace-dialog-body p-6 space-y-5 overflow-y-auto flex-1">
@@ -1962,20 +1927,9 @@
   <div id="extendTestModal" class="pace-dialog fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
     <div class="pace-dialog-shell glass-card w-full max-w-md rounded-3xl overflow-hidden shadow-2xl animate-scale-up flex flex-col bg-white">
       <!-- Modal Header -->
-      <div class="pace-dialog-heading p-5 bg-gradient-to-r from-amber-500 to-orange-600 text-white flex items-center justify-between">
-        <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center text-lg shadow-inner">
-            <i class="fa-solid fa-clock-rotate-left"></i>
-          </div>
-          <div>
-            <h3 class="font-extrabold text-base">시험 시간 / 마감 연장</h3>
-            <p class="text-xs text-amber-100 font-medium" id="extendModalSubtitle">학생 시험 시간 설정</p>
-          </div>
-        </div>
-        <button onclick="App.closeExtendTestModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
+      <header class="test-heading"><div><h3>시험 시간 연장</h3><p id="extendModalSubtitle"></p></div>
+        <button type="button" onclick="App.closeExtendTestModal()" aria-label="닫기">×</button>
+      </header>
 
       <!-- Modal Body -->
       <div class="pace-dialog-body p-6 space-y-4 text-xs sm:text-sm">
@@ -2048,20 +2002,9 @@
   <div id="rescheduleTestModal" class="pace-dialog fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
     <div class="pace-dialog-shell bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-100 overflow-hidden flex flex-col animate-scale-up">
       <!-- Header -->
-      <div class="pace-dialog-heading bg-gradient-to-r from-indigo-600 to-indigo-800 p-6 text-white flex items-center justify-between flex-shrink-0">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-lg">
-            <i class="fa-solid fa-calendar-days"></i>
-          </div>
-          <div>
-            <h3 class="text-lg font-black tracking-tight">시험 일정 이동</h3>
-            <p id="rescheduleModalSubtitle" class="text-xs text-indigo-100 font-medium mt-0.5">시험 날짜와 시간을 원하는 일정으로 이동합니다.</p>
-          </div>
-        </div>
-        <button type="button" onclick="App.closeRescheduleModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark text-sm"></i>
-        </button>
-      </div>
+      <header class="test-heading"><div><h3>시험 일정 이동</h3><p id="rescheduleModalSubtitle"></p></div>
+        <button type="button" onclick="App.closeRescheduleModal()" aria-label="닫기">×</button>
+      </header>
 
       <!-- Body -->
       <div class="pace-dialog-body p-6 space-y-5 overflow-y-auto max-h-[70vh]">
@@ -2151,44 +2094,23 @@
   <div id="vocabGradingModal" class="pace-dialog fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-4">
     <div class="pace-dialog-shell glass-card rounded-3xl max-w-2xl w-full bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh] animate-scale-up">
       <!-- Modal Header -->
-      <div class="pace-dialog-heading p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between flex-shrink-0 bg-slate-50/50">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg font-bold">
-            <i class="fa-solid fa-clipboard-check"></i>
-          </div>
-          <div>
-            <h3 class="font-extrabold text-slate-900 text-base" id="vocabGradingTitle">단어 시험 채점 & 답안 검토</h3>
-            <p class="text-xs text-slate-500 mt-0.5" id="vocabGradingSubtitle">학생 답안 검토 및 수동/AI 채점</p>
-          </div>
-        </div>
-        <button onclick="App.closeVocabGradingModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+      <header class="test-heading"><h3>단어 채점</h3><button type="button" aria-label="닫기" onclick="App.closeVocabGradingModal()">×</button></header>
+      <div class="test-split">
+        <aside class="test-rail"><small>VOCABULARY</small><h3 id="vocabGradingTitle"></h3><p id="vocabGradingSubtitle"></p>
+          <dl id="vocabGradingSummaryBar" aria-live="polite"></dl>
+        </aside>
+        <section class="test-work"><h4>답안 검토</h4><div id="vocabGradingQuestionsList"></div></section>
       </div>
-
-      <!-- Quick Summary Bar -->
-      <div id="vocabGradingSummaryBar" class="pace-dialog-footer px-6 py-3 bg-indigo-50/70 border-b border-indigo-100 flex items-center justify-between gap-3 text-xs flex-wrap">
-        <!-- JS로 동적 주입 -->
-      </div>
-
-      <!-- Modal Body: Questions List -->
-      <div class="pace-dialog-body p-5 sm:p-6 overflow-y-auto space-y-4 flex-1" id="vocabGradingQuestionsList">
-        <!-- 문항별 채점 카드 목록 -->
-      </div>
-
       <!-- Modal Footer -->
       <div class="pace-dialog-footer p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2 flex-shrink-0 flex-wrap">
         <button type="button" onclick="App.autoGradeWithAI()" class="px-4 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs transition border border-purple-200 flex items-center gap-1.5 shadow-xs">
           <i class="fa-solid fa-wand-magic-sparkles text-purple-500"></i>
-          <span>AI 뜻 자동 채점</span>
+          <span>AI 뜻 채점</span>
         </button>
         <div class="flex items-center gap-2 ml-auto">
-          <button onclick="App.closeVocabGradingModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs hover:bg-slate-100 transition">
-            닫기
-          </button>
           <button onclick="App.saveVocabGradingChanges()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition shadow-md shadow-indigo-200 flex items-center gap-1.5">
             <i class="fa-solid fa-check"></i>
-            <span>채점 결과 저장</span>
+            <span>채점 저장</span>
           </button>
         </div>
       </div>
@@ -2198,23 +2120,7 @@
   <!-- ===== 본문 암기 시험 응시 모달 ===== -->
   <div id="textMemorizeExamModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-2 sm:p-4 bg-slate-900/70 backdrop-blur-sm overscroll-contain">
     <div class="glass-card w-full max-w-3xl max-h-[92vh] rounded-3xl overflow-hidden shadow-2xl animate-scale-up flex flex-col bg-white my-auto">
-      <!-- Header -->
-      <div class="p-4 sm:p-5 bg-gradient-to-r from-slate-900 to-indigo-900 text-white flex-shrink-0">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-lg text-indigo-300 shadow-inner">
-              <i class="fa-solid fa-book-open"></i>
-            </div>
-            <div>
-              <h3 class="font-extrabold text-base leading-tight text-white" id="tmExamTitle">본문암기 테스트</h3>
-              <p class="text-xs text-indigo-200 mt-0.5" id="tmExamSubtitle">빈칸에 들어갈 단어를 입력하세요</p>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="tmExamProgressBadge" class="px-2.5 py-1 rounded-lg bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 text-xs font-bold">0 / 0</span>
-          </div>
-        </div>
-      </div>
+      <header class="test-heading"><div><h3 id="tmExamTitle">본문암기 테스트</h3><p id="tmExamSubtitle"></p></div><span id="tmExamProgressBadge"></span></header>
 
       <!-- Body: passage paragraphs with blanks -->
       <div class="p-4 sm:p-6 overflow-y-auto overscroll-contain flex-1 space-y-6" id="tmExamBody">
@@ -2239,23 +2145,11 @@
   <!-- ===== 캘린더에서 본문암기 시험 일정 상세 모달 ===== -->
   <div id="textMemorizeScheduleModal" class="pace-dialog fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
     <div class="pace-dialog-shell glass-card w-full max-w-md rounded-3xl overflow-hidden shadow-2xl animate-scale-up flex flex-col bg-white max-h-[90vh]">
-      <div class="pace-dialog-heading p-5 bg-gradient-to-r from-slate-900 to-indigo-900 text-white flex items-center justify-between flex-shrink-0">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-lg text-indigo-300">
-            <i class="fa-solid fa-book-open"></i>
-          </div>
-          <div>
-            <span class="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-500/30 text-indigo-200 border border-indigo-400/30" id="tmScheduleStudentBadge">학생 · 본문암기 테스트</span>
-            <h3 class="font-extrabold text-base text-white mt-1" id="tmScheduleTitle">본문암기 테스트</h3>
-          </div>
-        </div>
-        <button onclick="App.closeTextMemorizeScheduleModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <div class="pace-dialog-body p-5 space-y-4 overflow-y-auto flex-1" id="tmScheduleBody">
-        <!-- Populated by JS -->
-      </div>
+      <header class="test-heading">
+        <h3 id="tmScheduleTitle">본문암기 테스트</h3><span id="tmScheduleStudentBadge"></span>
+        <button type="button" onclick="App.closeTextMemorizeScheduleModal()" aria-label="닫기">×</button>
+      </header>
+      <div class="test-split" id="tmScheduleBody"></div>
     </div>
   </div>
 
@@ -4196,10 +4090,10 @@
 <script src="grammar_store.js?v=20261113_relative01"></script>
 <script src="weekly_review_store.js?v=20261109_delete01"></script>
 <script src="writing-progress.js?v=20261217_writing"></script>
-<script src="app.js?v=20261217_dialogs"></script>
-<script src="grammar.js?v=20261113_motion01"></script>
+<script src="app.js?v=20261217_split"></script>
+<script src="grammar.js?v=20261217_split"></script>
 
-<script src="weekly_review.js?v=20261113_motion01"></script>
+<script src="weekly_review.js?v=20261217_split"></script>
 
 <!-- ========================================== -->
 <!-- YEM ACADEMIC MANAGEMENT PLATFORM JAVASCRIPT -->

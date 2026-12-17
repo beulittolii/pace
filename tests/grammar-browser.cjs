@@ -104,6 +104,9 @@ async function loadApp(page) {
   await page.evaluate(() => App.showAdminDashboard());
   await page.evaluate(() => App.openAddTestModal());
   await page.locator('[name="formTestType"][value="GRAMMAR"]').check();
+  // Keep the test open when running outside the default evening window.
+  await page.locator('#formTime').fill('00:00');
+  await page.locator('#formEndTime').fill('23:59');
   assert.equal(await page.locator('[name="formGrammarPart"]:checked').count(), 2);
   assert.equal(await page.locator('[name="formGrammarPart"]:disabled').count(), 2);
   await page.locator('#adminTestFormModal button[type="submit"]').click();
@@ -116,7 +119,9 @@ async function loadApp(page) {
   }, rootId);
   assert.equal(await page.locator('#testDetailModal').evaluate(el => el.classList.contains('grammar-detail-modal')), true);
   assert.equal(await page.locator('#detailModalBody [data-grammar-summary]').count(), 1);
-  assert.equal(await page.locator('#detailModalBody > .grid.grid-cols-2').count(), 1);
+  assert.equal(await page.locator('#detailModalBody > .test-rail [data-grammar-summary]').count(), 1);
+  assert.equal(await page.locator('#detailModalBody > .test-work .grammar-result-row').count(),2);
+  assert.equal(await page.getByText('응시 전',{exact:true}).count(),0,'미응시 상태는 한 번만 표시');
   await page.screenshot({ path: '/tmp/yem-grammar-detail-desktop.png', fullPage: true });
   await page.evaluate(() => { window.failNextTransaction = true; });
   await page.getByRole('button', { name: '테스트 응시', exact: true }).click();
@@ -337,6 +342,8 @@ async function loadApp(page) {
   await page.locator('[name="formTestType"][value="GRAMMAR"]').check();
   assert.deepEqual(await page.locator('#formGrammarUnit option').allTextContents(), ['가정법', '관계대명사']);
   await page.locator('#formGrammarUnit').selectOption('relative-pronouns');
+  await page.locator('#formTime').fill('00:00');
+  await page.locator('#formEndTime').fill('23:59');
   assert.equal(await page.locator('[name="formGrammarPart"]:checked:disabled').count(), 2);
   await page.screenshot({ path: path.join(artifacts, 'relative-assignment.png'), fullPage: true });
   await page.locator('#adminTestFormModal button[type="submit"]').click();

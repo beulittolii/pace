@@ -1278,93 +1278,18 @@ const App = {
     const dDayBadge = this.getTestDDayBadge(test);
 
     document.getElementById('detailModalStudentBadge').innerText = student ? `${student.name} 학생` : '학생 시험 상세';
-    document.getElementById('detailModalTitle').innerText = test.title;
-
-    // 본시험 상태 포맷팅
-    let statusBadge = '';
-    if (test.status === 'PASS') {
-      statusBadge = '<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">1차 본시험 통과 (PASS)</span>';
-    } else if (test.status === 'FAIL') {
-      statusBadge = '<span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">1차 본시험 불합격 (FAIL)</span>';
-    } else {
-      statusBadge = '<span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-300">시험 예정</span>';
-    }
-
-    // 재시험 상태 포맷팅
-    let retestBadge = '';
-    if (test.retestStatus === 'RETEST_PASS') {
-      retestBadge = '<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">재시험 통과 완료</span>';
-    } else if (test.retestStatus === 'RETEST_FAIL') {
-      retestBadge = '<span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300">재시험 불합격</span>';
-    } else if (test.retestStatus === 'RETEST_PENDING') {
-      retestBadge = '<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">재시험 대기 중</span>';
-    } else {
-      retestBadge = '<span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">해당없음</span>';
-    }
-
-    const modalBody = document.getElementById('detailModalBody');
-    modalBody.innerHTML = `
-      <!-- Schedule & D-Day Card -->
-      <div class="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-200">
-        <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg">
-            <i class="fa-regular fa-calendar-check"></i>
-          </div>
-          <div>
-            <div class="text-xs text-slate-500 font-medium">시험 일정</div>
-            <div class="text-sm font-bold text-slate-900">${test.date} ${(test.time && test.time !== '00:00' && test.time !== '18:00') ? `(${test.time})` : '(하루종일)'}</div>
-          </div>
-        </div>
-        <span class="px-3 py-1 rounded-full text-xs ${dDayBadge.class}">${dDayBadge.text}</span>
-      </div>
-
-      <!-- Scope Section -->
-      <div class="space-y-1.5">
-        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-          <i class="fa-solid fa-book-open text-indigo-500"></i>
-          <span>시험 범위 및 상세 설명</span>
-        </h4>
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 whitespace-pre-line leading-relaxed">${this.escapeHtml((test.scope || '별도의 시험 범위 설명이 등록되지 않았습니다.').trim())}</div>
-      </div>
-
-      <!-- Cutoff vs Score Grid -->
-      <div class="grid grid-cols-2 gap-3">
-        <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100">
-          <div class="text-xs font-semibold text-indigo-700 flex items-center gap-1">
-            <i class="fa-solid fa-flag-checkered"></i>
-            <span>커트라인 (기준점)</span>
-          </div>
-          <div class="text-base font-extrabold text-slate-900 mt-1">${this.escapeHtml(test.cutoff || '미설정')}</div>
-          ${test.type === 'VOCAB' ? `
-            <div class="text-[11px] text-violet-700 font-bold mt-1.5 pt-1 border-t border-violet-100 flex items-center gap-1">
-              <i class="fa-solid fa-list-ol"></i>
-              <span>출제 문항: ${this.getVocabQuestionCountSummary(test)}</span>
-            </div>
-          ` : ''}
-        </div>
-        <div class="p-3.5 rounded-xl bg-slate-100 border border-slate-200">
-          <div class="text-xs font-semibold text-slate-600 flex items-center gap-1">
-            <i class="fa-solid fa-award"></i>
-            <span>학생 획득 점수</span>
-          </div>
-          <div class="text-base font-extrabold ${test.score ? 'text-indigo-600' : 'text-slate-400'} mt-1">
-            ${test.score ? this.escapeHtml(test.score) : '미응시'}
-          </div>
-        </div>
-      </div>
-
-      <!-- Pass/Fail Status Row -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-          <span class="text-xs font-bold text-slate-500 block">1차 본시험 결과</span>
-          <div>${statusBadge}</div>
-        </div>
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-          <span class="text-xs font-bold text-slate-500 block">재시험 결과 ${test.retestDate ? `(${test.retestDate})` : ''}</span>
-          <div>${retestBadge}</div>
-        </div>
-      </div>
-
+    document.getElementById('detailModalTitle').innerText = '시험 상세';
+    const status = {PASS:'통과', FAIL:'불합격'}[test.status] || '예정';
+    const retest = {RETEST_PASS:'통과', RETEST_FAIL:'불합격', RETEST_PENDING:'대기 중'}[test.retestStatus];
+    document.getElementById('detailModalBody').innerHTML = `
+      ${this.testRail(test, 'TEST', test.title, dDayBadge.text)}
+      <section class="test-work">
+        <h4>시험 범위</h4><p class="test-copy">${this.escapeHtml(test.scope || '등록된 범위가 없습니다.')}</p>
+        <dl class="test-facts">
+          <div><dt>통과 기준</dt><dd>${this.escapeHtml(test.cutoff || '미설정')}</dd></div>
+          <div><dt>본시험</dt><dd>${test.score ? this.escapeHtml(String(test.score)) + ' · ' : ''}${status}</dd></div>
+          ${retest || test.retestDate ? `<div><dt>재시험</dt><dd>${this.escapeHtml(test.retestDate || '')} ${retest || ''}</dd></div>` : ''}
+        </dl>
       ${Boolean(this.state.isAdminLoggedIn) ? `
         <div class="pt-2 border-t border-slate-100 flex items-center gap-2">
           <button onclick="App.openRescheduleModal('${test.id}')" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs">
@@ -1378,9 +1303,20 @@ const App = {
           </button>
         </div>
       ` : ''}
-    `;
-
+      </section>`;
     this.showModal('testDetailModal');
+  },
+
+  testRail(test, category, title, subtitle, link = '') {
+    const vocab = test.type === 'VOCAB';
+    const start = vocab ? '05:00' : (test.time || '00:00');
+    const end = vocab && !test.extendedDate && !test.extendedEndTime ? '다음 날 05:00'
+      : [test.extendedDate, test.extendedEndTime || (vocab ? '23:59' : test.endTime) || '23:59'].filter(Boolean).join(' ');
+    const period = test.type === 'PRACTICE' ? `${end}까지` : `${start} – ${end}`;
+    return `<aside class="test-rail"><small>${category}</small><h3>${this.escapeHtml(title || '')}</h3>
+      <p>${this.escapeHtml(subtitle || '')}</p>${link}
+      <dl><div><dt>시험일</dt><dd>${this.escapeHtml(test.date || '미정')}</dd></div>
+      <div><dt>응시 시간</dt><dd>${this.escapeHtml(period)}${test.allowLate ? '<br>지각 응시 허용' : ''}</dd></div></dl></aside>`;
   },
 
   closeTestDetailModal() {
@@ -1458,14 +1394,6 @@ const App = {
 
     const isAdmin = Boolean(this.state.isAdminLoggedIn);
     const student = AppData.getStudentById(test.studentId);
-    const timeStatus = this.getTestTimeStatus(test);
-    const isAllDay = !test.time || test.time === '00:00' || test.time === '18:00' || (test.endTime && test.endTime.startsWith('23:59'));
-    const scheduleSummary = isAllDay
-      ? `총 ${set.words.length}개 단어${test.extendedDate ? ' · 연장됨' : ''}`
-      : (test.extendedDate
-          ? `${test.time} ~ ${test.extendedDate} ${test.extendedEndTime || '23:59'} (연장됨)`
-          : (test.time ? (test.endTime ? `${test.time} ~ ${test.endTime}` : test.time) : '하루종일 응시 가능'));
-
     const bookName = (primaryBook || '').trim();
     const hasSpecialBook = bookName && bookName !== '기본 단어장';
 
@@ -1480,91 +1408,25 @@ const App = {
       cleanCardTitle = dayOnly || set.title;
     }
 
-    document.getElementById('detailModalStudentBadge').innerText = student ? `${student.name} 학생 · 단어 테스트` : '단어 테스트';
-    document.getElementById('detailModalTitle').innerText = cleanModalTitle;
+    document.getElementById('detailModalStudentBadge').innerText = student ? `${student.name} 학생` : '';
+    document.getElementById('detailModalTitle').innerText = '단어 테스트';
+    const study = `<button type="button" onclick="App.openVocabStudyModal('${set.id}', '${test.id}')">단어장 열기　↗</button>`;
+    const stages = test.isEnglishDefTest ? [5] : [2,3,4];
     document.getElementById('detailModalBody').innerHTML = `
-      <div class="pace-schedule-resource relative p-4 rounded-2xl bg-violet-50 border border-violet-200">
-        <div class="flex items-center justify-between gap-2 flex-wrap mb-0 ${'pr-28'}">
-          <div class="flex items-center gap-1 flex-wrap">
-            ${hasSpecialBook ? `
-              <span class="pace-vocab-book-badge" title="${this.escapeHtml(bookName)}">
-                <i class="fa-solid fa-book text-[9px]" aria-hidden="true"></i>
-                <span>${this.escapeHtml(bookName)}</span>
-              </span>
-            ` : ''}
-            <p class="text-xs sm:text-sm font-black text-violet-950">${this.escapeHtml(cleanCardTitle)}</p>
-          </div>
-        </div>
-        <p class="text-xs text-slate-600 mt-0 ${'pr-28'}">
-          시험일: <strong>${test.date}</strong> · ${scheduleSummary}
-        </p>
-        ${`
-          <button type="button" onclick="App.openVocabStudyModal('${set.id}', '${test.id}')" class="absolute right-4 top-1/2 -translate-y-1/2 px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm shadow-violet-200 cursor-pointer">
-            <i class="fa-solid fa-book-open text-[11px]"></i>
-            <span>단어장 열기</span>
-          </button>
-        `}
-      </div>
-
-      ${isAdmin ? `
-      <!-- 관리자 전용 시간 연장 카드 -->
-      <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center text-sm shadow-xs">
-              <i class="fa-solid fa-clock-rotate-left"></i>
-            </div>
-            <div>
-              <h4 class="text-xs font-bold text-amber-950">시험 시간 / 마감 연장 설정</h4>
-              <p class="text-[11px] text-amber-800">
-                ${test.allowLate ? '상시 응시 허용 중 (마감 없음)' : (isAllDay ? `원래 시험일: ${test.date} · 하루종일 응시 가능` : `원래 시험일: ${test.date}${test.extendedDate ? ` · 마감: ${test.extendedDate} ${test.extendedEndTime || '23:59'} (연장)` : (test.endTime ? ` · 마감: ${test.endTime}` : '')}`)}
-              </p>
-            </div>
-          </div>
-          <button onclick="App.openExtendTestModal('${test.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shadow-xs flex items-center gap-1.5">
-            <i class="fa-solid fa-pen-to-square"></i>
-            <span>시간 연장하기</span>
-          </button>
-        </div>
-        <div class="flex items-center gap-2 flex-wrap pt-1 border-t border-amber-200/60">
-          <span class="text-[11px] font-bold text-amber-900">빠른 연장:</span>
-          <button onclick="App.quickExtendTestDirect('${test.id}', 'today_midnight')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-bold transition">
-            오늘 자정까지
-          </button>
-          <button onclick="App.quickExtendTestDirect('${test.id}', 'plus_1hour')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-bold transition">
-            +1시간
-          </button>
-          <button onclick="App.quickExtendTestDirect('${test.id}', 'tomorrow_midnight')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-bold transition">
-            내일 자정까지
-          </button>
-        </div>
-      </div>` : ''}
-
-      ${`
-        ${test.isEnglishDefTest ? `
-          <div class="grid grid-cols-1 gap-2.5">
-            ${this.renderVocabTestButton(set, test.studentId, 5, '영영풀이 테스트 (주관식)', 'bg-teal-600 hover:bg-teal-700 shadow-teal-200', test.id)}
-          </div>
-        ` : `
-          <div class="pace-schedule-stages grid gap-2.5">
-            ${this.renderVocabTestButton(set, test.studentId, 2, '객관식', 'bg-violet-600 hover:bg-violet-700 shadow-violet-200', test.id)}
-            ${this.renderVocabTestButton(set, test.studentId, 3, '스펠링', 'bg-blue-600 hover:bg-blue-700 shadow-blue-200', test.id)}
-            ${this.renderVocabTestButton(set, test.studentId, 4, '통합', 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200', test.id)}
-          </div>
-        `}
-      `}
-
-      ${isAdmin ? `
-        <div class="pt-2 border-t border-slate-100 flex items-center gap-2">
-          <button onclick="App.openRescheduleModal('${test.id}')" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs">
-            <i class="fa-solid fa-calendar-days"></i> 일정 이동
-          </button>
-          <button onclick="App.closeTestDetailModal(); App.openEditTestModal('${test.id}')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs">
-            <i class="fa-solid fa-pen-to-square"></i> 전체 수정
-          </button>
-        </div>
-      ` : ''}
-    `;
+      ${this.testRail(test, 'VOCABULARY', cleanCardTitle, `${bookName} · ${set.words.length}단어`, study)}
+      <section class="test-work"><h4>시험 진행</h4>
+        <div class="pace-schedule-stages test-stages">${stages.map(dir => this.renderVocabTestButton(set, test.studentId, dir,
+          dir === 5 ? '영영풀이' : this.getVocabDirectionShortLabel(dir), '', test.id, true)).join('')}</div>
+        ${isAdmin ? `<div class="test-admin">
+          <button onclick="App.openRescheduleModal('${test.id}')">일정 이동</button>
+          <button onclick="App.openExtendTestModal('${test.id}')">시간 연장</button>
+          <button onclick="App.closeTestDetailModal(); App.openEditTestModal('${test.id}')">전체 수정</button>
+          <details><summary>빠른 연장</summary>
+            <button onclick="App.quickExtendTestDirect('${test.id}', 'today_midnight')">오늘 자정까지</button>
+            <button onclick="App.quickExtendTestDirect('${test.id}', 'plus_1hour')">+1시간</button>
+            <button onclick="App.quickExtendTestDirect('${test.id}', 'tomorrow_midnight')">내일 자정까지</button>
+          </details></div>` : ''}
+      </section>`;
     this.showModal('testDetailModal');
     this.startVocabRetryCountdown(test.id);
   },
@@ -2042,12 +1904,10 @@ const App = {
     const timeStatus = this.getTestTimeStatus(test);
     const result = test.practiceResult;
     const isCompleted = Boolean(test.status === 'PASS' || test.retestStatus === 'RETEST_PASS' || test.practiceResult?.passed);
-    const isAllDay = !test.time || test.time === '00:00' || test.time === '18:00' || (test.endTime && test.endTime.startsWith('23:59'));
-    const timeDisplay = isAllDay ? '하루종일 응시 가능 (00:00 ~ 23:59)' : (test.time ? (test.endTime ? `${test.time} ~ ${test.endTime}` : `${test.time}`) : '하루종일');
     const isAdmin = Boolean(this.state.isAdminLoggedIn);
 
-    document.getElementById('detailModalStudentBadge').innerText = student ? `${student.name} 학생 · 문제풀이 시험` : '문제풀이 시험';
-    document.getElementById('detailModalTitle').innerText = test.title;
+    document.getElementById('detailModalStudentBadge').innerText = student ? `${student.name} 학생` : '';
+    document.getElementById('detailModalTitle').innerText = '문제풀이 시험';
 
     let actionButtonHtml = '';
     if (isAdmin) {
@@ -2151,28 +2011,10 @@ const App = {
     }
 
     document.getElementById('detailModalBody').innerHTML = `
-      <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-emerald-900"><i class="fa-solid fa-file-lines mr-1 text-emerald-600"></i>${this.escapeHtml(test.title)}</span>
-          <div class="flex items-center gap-1.5">
-            ${isCompleted ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">완료</span>' : ''}
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">총 ${questions.length}문항</span>
-          </div>
-        </div>
-        <p class="text-xs text-slate-600 leading-relaxed">${this.escapeHtml(test.scope || '5지선다 객관식 문제입니다.')}</p>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 text-xs">
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <span class="text-slate-400 font-bold block mb-0.5">응시 가능 일시</span>
-          <strong class="text-slate-800 font-extrabold">${test.date} (${timeDisplay})</strong>
-        </div>
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <span class="text-slate-400 font-bold block mb-0.5">통과 커트라인</span>
-          <strong class="text-slate-800 font-extrabold">${this.escapeHtml(test.cutoff || '80점 이상')}</strong>
-        </div>
-      </div>
-
+      ${this.testRail(test, 'PRACTICE', test.title, `${questions.length}문항 · ${isCompleted ? '완료' : timeStatus.label}`)}
+      <section class="test-work"><h4>시험 범위</h4>
+      <p class="test-copy">${this.escapeHtml(test.scope || '5지선다 객관식')}</p>
+      <dl class="test-facts"><div><dt>통과 기준</dt><dd>${this.escapeHtml(test.cutoff || '응시 완료')}</dd></div></dl>
       ${questions.length > 0 && isAdmin ? `
         <details class="text-xs border border-slate-200 rounded-xl p-3 bg-slate-50">
           <summary class="cursor-pointer font-bold text-slate-700 flex items-center justify-between">
@@ -2206,7 +2048,7 @@ const App = {
       ` : ''}
 
       ${actionButtonHtml}
-    `;
+      </section>`;
 
     this.showModal('testDetailModal');
   },
@@ -3629,9 +3471,6 @@ const App = {
       return `
         <label class="flex items-center space-x-2 p-2.5 rounded-xl border transition cursor-pointer select-none ${isChecked ? 'bg-indigo-50 border-indigo-500 text-indigo-950 font-bold' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">
           <input type="checkbox" name="formStudentCheckbox" value="${s.id}" ${isChecked ? 'checked' : ''} onchange="App.onFormStudentCheckboxChange()" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 cursor-pointer" />
-          <div class="w-6 h-6 rounded-full bg-gradient-to-b from-slate-300 to-slate-400 text-white flex items-center justify-center text-[10px] flex-shrink-0">
-            <i class="fa-solid fa-user"></i>
-          </div>
           <span class="text-xs font-bold truncate">${this.escapeHtml(s.name)}</span>
         </label>
       `;
@@ -3669,7 +3508,7 @@ const App = {
   },
 
   openAddTestModal() {
-    document.getElementById('adminFormModalTitle').innerText = '새 시험 일정 등록';
+    document.getElementById('adminFormModalTitle').innerText = '시험 등록';
     document.getElementById('formTestId').value = '';
 
     // 다중 선택 모드 활성화 (체크박스 그리드 노출)
@@ -3731,7 +3570,7 @@ const App = {
     }
 
     // 모달 제목 & hidden 필드
-    document.getElementById('adminFormModalTitle').innerText = '시험 일정 및 성적 수정';
+    document.getElementById('adminFormModalTitle').innerText = '시험 수정';
     document.getElementById('formTestId').value = test.id;
 
     // 체크박스 섹션 항상 표시
@@ -6335,7 +6174,7 @@ const App = {
     return { unlocked: true };
   },
 
-  renderVocabTestButton(set, studentId, direction, label, colorClass, testId = null) {
+  renderVocabTestButton(set, studentId, direction, label, colorClass, testId = null, asRow = false) {
     let scheduledTest = testId ? AppData.getTests().find(test => String(test.id) === String(testId)) : null;
     if (!scheduledTest && studentId && set?.id) {
       const matchingTests = AppData.getTests().filter(test =>
@@ -6356,9 +6195,13 @@ const App = {
 
     const testOrSet = scheduledTest || set;
 
+    const row = (state, info, action) => `<div class="test-row ${state}">
+      <div><h5>${label}</h5><p>${info}</p></div><div>${action}</div></div>`;
+    const requirement = cutoff => `${AppData.getVocabQuestionCount(testOrSet, direction)}문항 · ${Number(cutoff)}점 이상`;
     // 1. 통과 완료 상태
     if (result?.passed) {
       const passedCutoff = result.cutoffScore || this.getBaseVocabCutoffScore(testOrSet, direction);
+      if (asRow) return row('done', requirement(passedCutoff), `${Number(result.score)}점 통과`);
       return `
         <div class="pace-vocab-card is-passed h-full rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3 flex flex-col justify-between gap-2.5 shadow-2xs">
           <div class="space-y-1">
@@ -6385,6 +6228,7 @@ const App = {
     // 3. 순차 잠금 검사 (객관식 통과 -> 스펠링 통과 -> 통합)
     const unlockCheck = this.isVocabTestUnlocked(studentId, set.id, direction, effectiveTestId);
     if (!unlockCheck.unlocked) {
+      if (asRow) return row('locked', `${unlockCheck.requiredLabel} 통과 후 응시 가능`, '잠김');
       return `
         <div class="pace-vocab-card h-full rounded-2xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col justify-between gap-2.5 shadow-2xs opacity-85">
           <div class="space-y-1">
@@ -6408,6 +6252,7 @@ const App = {
 
     // 4. 주관식 채점 대기중 상태
     if (result?.direction === 4 && result?.waitingGrading && !result?.gradedByAdmin) {
+      if (asRow) return row('waiting', `스펠링 ${result.spellingScore ?? result.score}점 · 기준 ${cutoffScore}점`, '채점 대기');
       return `
         <div class="pace-vocab-card h-full rounded-2xl border border-amber-300 bg-amber-50/80 p-3 flex flex-col justify-between gap-2.5 shadow-2xs">
           <div class="space-y-1">
@@ -6431,6 +6276,8 @@ const App = {
 
     // 5. 10분 재응시 대기 중 (불합격 - 쿨다운 진행 중)
     if (result && result.retryAvailableAt && new Date(result.retryAvailableAt) > new Date()) {
+      if (asRow) return row('waiting', `재시험까지 <span id="vocabRetryCountdown" data-retry-until="${this.escapeHtml(result.retryAvailableAt)}"></span>`,
+        this.state.isAdminLoggedIn ? `<button onclick="App.resetVocabRetryCooldown('${studentId}', '${set.id}', ${direction}, '${effectiveTestId}')">대기 해제</button>` : '재시험 대기');
       return `
         <div class="pace-vocab-card h-full rounded-2xl border border-slate-200 bg-slate-50/70 p-3 flex flex-col justify-between gap-2.5 shadow-2xs">
           <div class="space-y-1">
@@ -6465,6 +6312,7 @@ const App = {
       const unavailableLabel = timeStatus.status === 'EXPIRED'
         ? '응시 기한 종료'
         : (timeStatus.status === 'NOT_STARTED' ? '응시 시작 전' : '응시 불가');
+      if (asRow) return row('locked', requirement(cutoffScore), `<button onclick="App.notifyUnavailableVocabTest('${timeStatus.status}')">${unavailableLabel}</button>`);
       return `
         <div class="pace-vocab-card h-full rounded-2xl border border-slate-200 bg-slate-50/80 p-3 flex flex-col justify-between gap-2.5">
           <div class="space-y-1">
@@ -6491,6 +6339,7 @@ const App = {
     const buttonText = isRetest ? `${nextRound}회차 재시험` : '테스트 시작';
     const buttonIcon = isRetest ? 'fa-rotate-right' : 'fa-play';
     const targetTestId = effectiveTestId ? `'${effectiveTestId}'` : 'null';
+    if (asRow) return row('now', requirement(cutoffScore), `<button type="button" onclick="App.startVocabTest('${set.id}', ${studentId}, ${direction}, ${targetTestId})">${isRetest ? buttonText : '응시하기'}　→</button>`);
     return `
       <div class="pace-vocab-card h-full rounded-2xl border border-slate-200/90 bg-white p-3 flex flex-col justify-between gap-2.5 shadow-xs hover:border-indigo-300 hover:shadow-sm transition group">
         <div class="space-y-1">
@@ -6695,11 +6544,11 @@ const App = {
     if (vs.meaningHidden) {
       btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-indigo-600 border border-indigo-600 text-white shadow-xs cursor-pointer';
       if (icon) icon.className = 'fa-solid fa-eye text-indigo-100';
-      if (text) text.innerText = '뜻 함께 보기';
+      if (text) text.innerText = '뜻 보기';
     } else {
       btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-2xs cursor-pointer';
       if (icon) icon.className = 'fa-solid fa-eye-slash text-indigo-600';
-      if (text) text.innerText = '단어만 보기 (뜻 가리기)';
+      if (text) text.innerText = '뜻 가리기';
     }
   },
 
@@ -7174,17 +7023,10 @@ const App = {
       footer.innerHTML = `
         <button type="button" onclick="App.closeVocabStudyModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-xs cursor-pointer">
           <i class="fa-solid fa-arrow-left"></i>
-          <span>시험 응시 창으로 돌아가기</span>
-        </button>
-        <button type="button" onclick="App.closeVocabStudyModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition cursor-pointer">
-          닫기
+          <span>시험으로 돌아가기</span>
         </button>`;
     } else {
-      footer.innerHTML = `
-        <div class="text-xs text-slate-400 font-medium">단어를 충분히 암기한 후 시험에 도전하세요!</div>
-        <button type="button" onclick="App.closeVocabStudyModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm transition cursor-pointer shadow-xs">
-          확인 완료
-        </button>`;
+      footer.replaceChildren();
     }
   },
 
@@ -8575,7 +8417,7 @@ const App = {
     };
 
     // 헤더/서브타이틀
-    document.getElementById('vocabGradingTitle').textContent = `${student?.name || '학생'} — 통합 채점`;
+    document.getElementById('vocabGradingTitle').textContent = student?.name || '학생';
     document.getElementById('vocabGradingSubtitle').textContent =
       `${test?.title || '단어 테스트'} · ${setTitles} · ${this.getVocabResultTimeString(result)}`;
 
@@ -8607,25 +8449,10 @@ const App = {
     const pendingCount = items.filter(q => q.spellingCorrect && !q.meaningCorrect).length;
 
     document.getElementById('vocabGradingSummaryBar').innerHTML = `
-      <div class="flex items-center gap-1.5">
-        <span class="font-bold text-indigo-900">정답</span>
-        <span class="font-black text-indigo-700 text-sm">${correctCount} / ${total}</span>
-      </div>
-      <div class="w-px h-4 bg-indigo-200"></div>
-      <div class="flex items-center gap-1.5">
-        <span class="font-bold text-indigo-900">점수</span>
-        <span class="font-black text-sm ${passed ? 'text-emerald-700' : 'text-rose-700'}">${score}점</span>
-        <span class="font-bold text-xs ${passed ? 'text-emerald-600 bg-emerald-100 border-emerald-200' : 'text-rose-600 bg-rose-100 border-rose-200'} px-2 py-0.5 rounded-full border">${passed ? 'PASS' : 'FAIL'}</span>
-      </div>
-      ${pendingCount > 0 ? `
-        <div class="w-px h-4 bg-indigo-200"></div>
-        <div class="flex items-center gap-1 text-amber-700">
-          <i class="fa-solid fa-triangle-exclamation text-amber-500 text-[10px]"></i>
-          <span>뜻 검토 필요 ${pendingCount}개</span>
-        </div>
-      ` : ''}
-      <div class="ml-auto text-[10px] text-indigo-400">합격 기준: ${cutoffScore}점</div>
-    `;
+      <div><dt>정답</dt><dd>${correctCount} / ${total}</dd></div>
+      <div><dt>통과 기준</dt><dd>${Number(cutoffScore)}점 이상</dd></div>
+      <div><dt>현재 점수</dt><dd>${score}점 · ${passed ? '통과' : '미달'}</dd></div>
+      ${pendingCount ? `<div><dt>뜻 검토 대상</dt><dd>${pendingCount}개</dd></div>` : ''}`;
   },
 
   _renderVocabGradingItems() {
@@ -8633,82 +8460,23 @@ const App = {
     if (!gs) return;
     const items = gs.items;
 
-    const html = items.map((q, i) => {
-      const isSpellingWrong = !q.spellingCorrect;
-      const spellingOk = q.spellingCorrect;
-      const isMeaningPending = spellingOk && !q.isCorrect; // 스펠링은 맞지만 원래 오답(뜻 오류) -> 검토 대상
-      const isMeaningManuallyOverridden = spellingOk && q._gradingCorrect !== q.isCorrect;
-
-      let statusBadge = '';
-      let cardBg = 'bg-white border-slate-200';
-
-      if (isSpellingWrong) {
-        cardBg = 'bg-rose-50/60 border-rose-200';
-        statusBadge = `<span class="text-[10px] font-bold text-rose-600 bg-rose-100 px-2 py-0.5 rounded-full border border-rose-200 flex items-center gap-1"><i class="fa-solid fa-times-circle"></i> 스펠링 오답</span>`;
-      } else if (q._gradingCorrect) {
-        cardBg = 'bg-emerald-50/60 border-emerald-200';
-        statusBadge = `<span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1"><i class="fa-solid fa-check-circle"></i> 정답</span>`;
-      } else {
-        cardBg = 'bg-amber-50/60 border-amber-200';
-        statusBadge = `<span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full border border-amber-200 flex items-center gap-1"><i class="fa-solid fa-exclamation-circle"></i> 뜻 오답</span>`;
-      }
-
-      const wordEn = q.word?.en || q.question || '';
-      const wordKo = q.word?.ko || '';
-      const spellingIn = q.spellingInput || '';
-      const meaningIn = q.meaningInput || '';
-
-      const toggleBtn = !isSpellingWrong ? `
-        <button onclick="App._toggleVocabGradingItem(${i})"
-          class="text-[11px] font-bold px-3 py-1.5 rounded-xl border transition flex items-center gap-1 ${q._gradingCorrect
-            ? 'border-rose-200 bg-white text-rose-600 hover:bg-rose-50'
-            : 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}">
-          ${q._gradingCorrect
-            ? '<i class="fa-solid fa-xmark"></i> 오답으로 변경'
-            : '<i class="fa-solid fa-check"></i> 정답 인정'}
-        </button>` : '';
-
-      return `
-        <div class="rounded-xl border ${cardBg} p-3.5 space-y-2.5" id="grading-item-${i}">
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-bold text-slate-400 bg-slate-100 w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0">${i + 1}</span>
-              <div>
-                <span class="font-extrabold text-slate-800 text-sm">${this.escapeHtml(wordEn)}</span>
-                <span class="text-slate-400 text-xs ml-1.5">${this.escapeHtml(wordKo)}</span>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 flex-shrink-0">
-              ${statusBadge}
-              ${toggleBtn}
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div class="rounded-lg p-2 ${spellingOk ? 'bg-emerald-50 border border-emerald-200' : 'bg-rose-50 border border-rose-200'}">
-              <p class="text-[10px] font-bold ${spellingOk ? 'text-emerald-600' : 'text-rose-500'} mb-0.5">스펠링 입력</p>
-              <p class="font-mono font-bold ${spellingOk ? 'text-emerald-800' : 'text-rose-700'}">${this.escapeHtml(spellingIn) || '(미입력)'}</p>
-              ${!spellingOk ? `<p class="text-[10px] text-slate-500 mt-0.5">정답: <strong>${this.escapeHtml(wordEn)}</strong></p>` : ''}
-            </div>
-            <div class="rounded-lg p-2 ${q._gradingCorrect && spellingOk ? 'bg-emerald-50 border border-emerald-200' : spellingOk ? 'bg-amber-50 border border-amber-200' : 'bg-slate-50 border border-slate-200'}">
-              <p class="text-[10px] font-bold ${q._gradingCorrect && spellingOk ? 'text-emerald-600' : spellingOk ? 'text-amber-600' : 'text-slate-400'} mb-0.5">뜻 입력</p>
-              <p class="font-bold ${q._gradingCorrect && spellingOk ? 'text-emerald-800' : spellingOk ? 'text-amber-800' : 'text-slate-400'}">${this.escapeHtml(meaningIn) || '(미입력)'}</p>
-              ${spellingOk ? `<p class="text-[10px] text-slate-500 mt-0.5">정답 뜻: <strong>${this.escapeHtml(wordKo)}</strong></p>` : ''}
-            </div>
-          </div>
-        </div>`;
-    }).join('');
-
-    document.getElementById('vocabGradingQuestionsList').innerHTML = html;
+    document.getElementById('vocabGradingQuestionsList').innerHTML = items.map((q, i) => `
+      <div class="grade-row" id="grading-item-${i}">
+        <div><strong>${this.escapeHtml(q.word?.en || q.question || '')}</strong><small>${this.escapeHtml(q.word?.ko || '')}</small></div>
+        <div><small>학생 답안</small>${this.escapeHtml(q.spellingInput || '(미입력)')} · ${this.escapeHtml(q.meaningInput || '(미입력)')}</div>
+        ${q.spellingCorrect ? `<div class="grade-choice">${[true,false].map(value=>`
+          <button type="button" aria-pressed="${q._gradingCorrect === value}" onclick="App._toggleVocabGradingItem(${i}, ${value})">${value ? '정답' : '오답'}</button>`).join('')}</div>` : '<strong class="grade-error">스펠링 오답</strong>'}
+      </div>`).join('');
   },
 
-  _toggleVocabGradingItem(index) {
-    const gs = this._vocabGradingState;
-    if (!gs) return;
-    const item = gs.items[index];
-    if (!item || !item.spellingCorrect) return; // 스펠링 오답은 토글 불가
-    item._gradingCorrect = !item._gradingCorrect;
+  _toggleVocabGradingItem(index, correct) {
+    const item = this._vocabGradingState?.items[index];
+    if (!item?.spellingCorrect) return;
+    item._gradingCorrect = correct;
+    document.querySelectorAll(`#grading-item-${index} button`).forEach((button,i) => {
+      button.setAttribute('aria-pressed', String(correct === (i === 0)));
+    });
     this._renderVocabGradingSummary();
-    this._renderVocabGradingItems();
   },
 
   autoGradeWithAI() {
@@ -9024,8 +8792,8 @@ const App = {
       ? matchedPassages.reduce((acc, p) => acc + p.sentences.filter(s => s.isDescriptiveTarget).length, 0)
       : matchedPassages.reduce((acc, p) => acc + (p.sentences?.length || 0), 0);
 
-    document.getElementById('tmScheduleStudentBadge').innerText = student ? `${student.name} 학생 · ${isDescriptiveOnly ? '서술형 대비 엄선 본문암기' : '본문암기'}` : '본문암기 테스트';
-    document.getElementById('tmScheduleTitle').innerText = test.title || '본문암기 테스트';
+    document.getElementById('tmScheduleStudentBadge').innerText = student ? `${student.name} 학생` : '';
+    document.getElementById('tmScheduleTitle').innerText = '본문암기 테스트';
 
     let statusBadge = { class: 'bg-blue-100 text-blue-800 border border-blue-200', label: '시험 대기' };
     if (isPassed) {
@@ -9184,71 +8952,23 @@ const App = {
       : `${test.textMemorizeCutoff || test.cutoffScore || 80}점 이상`;
 
     const body = document.getElementById('tmScheduleBody');
+    const study = `<button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}')">암기학습 시작　↗</button>`;
+    const scopeTitle = test.title && test.title !== '본문암기 테스트' ? test.title : test.passageBook || '본문암기';
     body.innerHTML = `
-      <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200">
-        <div class="flex items-center justify-between gap-2 flex-wrap mb-1.5">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-black bg-indigo-600 text-white shadow-2xs inline-flex items-center gap-1">
-              <i class="fa-solid fa-book text-[9px]"></i> ${this.escapeHtml(test.passageBook || 'YBM(박준언) 공통영어 2')}
-            </span>
-            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${isFullSentence ? 'bg-violet-100 text-violet-800 border border-violet-200' : 'bg-indigo-100 text-indigo-800 border border-indigo-200'} inline-flex items-center gap-1">
-              <i class="fa-solid ${isFullSentence ? 'fa-pen-clip' : 'fa-align-left'} text-[9px]"></i> ${isFullSentence ? '문장 전체 영작 (서술형)' : '빈칸 채우기'}
-            </span>
-          </div>
-          <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${statusBadge.class}">
-            ${statusBadge.label}
-          </span>
-        </div>
-        <p class="text-xs text-slate-600 mt-1">
-          시험일: <strong>${test.date}</strong> · 통과 기준: <strong class="text-indigo-900">${cutoffText}</strong>
-        </p>
-        <p class="text-xs text-slate-600 mt-0.5">
-          출제 범위: <strong>총 ${matchedPassages.length}개 문단 · ${totalSentences}개 문장</strong>
-        </p>
-      </div>
-
-      <!-- 본문 미리 외우기 (암기학습) 배너 카드 -->
-      <div class="p-4 rounded-2xl bg-gradient-to-r from-indigo-50 via-purple-50 to-blue-50 border border-indigo-200 shadow-2xs flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <p class="text-sm text-slate-700">플래시카드 · 어순 배열 · 영작 연습</p>
-        </div>
-        <button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs flex-shrink-0 cursor-pointer">
-          <i class="fa-solid fa-graduation-cap text-[11px]"></i>
-          <span>암기학습 시작</span>
-        </button>
-      </div>
-
-      <!-- 문단 목록 -->
-      <div class="space-y-2">
-        <h4 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-          <i class="fa-solid fa-list-check text-indigo-600"></i> 출제 문단 범위
-        </h4>
-        <div class="max-h-48 overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100 bg-white">
-          ${matchedPassages.length > 0 ? matchedPassages.map((p, idx) => `
-            <div class="p-3 text-xs flex items-center justify-between hover:bg-slate-50 transition gap-2">
-              <div>
-                <span class="font-bold text-indigo-900">${this.escapeHtml(p.lessonTitle)}</span>
-                <p class="text-slate-600 font-medium mt-0.5">${this.escapeHtml(p.partTitle)}</p>
-              </div>
-              <div class="flex items-center gap-1.5 flex-shrink-0">
-                <span class="text-[11px] font-bold text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md whitespace-nowrap">${p.sentences.length}문장</span>
-                <button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}', '${p.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition cursor-pointer" title="이 문단 집중 암기">
-                  <i class="fa-solid fa-book-open text-[10px] mr-1"></i>외우기
-                </button>
-              </div>
-            </div>
-          `).join('') : '<div class="p-3 text-xs text-slate-400 text-center">선택된 본문 범위가 없습니다.</div>'}
-        </div>
-      </div>
-
-      ${actionButtonHtml}
-    `;
+      ${this.testRail(test, 'TEXT MEMORIZATION', scopeTitle, [test.passageBook !== scopeTitle && test.passageBook, isDescriptiveOnly && '서술형 대비', isFullSentence ? '영작' : '빈칸', `${totalSentences}문장`].filter(Boolean).join(' · '), study)}
+      <section class="test-work"><h4>출제 범위</h4>
+        <p class="test-copy">${statusBadge.label} · ${cutoffText}</p>
+        <div class="test-passages">${matchedPassages.map(p => `
+          <div><div><h5>${this.escapeHtml(p.lessonTitle || '')}</h5><p>${this.escapeHtml(p.partTitle || '')} · ${isDescriptiveOnly ? p.sentences.filter(s=>s.isDescriptiveTarget).length : p.sentences.length}문장</p></div>
+          <button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}', '${p.id}')">외우기</button></div>`).join('') || '선택된 본문 범위가 없습니다.'}</div>
+        ${actionButtonHtml}
+      </section>`;
 
     if (test.writingScope) {
       const note = document.createElement('div');
       note.className = 'tms-requirement';
       note.setAttribute('role','status');
-      body.prepend(note);
+      body.querySelector('.test-passages').before(note);
       const start = body.querySelector('[data-start-writing]');
       if (start) start.disabled = true;
       note.textContent = '영작 연습 2회 필수 · 진도 확인 중';

@@ -107,20 +107,7 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 /* Shared learning details: preserve descriptions and status colors. */
 #testDetailModal{background:rgb(18 38 32 / .48);}
 #testDetailModal>.modal-content{display:flex;flex-direction:column;max-width:600px;max-height:calc(100dvh - 32px);border:1px solid var(--pace-line);border-radius:20px;background:var(--pace-paper);box-shadow:0 24px 80px rgb(18 38 32 / .2);}
-#testDetailModal .pace-detail-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:30px 30px 26px;background:var(--pace-deep)!important;color:#f5f5ef;flex-shrink:0;}
-.pace-detail-heading-copy{min-width:0;}
-#testDetailModal #detailModalStudentBadge,
-#testDetailModal.grammar-detail-modal #detailModalStudentBadge{display:block;background:none;border:0;padding:0;color:#b7cbbb;font-size:12px;font-weight:500;line-height:1.6;}
-#testDetailModal #detailModalTitle{margin-top:10px;color:#f5f5ef;font-size:clamp(24px,4vw,32px);font-weight:750;letter-spacing:-.055em;line-height:1.25;overflow-wrap:anywhere;}
-#testDetailModal .pace-detail-close{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:40px;height:40px;border:1px solid #6a897a;border-radius:50%;color:#e8eee3;background:transparent;}
-#testDetailModal .pace-detail-close:hover{background:#ffffff15;}
 #testDetailModal button:focus-visible,#testDetailModal summary:focus-visible{outline:2px solid #388b77;outline-offset:3px;}
-#testDetailModal #detailModalBody{min-height:0;max-height:none;overflow-y:auto;padding:26px 30px;overscroll-behavior:contain;line-height:1.7;}
-#detailModalBody p{line-height:1.75;}
-#detailModalBody :is(.bg-slate-50,.bg-violet-50,.bg-indigo-50){background-color:#edf0e7;border-color:#dce1d8;}
-#detailModalBody :is(.text-slate-400,.text-slate-500){color:#65766b;}
-#detailModalBody :is(.rounded-xl,.rounded-2xl){border-radius:12px;}
-#detailModalBody button{box-shadow:none;min-height:40px;}
 #detailModalBody button:is(.bg-violet-600,.bg-indigo-600){background:#174e42;border-color:#174e42;font-weight:650;}
 #detailModalBody button:is(.bg-violet-600,.bg-indigo-600):hover{background:#103e34;}
 #detailModalBody button:disabled{cursor:not-allowed;}
@@ -130,14 +117,9 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 #detailModalBody .weekly-review-modal-stats strong{font-size:18px;line-height:1.35;letter-spacing:-.045em;color:#294235;}
 #detailModalBody .weekly-review-modal-stats span{color:#65766b;font-weight:500;font-size:11px;}
 #detailModalBody .weekly-review-weekday-card{border-color:#cad4c5;}
-#testDetailModal>.modal-content>div:last-child{flex-shrink:0;padding:16px 30px;background:#f5f5ef;border-color:#dce1d8;}
-#testDetailModal>.modal-content>div:last-child>button{background:#193f35;border-radius:8px;min-height:42px;padding:10px 24px;}
 @media(max-width:640px){
   #testDetailModal{padding:12px;}
   #testDetailModal>.modal-content{max-height:calc(100dvh - 24px);border-radius:16px;}
-  #testDetailModal .pace-detail-heading{padding:24px 20px;gap:12px;}
-  #testDetailModal #detailModalBody{padding:22px 18px;}
-  #testDetailModal>.modal-content>div:last-child{padding:14px 18px;}
   #detailModalBody .weekly-review-modal-stats strong{font-size:16px;}
   #detailModalBody .weekly-review-summary{padding:20px 12px;}
 }
@@ -230,26 +212,6 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 .pace-dialog .pace-dialog-footer{flex-shrink:0;padding:16px 30px!important;border-top:1px solid #dce1d8;background:#f5f5ef!important;}
 @media(max-width:640px){.pace-dialog{padding:12px!important;}.pace-dialog>.pace-dialog-shell{max-height:calc(100dvh - 24px);border-radius:16px;}.pace-dialog .pace-dialog-heading{padding:22px 20px!important;gap:12px;}.pace-dialog-heading h3{font-size:21px!important;}.pace-dialog .pace-dialog-body{padding:24px 20px!important;}.pace-dialog .pace-dialog-footer{padding:14px 20px!important;}.pace-dialog-heading>div{min-width:0;}}
 
-/* Learning schedule details: reading order, facts, stages, then actions. */
-#testDetailModal>.modal-content{max-width:720px;}
-#testDetailModal .pace-detail-heading{background:#f5f5ef!important;color:#193f35;border-bottom:1px solid #dce1d8;}
-#testDetailModal #detailModalStudentBadge,#testDetailModal.grammar-detail-modal #detailModalStudentBadge{color:#65766b;margin-top:16px;}
-#testDetailModal #detailModalTitle{color:#193f35;font-size:30px;margin-top:8px;}
-#testDetailModal .pace-detail-close{color:#294235;border-color:#bfc9be;}
-#testDetailModal #detailModalBody{padding:28px 30px;}
-#detailModalBody.space-y-5>:not([hidden])~:not([hidden]){margin-top:26px;}
-#detailModalBody>.rounded-2xl:not(.pace-review-overview){background:transparent!important;border-width:0 0 1px;border-radius:0;padding:0 0 22px;box-shadow:none;}
-#detailModalBody .pace-schedule-facts{gap:24px;padding-bottom:24px;border-bottom:1px solid #dce1d8;}
-#detailModalBody .pace-schedule-facts>div{padding:0;border:0;border-radius:0;background:transparent;}
-#detailModalBody .pace-schedule-facts strong{display:block;font-size:16px;margin-top:8px;font-weight:650;}
-#detailModalBody .pace-schedule-resource{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;}
-#detailModalBody .pace-schedule-resource>div,#detailModalBody .pace-schedule-resource>p{padding-right:0;width:100%;}
-#detailModalBody .pace-schedule-resource>button{position:static;transform:none;margin-top:8px;min-height:44px;}
-#detailModalBody .pace-schedule-stages{grid-template-columns:1fr;gap:0;counter-reset:learning-stage;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card{counter-increment:learning-stage;position:relative;padding:22px 18px 22px 54px;background:transparent;border:0;border-bottom:1px solid #dce1d8;border-radius:0!important;display:grid;grid-template-columns:minmax(0,1fr) 160px;align-items:center;gap:20px;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card:before{content:'0' counter(learning-stage);position:absolute;left:12px;top:25px;font-size:11px;color:#65766b;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card.is-passed{background:#e7ecdf;border-radius:12px!important;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card>div:first-child>div:first-child>span:first-child{font-size:15px;}
 #detailModalBody .grammar-latest-grid{gap:16px;}
 #detailModalBody .grammar-latest-card:not(.pace-review-overview){align-items:flex-start;text-align:left;min-height:150px;padding:22px;gap:18px;}
 #detailModalBody .pace-review-overview{padding:26px;background:#e7ecdf!important;align-items:stretch;gap:26px;}
@@ -257,45 +219,9 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 #detailModalBody .weekly-review-modal-stats strong{font-size:24px;font-weight:650;margin-top:8px;}
 #detailModalBody .weekly-review-weekday-card{padding-top:22px;border-top:1px solid #cad4c5;}
 #detailModalBody .weekly-review-weekday-count{margin-top:20px;font-weight:500;}
-#detailModalBody>.space-y-2\.5 button{min-height:48px;border-radius:8px;}
-@media(max-width:640px){#testDetailModal #detailModalTitle{font-size:26px;}#testDetailModal #detailModalBody{padding:24px 20px;}#detailModalBody .pace-schedule-stages>.pace-vocab-card{grid-template-columns:1fr;padding:20px 16px 20px 44px;gap:14px;}#detailModalBody .pace-review-overview{padding:22px 16px;}#detailModalBody .weekly-review-modal-stats{gap:10px;}#detailModalBody .weekly-review-modal-stats strong{font-size:18px;}#detailModalBody .grammar-latest-card:not(.pace-review-overview){padding:18px 14px;}#detailModalBody .pace-schedule-facts{gap:16px;}}
-
-
-/* Vocabulary stages share one quiet surface; only available actions are filled. */
-#testDetailModal #detailModalStudentBadge,#testDetailModal.grammar-detail-modal #detailModalStudentBadge{margin-top:0;}
 .pace-assess-meta{margin-top:0;}
-#detailModalBody .pace-schedule-resource{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:center;}
-#detailModalBody .pace-schedule-resource>div,#detailModalBody .pace-schedule-resource>p{width:auto;grid-column:1;}
-#detailModalBody .pace-schedule-resource>button{grid-column:2;grid-row:1 / 3;margin:0;background:transparent!important;color:#294235!important;border:1px solid #bfc9be!important;padding:10px 14px;border-radius:8px;}
-#detailModalBody .pace-vocab-book-badge{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 9px;border:1px solid #cad4c5;border-radius:999px;background:#f7f8f4;color:#294235;font-size:11px;font-weight:700;line-height:1.2;letter-spacing:-.02em;box-shadow:none;}
-#detailModalBody .pace-vocab-book-badge i{color:#65766b;flex:0 0 auto;}
-#detailModalBody .pace-vocab-book-badge span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-#detailModalBody .pace-schedule-resource>div>div{column-gap:8px;row-gap:8px;}
-#detailModalBody .pace-schedule-stages{grid-template-columns:none;gap:0;padding:18px 8px;background:#e7ecdf;border-radius:14px;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;padding:0 18px;gap:18px;min-height:156px;border:0;border-right:1px solid #cad4c5;border-radius:0!important;background:transparent!important;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card:last-child{border-right:0;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card:before{content:none;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card>div:first-child>div:first-child{align-items:flex-start;gap:8px;flex-wrap:nowrap;min-height:24px;align-content:flex-start;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card>div:first-child>div:first-child>span:first-child{min-width:0;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card>div:first-child>div:first-child>span:last-child:not(:first-child){min-height:20px;display:inline-flex;align-items:center;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card>div:first-child>div:first-child>span:first-child{font-size:17px;line-height:24px;letter-spacing:-.035em;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card>div:first-child>div:nth-child(2){flex-direction:column;align-items:flex-start;gap:6px;margin-top:18px;font-size:12px;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card>:last-child{min-height:44px;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card.is-passed>:last-child{background:transparent;color:#294235;border:1px solid #a7bca3;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card>button:disabled{background:#dce1d8;color:#65766b;}
-@media(max-width:640px){#detailModalBody .pace-schedule-resource{grid-template-columns:1fr;}#detailModalBody .pace-schedule-resource>button{grid-column:1;grid-row:auto;justify-self:start;margin-top:8px;}#detailModalBody .pace-schedule-stages{grid-template-columns:1fr;padding:6px 20px;}#detailModalBody .pace-schedule-stages>.pace-vocab-card{padding:20px 0;min-height:0;gap:16px;border-right:0;border-bottom:1px solid #cad4c5;}#detailModalBody .pace-schedule-stages>.pace-vocab-card:last-child{border-bottom:0;}#detailModalBody .pace-schedule-stages>.pace-vocab-card>div:first-child>div:nth-child(2){flex-direction:row;justify-content:space-between;margin-top:12px;}}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card.is-passed{border-radius:0!important;}
-/* Keep each metric label and value visually grouped. */
-#detailModalBody .pace-schedule-stages>.pace-vocab-card>div:first-child>div:nth-child(2){margin-top:12px;padding-top:10px;border-top:1px solid #cad4c5;gap:2px;line-height:1.5;justify-content:flex-start;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card>div:first-child>div:nth-child(2)>span:first-child{color:#65766b;font-size:11px;font-weight:600;}
-#detailModalBody .pace-schedule-stages>.pace-vocab-card>div:first-child>div:nth-child(2)>span:last-child{color:#294235;font-size:15px;letter-spacing:-.035em;}
-@media(max-width:640px){#detailModalBody .pace-schedule-stages>.pace-vocab-card>div:first-child>div:nth-child(2){justify-content:flex-start;gap:8px;}}
 
 /* Exam type controls and admin tables keep labels intact at narrow widths. */
-.test-type-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
-.test-type-options label{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 8px;border:1px solid #cad4c5;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap;}
-.test-type-options label:has(input:checked){background:#e7ecdf;border-color:#174e42;color:#174e42;}
-.test-type-options input{flex-shrink:0;accent-color:#174e42;}
 #adminTabContentTests table{min-width:1100px;}
 #adminTabContentTests th,#adminTabContentTests button,#adminTestCountBadge{white-space:nowrap;flex-shrink:0;}
 #adminTestsTableBody td:nth-child(2){min-width:260px;max-width:360px;}
@@ -303,26 +229,8 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 #adminTestsTableBody td:nth-child(2)>div:first-child>span:first-child{white-space:nowrap;flex-shrink:0;}
 #adminTestsTableBody td:nth-child(2)>div:first-child>span:last-child{min-width:0;word-break:keep-all;overflow-wrap:anywhere;}
 #adminSelectedStudentInfo button{white-space:nowrap;flex-shrink:0;}
-#adminTestFormModal .pace-dialog-heading>div{min-width:0;}
-#adminTestFormModal .pace-dialog-heading>button{flex-shrink:0;}
-@media(max-width:480px){.test-type-options{grid-template-columns:repeat(2,minmax(0,1fr));}}
 
 .test-type-options label:has(input:disabled){opacity:.45;cursor:not-allowed;}
-/* Grammar detail only: compact report rows, without ordinal labels. */
-#detailModalBody .grammar-result-list{border:1px solid #dbe2d6;border-radius:10px;overflow:hidden;background:#fff;}
-#detailModalBody .grammar-result-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:17px;padding:19px 17px;}
-#detailModalBody .grammar-result-row+.grammar-result-row{border-top:1px solid #e6eae2;}
-#detailModalBody .grammar-result-row h5{font-size:14px;font-weight:700;color:#294735;}
-#detailModalBody .grammar-result-score{min-width:75px;text-align:right;}
-#detailModalBody .grammar-result-score strong{display:block;font-size:28px;line-height:1.15;font-weight:650;letter-spacing:-1px;color:#1e4b3c;}
-#detailModalBody .grammar-result-score strong small{font-size:10px;font-weight:400;letter-spacing:0;color:#86927d;margin-left:3px;}
-#detailModalBody .grammar-result-score>span{display:block;font-size:11px;margin-top:5px;color:#85917d;}
-#detailModalBody .grammar-result-score [data-result-state=PASS]{color:#4e7e5a;}
-#detailModalBody .grammar-result-score [data-result-state=FAIL]{color:#aa5d58;}
-#detailModalBody .grammar-result-score [data-result-state=PENDING]{color:#a3834c;}
-#detailModalBody .grammar-result-action{min-width:80px;}
-#detailModalBody .grammar-result-action button{width:100%;font-size:11px;font-weight:600;padding:9px 10px;min-height:38px;border:1px solid #e2e7dc;border-radius:6px;color:#42633b;background:#f0f3eb;box-shadow:none;white-space:nowrap;}
-#detailModalBody .grammar-result-action>span{display:block;text-align:center;padding:9px 10px;font-size:11px;color:#a1ad95;}
 .grammar-study-download{display:flex;align-items:center;gap:11px;padding:15px 16px;min-height:60px;width:100%;border:1px solid #d7e0d2;border-radius:9px;background:#edf1e7;color:#315441;text-decoration:none;box-sizing:border-box;}
 .grammar-study-download>span{flex:1;min-width:0;}
 .grammar-study-download strong{display:block;font-size:12px;font-weight:700;overflow-wrap:anywhere;}
@@ -330,7 +238,6 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 .grammar-study-download svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
 .grammar-study-download svg:last-child{width:16px;height:16px;}
 .grammar-study-download:hover{background:#e5eddd;}.grammar-study-download:focus-visible{outline:3px solid #91ad82;outline-offset:3px;}
-@media(max-width:480px){#detailModalBody .grammar-result-row{padding:16px 12px;gap:10px;}#detailModalBody .grammar-result-action{min-width:74px;}#detailModalBody .grammar-result-score{min-width:62px;}#detailModalBody .grammar-result-score strong{font-size:25px;}}
 
 /* ===== 본문 암기학습 플래시카드 ===== */
 .tms-wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding:4px 0}
@@ -478,11 +385,8 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 }
 #adminTestFormModal>.pace-dialog-shell{max-width:1160px}
 #adminTestFormModal form.pace-dialog-body{display:flex;flex-direction:column;overflow:hidden;padding:0!important;max-height:none}
-.test-form-fields{display:grid;grid-template-columns:minmax(0,1fr);overflow-y:auto;overscroll-behavior:contain;min-height:0}
-.test-form-assignment,.test-form-settings{min-width:0;padding:clamp(16px,2.3vw,28px);display:flex;flex-direction:column;gap:20px}
-.test-form-assignment{background:#f7f9f6;border-bottom:1px solid #dce1d8}
-.test-form-fields :is(input,textarea,select),.test-form-fields .flex>*{min-width:0;max-width:100%}
-.test-form-fields :is(#formVocabSetSection,#formTextMemorizeSection,#formPracticeSection,#formVocabCutoffSection,#formTextMemorizeCutoffSection){padding:0;background:none;border:none}
+.test-form-settings :is(input,textarea,select),.test-form-settings .flex>*{min-width:0;max-width:100%}
+.test-form-settings :is(#formVocabSetSection,#formTextMemorizeSection,#formPracticeSection,#formVocabCutoffSection,#formTextMemorizeCutoffSection){padding:0;background:none;border:none}
 .test-form-settings>div:has(>#formRegularCutoffSection):not(:has(>div:not(.hidden))){display:none}
 .test-date-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:13px;font-weight:600}
 .test-date-fields label:first-child{grid-column:1/-1}
@@ -491,26 +395,10 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 #formStudentCheckboxGrid label{min-width:0;padding:8px;gap:4px;font-size:13px}
 #adminTestFormModal .pace-dialog-footer button{padding:9px 22px}
 #adminTestFormModal .pace-dialog-footer button[type=submit]{background:#193f35;color:white}
-#testDetailModal>.modal-content,#textMemorizeScheduleModal>.pace-dialog-shell,#grammarAssignmentModal>.pace-dialog-shell{max-width:880px}
-#testDetailModal .pace-detail-heading{padding:20px clamp(16px,2.5vw,30px)}
-#testDetailModal #detailModalTitle{font-size:24px;margin-top:5px}
-#testDetailModal #detailModalBody{padding-block:18px;overflow-wrap:anywhere}
-#tmScheduleBody>div+div{margin-top:16px}
-#tmScheduleBody>div:has(>button){flex-wrap:wrap}
 #vocabStudyModal>.pace-dialog-shell,#vocabSetModal>.pace-dialog-shell,#vocabGradingModal>.pace-dialog-shell,#grammarGradingModal>.pace-dialog-shell,#grammarResultModal>.pace-dialog-shell,#textMemorizeExamModal>.glass-card{max-width:1080px}
 #tmExamBody,#vocabGradingQuestionsList,#grammarResultBody{overflow-wrap:anywhere}
-#vocabGradingQuestionsList>div>div:first-child,#vocabGradingSummaryBar{flex-wrap:wrap}
 #vocabStudyModalBody>.max-w-xl,#practiceTestContent>.max-w-3xl{max-width:1000px}
 @media(min-width:960px){
-  .test-form-fields{grid-template-columns:minmax(370px,39%) minmax(0,1fr)}
-  .test-form-assignment{border:0;border-right:1px solid #dce1d8}
-  #grammarGradingItems .grammar-history{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 28px;align-items:center}
-  #grammarGradingItems .grammar-history>.flex{grid-area:1/2/3/3}
-  #grammarGradingItems .grammar-history>.grid{margin:0}
-  #vocabGradingQuestionsList>[id^=grading-item-]{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:center}
-  #vocabGradingQuestionsList>[id^=grading-item-]>div:first-child{display:contents}
-  #vocabGradingQuestionsList>[id^=grading-item-]>div:first-child>div:last-child{grid-area:1/2/3/3}
-  #vocabGradingQuestionsList>[id^=grading-item-]>.grid{margin:0}
   #tmExamBody{padding:28px 36px}
   #textMemorizeExamModal button[onclick*='submitTextMemorizeExam'],#grammarGradingSave{width:auto;min-width:190px}
   #grammarGradingModal .pace-dialog-footer{text-align:right}
@@ -526,3 +414,117 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 #tmResultWrongList p{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:baseline;line-height:1.7;color:#733a3b}
 #tmResultWrongList p:last-child{color:#143e35;font-weight:600}
 #tmResultWrongList p span{color:#65766b;font-size:13px;font-weight:500}
+
+/* Test dialogs: a stable context column and one list of actions. */
+#testDetailModal>.modal-content,#textMemorizeScheduleModal>.pace-dialog-shell,#grammarAssignmentModal>.pace-dialog-shell{max-width:1100px;background:#fff!important;overflow:hidden}
+.test-heading{display:flex;align-items:center;gap:16px;flex:none;background:#fff;color:#1b352f;padding:16px 32px;border-bottom:1px solid #e0e6e3}
+.test-heading h3{font-size:18px;line-height:1.35;font-weight:750;letter-spacing:-.035em}
+.test-heading>span,.test-heading p{font-size:14px;color:#526e64;line-height:1.5}
+.test-heading>button{margin-left:auto;flex:none;font-size:25px;line-height:36px;width:36px;border-radius:8px;cursor:pointer}
+.test-heading>button:hover{background:#edf3ef}
+.test-heading>div{min-width:0;overflow-wrap:anywhere}
+#vocabStudyModalFooter:empty{display:none}
+#testDetailModal.grammar-detail-modal #detailModalStudentBadge{background:none;color:#526e64;border:none}
+#tmExamProgressBadge{margin-left:auto;white-space:nowrap;font-weight:700}
+.test-split{display:grid;grid-template-columns:minmax(310px,33%) minmax(0,1fr);min-height:0;overflow:auto;overscroll-behavior:contain;background:#fff;line-height:1.55;letter-spacing:-.02em;color:#1b352f}
+.test-rail,.test-work{min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+.test-rail{background:#123f35;color:#f7f8f0;display:flex;flex-direction:column;align-items:flex-start;padding:36px 30px;gap:10px}
+.test-rail>small{font-size:12px;font-weight:700;color:#b7d4c8;letter-spacing:.12em}
+.test-rail h3{font-size:clamp(27px,2.8vw,36px);font-weight:750;letter-spacing:-.05em;line-height:1.23;margin:0}
+.test-rail p{font-size:15px;color:#d2e5dd;margin:0}
+.test-rail>button,#detailModalBody .test-rail>a{background:transparent;color:#fff;font-size:14px;font-weight:600;border:1px solid #96bbae;padding:10px 16px;border-radius:8px;margin-top:12px;width:auto;min-height:40px}
+.test-rail>button:hover,#detailModalBody .test-rail>a:hover{background:#ffffff18}
+.test-rail .grammar-study-download small{color:#c2dbd0;font-size:12px}
+.test-rail dl,#grammarGradingSummary{width:100%;margin-top:auto;padding-top:24px}
+.test-rail dl>div,.test-facts>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:14px;border-top:1px solid #ffffff35;padding:12px 0}
+.test-rail dl>div:last-child{padding-bottom:0}
+.test-rail dt{color:#c0dbd1;flex:none}
+.test-split dd{text-align:right;font-weight:600;margin:0}
+.test-work{padding:34px 38px;font-size:15px}
+.test-work>h4{font-size:21px;font-weight:750;letter-spacing:-.04em;margin:0 0 18px}
+.test-copy{white-space:pre-line;color:#536c63;margin:0 0 20px}
+.test-facts{margin-bottom:22px}
+.test-facts>div{border-color:#dce4df}
+#detailModalBody .test-stages,.grammar-result-list{display:block;background:none;counter-reset:stage}
+.test-row,.grammar-result-row,.test-passages>div{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:16px;border-top:1px solid #dce4df;padding:24px 0;counter-increment:stage}
+.test-row::before,.grammar-result-row::before{content:counter(stage);display:grid;place-items:center;background:#edf2ef;color:#61756e;border-radius:50%;width:36px;height:36px;font-weight:700;font-size:14px}
+.test-row.done::before,.grammar-result-row:has([data-result-state=PASS])::before{content:'✓';background:#dbf0e3;color:#186545}
+.test-row.now::before,.grammar-result-row:has([data-result-state=IN_PROGRESS])::before{background:#164f40;color:white}
+.test-row h5,.grammar-result-row h5,.test-passages h5{font-weight:700;font-size:18px;margin:0}
+.test-row p,.test-passages p{font-size:14px;color:#65796f;margin:3px 0 0}
+.test-row>div:last-child{font-size:14px;font-weight:650;color:#19684c}
+.test-row.locked,.test-row.locked>div:last-child{color:#687a73}
+.test-row.waiting>div:last-child{color:#885a23}
+.test-row.now button,.test-work button:is(.bg-violet-600,.bg-indigo-600,.bg-emerald-600){background:#164f40!important;color:#fff;border-radius:8px;box-shadow:none;padding:12px 22px;font-size:14px}
+.test-row.now button:hover,.test-work button:is(.bg-violet-600,.bg-indigo-600,.bg-emerald-600):hover{background:#0d392e!important}
+.test-work button:disabled{opacity:.58;cursor:not-allowed}
+.test-admin{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;border-top:1px solid #dce4df;padding-top:12px;font-size:14px;font-weight:600}
+.test-admin summary{cursor:pointer}
+.test-admin details button{margin-right:14px}
+.test-passages{max-height:36vh;overflow:auto;margin:16px 0}
+.test-passages>div{grid-template-columns:minmax(0,1fr) auto;padding:16px 0}
+.test-passages button,#detailModalBody .grammar-result-action button{background:#edf3ef;border:0;border-radius:8px;font-size:14px;padding:9px 14px;font-weight:600;color:#164f40}
+.grammar-result-row{grid-template-columns:38px minmax(0,1fr) auto auto}
+.grammar-result-row .grammar-result-action{padding:0;font-size:13px;color:#65766b}
+.grammar-result-score{display:flex;align-items:baseline;gap:8px;font-size:14px}
+.grammar-result-score strong{font-size:21px}
+.grammar-result-score [data-result-state=FAIL]{color:#983f3c}
+.grammar-result-score [data-result-state=PENDING]{color:#835822}
+#detailModalBody .grammar-result-action .start-part,.grammar-result-row:has(.start-part)::before{background:#164f40;color:#fff}
+.grammar-result-row:has([data-result-state=PASS])::before{background:#dbf0e3;color:#186545}
+.grammar-result-row .grammar-result-action:empty{display:none}
+.grammar-result-row:not(:has(button)){grid-template-columns:38px minmax(0,1fr) auto}
+.test-split :is(button,input,summary,a):focus-visible,.test-heading button:focus-visible{outline:3px solid #75b597;outline-offset:2px}
+
+/* Assignment and manual grading */
+.assignment-form{display:flex;flex-direction:column;min-height:0}
+.test-form-settings{display:flex;flex-direction:column;gap:20px;padding-top:20px}
+.test-date-fields{width:100%;margin-top:14px}
+.test-date-fields input{min-width:0;color:#1b352f;background:#fff;border-radius:7px}
+.test-type-options{display:flex;gap:24px;border-bottom:1px solid #dce4df}
+.test-type-options label{padding:10px 0;font-size:15px;color:#63796e;cursor:pointer;position:relative;font-weight:650;border-bottom:3px solid transparent}
+.test-type-options input,.grade-choice input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+.test-type-options label:has(:checked){color:#164f40;border-color:currentColor}
+.test-type-options label:has(:focus-visible),.grade-choice label:has(:focus-visible){outline:2px solid #75b597;outline-offset:2px}
+#formStudentSection{border-bottom:1px solid #dce4df;padding-bottom:17px}
+#formStudentSection>div:first-child label{font-size:18px}
+#formStudentSelectCount{font-size:13px;margin-left:6px}
+#formStudentCheckboxGrid label{background:none;border:none;box-shadow:none;padding:5px 0}
+#formStudentCheckboxGrid label span{font-size:14px;font-weight:500}
+#formStudentCheckboxGrid input,.test-form-settings input{accent-color:#164f40}
+#adminTestFormModal .pace-dialog-footer,#grammarAssignmentModal .pace-dialog-footer,#vocabGradingModal .pace-dialog-footer,#grammarGradingModal .pace-dialog-footer{background:#fff!important}
+.grade-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:16px;padding:18px 0;border-top:1px solid #dce4df;font-size:15px}
+.grade-row small{display:block;color:#647870;font-size:13px}
+.grade-error{color:#914a44;font-size:14px}
+.grade-choice{display:flex;gap:6px}
+.grade-choice label,.grade-choice button{position:relative;padding:9px 14px;font-size:14px;border:1px solid #d5e0db;border-radius:8px;cursor:pointer;font-weight:600;white-space:nowrap}
+.grade-choice :is(button[aria-pressed=true],label:has(:checked)):first-child{background:#e2f1e7;border-color:#b6d4bf;color:#175636}
+.grade-choice :is(button[aria-pressed=true],label:has(:checked)):last-child{background:#f8e6e3;border-color:#ebc9c4;color:#883e35}
+@media(min-width:901px){
+  .test-rail,.test-work{max-height:calc(100dvh - 112px);overflow:auto;min-height:min(418px,52dvh)}
+  :is(#adminTestFormModal,#grammarAssignmentModal,#grammarGradingModal,#vocabGradingModal) .test-split{overflow:hidden;grid-template-rows:minmax(0,1fr)}
+  :is(#adminTestFormModal,#grammarAssignmentModal,#grammarGradingModal,#vocabGradingModal) .test-split>*{min-height:0;max-height:calc(100dvh - 178px)}
+  #formStudentCheckboxGrid{grid-template-columns:repeat(4,minmax(0,1fr));max-height:192px}
+}
+@media(max-width:900px){
+  .test-split{display:block}
+  .test-rail,.test-work,.test-heading{padding:20px}
+  .test-rail{gap:5px}
+  .test-rail h3{font-size:25px}
+  .test-rail>small{display:none}
+  .test-rail dl,#grammarGradingSummary{padding-top:10px}
+  .test-rail dl>div{padding:7px 0;font-size:13px}
+  .test-rail>button,#detailModalBody .test-rail>a{margin-top:6px}
+  .test-row,.grammar-result-row{grid-template-columns:30px minmax(0,1fr) auto;gap:9px;padding:18px 0}
+  .test-row:before,.grammar-result-row:before{width:28px;height:28px}
+  .test-row h5,.grammar-result-row h5{font-size:16px}
+  .test-row p,.test-row>div:last-child,.test-row.now button{font-size:13px}
+  .test-row.now button{padding:10px}
+  .grammar-result-row .grammar-result-action{grid-area:2/2/3/4;justify-content:flex-end}
+  .grammar-result-row .grammar-result-action:has(>span){display:none}
+  .test-type-options{gap:0;justify-content:space-between}
+  .test-type-options label{font-size:14px}
+  .test-date-fields{gap:8px;margin-top:5px}
+  .grade-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .grade-row>:last-child{grid-column:1/-1;justify-self:end}
+}

@@ -123,6 +123,8 @@ async function check(browser, width) {
   const progress = modal.locator('#tmWritingProgress');
   await page.evaluate(()=>{window.failRead=true;App.closeTextMemorizeStudyModal();});
   const schedule=page.locator('#tmScheduleBody');
+  await schedule.waitFor({state:'visible'});
+  assert.equal(await schedule.locator('.test-rail').count(),1,'본문암기 일정 요약');
   await schedule.getByText(/확인하지 못했습니다/).waitFor();
   assert.equal(await schedule.getByText('다시 확인').count(),1);
   await page.evaluate(()=>{window.failRead=false;});
@@ -228,7 +230,7 @@ async function check(browser, width) {
   assert.ok(!await form.locator('#formVocabSetSection').isVisible());
   const layout=await form.evaluate(el=>{
     const x=id=>el.querySelector(id).getBoundingClientRect().x;
-    return {overflow:el.scrollWidth-el.clientWidth,split:x('#formTextMemorizeSection')-x('#formStudentSection')>200};
+    return {overflow:el.scrollWidth-el.clientWidth,split:x('#formStudentSection')-x('.test-rail')>200};
   });
   assert.deepEqual(layout,{overflow:0,split:width>=1000});
   await form.locator('button[type=submit]').click({trial:true});
@@ -268,6 +270,15 @@ async function check(browser, width) {
   });
   assert.equal(await page.locator('#practiceTestContent .grammar-completion-verdict').textContent(),'PASS');
   assert.ok((await page.locator('#practiceTestContent').textContent()).includes('제 3회차'));
+  await page.evaluate(()=>{
+    App.getVocabCutoffScore=()=>80;
+    App._vocabGradingState={test:{},items:[{word:{en:'stay',ko:'남다'},spellingCorrect:true,spellingInput:'stay',meaningInput:'a'.repeat(400),_gradingCorrect:false}]};
+    App._renderVocabGradingSummary();App._renderVocabGradingItems();App.showModal('vocabGradingModal');
+  });
+  const grading=page.locator('#vocabGradingModal');
+  await grading.getByRole('button',{name:'정답',exact:true}).click();
+  assert.match(await grading.locator('.test-rail').innerText(),/100점/);
+  assert.ok(await grading.locator('.test-work').evaluate(e=>e.scrollWidth<=e.clientWidth));
   assert.deepEqual(errors,[]);
   console.log(`${width}px OK`);
   await page.close();

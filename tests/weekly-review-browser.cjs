@@ -153,7 +153,8 @@ async function loadApp(page) {
       const metrics=[...host.children].map(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return [r.width,r.height,s.backgroundColor,s.color];});host.remove();return metrics;
     },id);
     assert.deepEqual(boxes[0],boxes[1]);
-    assert.equal(await page.locator('#detailModalStudentBadge').innerText(),'문법 테스트 학생 학생 · 주간 복습');
+    assert.equal(await page.locator('#detailModalStudentBadge').innerText(),'문법 테스트 학생 학생');
+    assert.equal(await page.locator('#detailModalTitle').innerText(),'주간 복습');
     await page.screenshot({path:`/tmp/yem-weekly-review-modal-${width}.png`,fullPage:true});
   }
   // Open after Saturday, exercising actual transaction grading against frozen questions.

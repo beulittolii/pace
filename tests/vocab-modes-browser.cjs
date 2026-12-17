@@ -103,7 +103,7 @@ let browser;
         });
         const message=`${selector}, ${width}px, modes ${enabled}`;
         assert.equal(layout.cards.length,enabled.length,message);
-        const columns=width<=640?1:enabled.length;
+        const columns=width<=640 || selector.includes('detailModalBody')?1:enabled.length;
         const expectedWidth=(layout.width-layout.gap*(columns-1))/columns;
         layout.cards.forEach((card,i)=>{
           assert.ok(Math.abs(card.width-expectedWidth)<1,`${message}: card must fill its share (${card.width} vs ${expectedWidth})`);
@@ -113,6 +113,10 @@ let browser;
           assert.ok(card.right<=width+1,`${message}: no horizontal overflow`);
         });
         if(selector.includes('detailModalBody')) {
+          const rail=page.locator('#detailModalBody .test-rail');
+          assert.equal(await rail.count(),1,'단어 일정 요약');
+          assert.equal(await rail.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(18, 63, 53)');
+          assert.equal(await page.locator('#detailModalBody .test-row').count(),enabled.length);
           const last=layout.cards.at(-1);
           assert.equal(last.borderRight,0,`${message}: no trailing vertical divider`);
           assert.equal(last.borderBottom,0,`${message}: no trailing horizontal divider`);
@@ -123,6 +127,13 @@ let browser;
       }
     }
   }
+  await page.evaluate(()=>App.openVocabStudyModal('set',FirebaseStore.tests[0].id));
+  const study=page.locator('#vocabStudyModal');
+  assert.equal(await study.locator('#vocabStudyModalFooter button').count(),1,'목록 하단에서 같은 닫기 동작 중복 제거');
+  await study.locator('#vocabStudyModeCardBtn').click();
+  await study.locator('#vocabStudyModeListBtn').click();
+  await study.locator('#vocabStudyModalFooter button').click();
+  await page.locator('#testDetailModal').waitFor({state:'visible'});
   assert.deepEqual(errors,[]);
   console.log('Vocabulary mode browser checks passed: assignment/attempt safeguards and adaptive modal/list geometry for all 7 mode combinations at 1280/768/640/390px.');
 })().catch(error=>{console.error(error);process.exitCode=1}).finally(async()=>{await browser?.close();server.close()});

@@ -143,31 +143,41 @@ Object.assign(App, {
     const isAdmin = Boolean(this.state.isAdminLoggedIn);
     const timeStatus = this.getTestTimeStatus(test);
     const timeDisplay = (test.time || '00:00').slice(0, 5) === '00:00' && (test.endTime || '23:59').slice(0, 5) === '23:59' ? '' : `${test.time || '00:00'} ~ ${test.endTime || '23:59'}`;
-    document.getElementById('detailModalStudentBadge').textContent = `${student?.name || ''} 학생 · 문법 테스트`;
-    document.getElementById('detailModalTitle').textContent = test.title;
+    document.getElementById('detailModalStudentBadge').textContent = student ? `${student.name} 학생` : '';
+    document.getElementById('detailModalTitle').textContent = '문법 테스트';
     const actionClass = 'w-full py-3.5 rounded-xl bg-violet-600 hover:bg-violet-700 active:bg-violet-800 text-white text-sm font-black transition flex items-center justify-center gap-2 shadow-lg shadow-violet-200 cursor-pointer';
     const resultButton = (attempt, part, compact = false) => `<button type="button" onclick="App.${part === 'concept' && isAdmin ? 'openGrammarGrading' : 'openGrammarResult'}('${attempt.id}'${part === 'concept' && isAdmin ? '' : `, '${part}'`})" class="w-full py-2.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-bold transition flex items-center justify-center gap-2 border border-violet-200"><i aria-hidden="true" class="fa-solid fa-${part === 'concept' && isAdmin ? 'clipboard-check' : 'file-circle-check'}"></i>${compact ? '' : GrammarLogic.label(part) + ' '}${part === 'concept' && isAdmin ? '채점 / 답안' : '결과 확인'}</button>`;
     document.getElementById('detailModalBody').innerHTML = `
-      <div data-grammar-summary class="pace-schedule-facts grid grid-cols-2 gap-3 text-xs">
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-400 font-bold block mb-0.5">응시 가능 일시</span><strong class="text-slate-800 font-extrabold">${this.escapeHtml(test.date)}${timeDisplay ? ` (${this.escapeHtml(timeDisplay)})` : ''}</strong></div>
-        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-400 font-bold block mb-0.5">통과 커트라인</span><strong class="text-slate-800 font-extrabold">개념·실전 각각 80점 이상</strong></div>
-      </div>
-      <div class="space-y-2"><h4 class="text-xs font-bold text-slate-700">영역별 최신 결과</h4><div class="grammar-result-list" role="list">
+      <aside class="test-rail"><small>GRAMMAR</small><h3>${this.escapeHtml(test.grammarContent?.title || test.title)}</h3>
+        <p>개념·실전 각각 80점 이상</p>
+        ${this.grammarStudyLink(test.grammarUnitId)}
+        <dl data-grammar-summary>
+          <div><dt>시험일</dt><dd>${this.escapeHtml(test.date)}</dd></div>
+          <div><dt>응시 시간</dt><dd>${this.escapeHtml(timeDisplay || '하루 종일')}</dd></div>
+        </dl>
+      </aside>
+      <section class="test-work"><h4>시험 진행</h4><div class="grammar-result-list" role="list">
         ${GrammarLogic.parts.map(part => {
           const current = latest[part];
           const state = current ? GrammarLogic.partState(current, part) : 'UNASSIGNED';
           const result = current?.grammarResults?.[part];
           const label = { PASS: '통과', FAIL: '미달', PENDING: '채점 대기', UNASSIGNED: '미배정', SCHEDULED: '미응시', IN_PROGRESS: '응시 중' }[state];
-          return `<div data-grammar-result-widget="${part}" class="grammar-result-row" role="listitem"><h5>${GrammarLogic.label(part)}</h5><div class="grammar-result-score"><strong>${result?.score != null ? this.escapeHtml(String(result.score)) + '<small>점</small>' : '—'}</strong><span data-result-state="${state}">${label}</span></div><div class="grammar-result-action">${result ? resultButton(current, part, true) : '<span>응시 전</span>'}</div></div>`;
+          const canStart = !isAdmin && timeStatus.canStart && test.grammarStage === part;
+          return `<div data-grammar-result-widget="${part}" class="grammar-result-row" role="listitem">
+            <h5>${GrammarLogic.label(part)}</h5>
+            <div class="grammar-result-score">${result?.score != null ? `<strong>${this.escapeHtml(String(result.score))}<small>점</small></strong>` : ''}<span data-result-state="${state}">${label}</span></div>
+            <div class="grammar-result-action">${result ? resultButton(current, part, true) : ''}
+              ${canStart ? `<button type="button" class="start-part" onclick="App.startGrammarTest('${id}')">테스트 응시</button>` : ''}
+            </div>
+          </div>`;
         }).join('')}</div>
-      </div>
-      ${this.grammarStudyLink(test.grammarUnitId)}
       ${test.teacherNote ? `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 whitespace-pre-wrap">${this.escapeHtml(test.teacherNote)}</div>` : ''}
       <div class="space-y-2.5 pt-2">
-        ${!isAdmin && test.grammarStage !== 'done' ? (timeStatus.canStart ? `<button type="button" onclick="App.startGrammarTest('${id}')" class="${actionClass}"><i aria-hidden="true" class="fa-solid fa-pencil"></i>테스트 응시</button>` : `<button disabled class="w-full py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 text-xs font-bold flex items-center justify-center gap-2 cursor-not-allowed"><i aria-hidden="true" class="fa-solid fa-clock"></i>${this.escapeHtml(timeStatus.message || '현재 응시할 수 없습니다.')}</button>`) : ''}
+        ${!isAdmin && test.grammarStage !== 'done' && !timeStatus.canStart ? `<p class="test-copy">${this.escapeHtml(timeStatus.message || '현재 응시할 수 없습니다.')}</p>` : ''}
         ${isAdmin ? `<button type="button" onclick="App.openGrammarAssignmentModal(null, ${test.studentId}, '${test.grammarUnitId}')" class="${actionClass}"><i aria-hidden="true" class="fa-solid fa-rotate-right"></i>문법 재시험 배정</button><div class="flex items-center gap-2 pt-1 border-t border-slate-100"><button type="button" onclick="App.openRescheduleModal('${id}')" class="flex-1 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-xs"><i aria-hidden="true" class="fa-solid fa-calendar-days"></i>일정 이동</button><button type="button" onclick="App.openExtendTestModal('${id}')" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition flex items-center justify-center gap-1.5"><i aria-hidden="true" class="fa-solid fa-clock-rotate-left"></i>시간 연장</button><button type="button" onclick="App.openGrammarAssignmentModal('${id}')" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5"><i aria-hidden="true" class="fa-solid fa-pen-to-square"></i>전체 수정</button></div>` : ''}
       </div>
-      ${attempts.length > 1 ? `<details class="text-xs border border-slate-200 rounded-xl p-3 bg-slate-50"><summary class="cursor-pointer font-bold text-slate-700">응시 이력 · 영역별 결과 (${attempts.length}회)</summary><div class="space-y-3 mt-3">${attempts.map(attempt => `<div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2"><strong class="text-slate-700">${attempt.grammarSequence ? '재시험 ' + attempt.grammarSequence : '최초 시험'} · ${this.escapeHtml(attempt.date)}</strong><p class="text-slate-500">${this.grammarSummary(attempt)}</p>${GrammarLogic.parts.filter(p => attempt.grammarResults?.[p]).map(part => resultButton(attempt, part)).join('')}</div>`).join('')}</div></details>` : ''}`;
+      ${attempts.length > 1 ? `<details class="text-xs border border-slate-200 rounded-xl p-3 bg-slate-50"><summary class="cursor-pointer font-bold text-slate-700">응시 이력 · 영역별 결과 (${attempts.length}회)</summary><div class="space-y-3 mt-3">${attempts.map(attempt => `<div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2"><strong class="text-slate-700">${attempt.grammarSequence ? '재시험 ' + attempt.grammarSequence : '최초 시험'} · ${this.escapeHtml(attempt.date)}</strong><p class="text-slate-500">${this.grammarSummary(attempt)}</p>${GrammarLogic.parts.filter(p => attempt.grammarResults?.[p]).map(part => resultButton(attempt, part)).join('')}</div>`).join('')}</div></details>` : ''}
+      </section>`;
     this.showModal('testDetailModal');
   },
 
@@ -404,11 +414,16 @@ Object.assign(App, {
     const answers = test.grammarResults.concept.answers;
     const blanks = GrammarLogic.blanks(test.grammarContent);
     const marked = blanks.filter(b => !String(answers[b.id] || '').trim() || typeof state.marks[b.id] === 'boolean').length;
-    document.getElementById('grammarGradingSummary').textContent = `${AppData.getStudentById(test.studentId)?.name || ''} · ${test.date} · 자동 정답 ${blanks.filter(b => GrammarLogic.exactConceptAnswer(answers[b.id], b.answer)).length}개 · 검토/판정 ${marked} / ${blanks.length} · 커트라인 80점`;
+    document.getElementById('grammarGradingStudent').textContent = AppData.getStudentById(test.studentId)?.name || '학생';
+    document.getElementById('grammarGradingUnit').textContent = `${test.grammarContent.title || test.title} · ${test.date}`;
+    document.getElementById('grammarGradingSummary').textContent = `자동 정답 ${blanks.filter(b => GrammarLogic.exactConceptAnswer(answers[b.id], b.answer)).length}개 · 검토/판정 ${marked} / ${blanks.length} · 커트라인 80점`;
     document.getElementById('grammarGradingItems').innerHTML = blanks.map((b, i) => {
       if (!String(answers[b.id] || '').trim() || GrammarLogic.exactConceptAnswer(answers[b.id], b.answer)) return '';
-      const empty = false;
-      return `<div class="grammar-history"><strong>${i + 1}. ${this.escapeHtml(b.context)}</strong><div class="grid sm:grid-cols-2 gap-2 my-3 text-sm"><p>학생 답안: <strong>${this.escapeHtml(answers[b.id] || '') || '(미입력 · 오답)'}</strong></p><p>모범답안: <strong>${this.escapeHtml(b.answer)}</strong></p></div>${empty ? '<p class="text-sm text-rose-700">미입력 답안은 오답으로 처리됩니다.</p>' : `<div class="flex gap-4 text-sm">${[true, false].map(value => `<label class="flex items-center gap-2"><input type="radio" name="grade_${b.id}" ${state.marks[b.id] === value ? 'checked' : ''} onchange="App.markGrammarBlank('${b.id}', ${value})">${value ? '정답' : '오답'}</label>`).join('')}</div>`}</div>`;
+      return `<div class="grade-row">
+        <div><strong>${i + 1}. ${this.escapeHtml(b.context)}</strong><small>모범답안 · ${this.escapeHtml(b.answer)}</small></div>
+        <div><small>학생 답안</small>${this.escapeHtml(answers[b.id])}</div>
+        <div class="grade-choice">${[true, false].map(value => `<label><input type="radio" name="grade_${b.id}" ${state.marks[b.id] === value ? 'checked' : ''} onchange="App.markGrammarBlank('${b.id}', ${value})"><span>${value ? '정답' : '오답'}</span></label>`).join('')}</div>
+      </div>`;
     }).join('');
     if (!document.getElementById('grammarGradingItems').innerHTML) document.getElementById('grammarGradingItems').innerHTML = '<p class="text-sm text-slate-500">검토할 답안이 없습니다. 일치 답안은 정답, 미입력은 오답으로 처리됩니다.</p>';
     document.getElementById('grammarGradingSave').disabled = marked !== blanks.length;
