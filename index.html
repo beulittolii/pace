@@ -55,6 +55,7 @@
   </script>
 <link rel="stylesheet" href="auth.css?v=20261113_motion01">
 <link rel="stylesheet" href="exam_motion.css?v=20261113_motion01">
+<link rel="stylesheet" href="passage-paper.css?v=20261218_paper">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
@@ -1258,22 +1259,7 @@
     <!-- ========================================== -->
     <!-- 6. TEXT MEMORIZE EXAM PAPER VIEW (본문암기 시험지 뷰) -->
     <!-- ========================================== -->
-    <section id="textMemorizePaperView" class="hidden space-y-6">
-      <!-- Top Nav Bar -->
-      <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-4 print:hidden">
-        <button onclick="App.exitTextMemorizePaperView()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-2 cursor-pointer">
-          <i class="fa-solid fa-arrow-left"></i>
-          <span>학습공간으로 돌아가기</span>
-        </button>
-        <div id="textMemorizePaperTopInfo" class="flex-1 text-center font-bold text-slate-800 text-sm"><!-- JS --></div>
-        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition flex items-center gap-2 cursor-pointer shadow-sm">
-          <i class="fa-solid fa-print"></i>
-          <span>시험지 인쇄하기</span>
-        </button>
-      </div>
-      <!-- Paper Content -->
-      <div id="textMemorizePaperContent" class="space-y-6"><!-- JS --></div>
-    </section>
+    <section id="textMemorizePaperView" class="hidden" aria-label="본문암기 시험지"></section>
     <section id="paceReportView" class="hidden grammar-result-page" aria-label="단어 학습 기록"></section>
     <section id="grammarCompletionView" class="hidden grammar-result-page" aria-label="문법 테스트 성적"></section>
     <section id="grammarTestView" class="hidden space-y-6">
@@ -1294,7 +1280,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v2.1.51</p>
+      <p>v2.1.52</p>
     </div>
   </footer>
 
@@ -3912,7 +3898,8 @@
 <script src="grammar_store.js?v=20261113_relative01"></script>
 <script src="weekly_review_store.js?v=20261109_delete01"></script>
 <script src="writing-progress.js?v=20261217_writing"></script>
-<script src="app.js?v=20261218_samantha"></script>
+<script src="passage-paper.js?v=20261218_paper"></script>
+<script src="app.js?v=20261218_paper"></script>
 <script src="grammar.js?v=20261217_split"></script>
 
 <script src="weekly_review.js?v=20261217_split"></script>
