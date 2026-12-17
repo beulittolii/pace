@@ -10866,7 +10866,12 @@ const App = {
           </div>
         </div>
       `;
-      if (document.activeElement?.id !== 'tmStudySearchInput') document.getElementById('tmStudyPracticeTextarea')?.focus();
+      if (document.activeElement?.id !== 'tmStudySearchInput') {
+        const textarea = document.getElementById('tmStudyPracticeTextarea');
+        textarea.focus();
+        const end = textarea.value.length;
+        textarea.setSelectionRange(end, end);
+      }
       return;
     }
   },

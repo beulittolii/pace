@@ -71,6 +71,11 @@ async function check(browser, width) {
   await input.fill('Small habits');
   await input.press('Enter');
   assert.match(await modal.locator('.tms-result').innerText(),/Small habits can make/);
+  await page.keyboard.type('x');
+  assert.equal(await input.inputValue(),'Small habitsx','채점 후 새 글자는 답안 맨 뒤에 입력');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.type('y');
+  assert.equal(await input.inputValue(),'Small habitsyx','직접 옮긴 커서 위치는 유지');
   await input.fill('Small habits can make a big difference.');
   assert.equal(await modal.locator('.tms-result:visible').count(),0);
   await input.press('Enter');
@@ -160,6 +165,7 @@ async function check(browser, width) {
   await page.evaluate(()=>{window.failSave=false;});
   await progress.getByText('다시 저장').click();
   await progress.getByText(/1\/2문장/).waitFor();
+  assert.deepEqual(await input.evaluate(el=>[el.selectionStart,el.selectionEnd]),[3,3],'진도 저장 후에도 답안 끝에 커서 유지');
   await submit('One');
   assert.match(await progress.innerText(),/1\/2문장/);
   await page.evaluate(()=>App.openTextMemorizeStudyModal('demo'));
