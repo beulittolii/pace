@@ -19,7 +19,7 @@ const WritingProgress = (() => {
 
   // Keep the expected round when Firestore retries, so two devices cannot count
   // the final answer of one round as the first answer of the next.
-  async function sync(test, step = null) {
+  async function transact(test, step) {
     const {doc,runTransaction} = window.firebaseFns;
     const ref = doc(window.firebaseDB, 'tests', test.id);
     const progress = doc(window.firebaseDB, 'tests', test.id, 'writingProgress', String(test.studentId));
@@ -41,6 +41,18 @@ const WritingProgress = (() => {
       tx.set(progress, next);
       return status(scope, next);
     });
+  }
+  // A newly opened screen must not read the state from before a pending save.
+  const pending = new Map();
+  async function sync(test, step = null) {
+    const key = `${test.id}/${test.studentId}`;
+    const previous = pending.get(key);
+    if (previous) await previous.catch(() => {}); // Read the last confirmed state after a failed save.
+    const result = transact(test, step);
+    if (!step) return result;
+    pending.set(key, result);
+    try { return await result; }
+    finally { if (pending.get(key) === result) pending.delete(key); }
   }
   return {scopeFor, sync};
 })();

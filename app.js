@@ -9272,7 +9272,14 @@ const App = {
           };
           note.append(practice);
         }
-      }).catch(() => { note.textContent = '영작 진도를 확인하지 못했습니다. 일정을 다시 열어 주세요.'; });
+      }).catch(() => {
+        note.textContent = '영작 진도를 확인하지 못했습니다.';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = '다시 확인';
+        retry.onclick = () => this.openTextMemorizeScheduleModal(test.id);
+        note.append(retry);
+      });
     }
     this.showModal('textMemorizeScheduleModal');
   },
@@ -10741,7 +10748,7 @@ const App = {
       ts.writingError = true;
     } finally {
       ts.writingBusy = false;
-      if (this.state.textMemorizeStudy === ts) {
+      if (this.state.textMemorizeStudy === ts && this._activeModals.has('textMemorizeStudyModal')) {
         this.renderWritingProgress();
         if (ts.viewMode === 'practice') this.renderTmStudyContent();
       }
@@ -10750,6 +10757,7 @@ const App = {
 
   resumeWritingPractice() {
     const ts = this.state.textMemorizeStudy;
+    if (!ts?.writing || ts.writingBusy || ts.writingError) return;
     const next = ts.allSentences.findIndex(s => !ts.writing.done.includes(s.id));
     if (next < 0) return;
     ts.selectedPassageId = 'ALL';

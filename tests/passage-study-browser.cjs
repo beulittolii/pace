@@ -115,14 +115,18 @@ async function check(browser, width) {
     window.firebaseDB={};
     window.failSave=true;
     window.firebaseFns={doc:(_, ...parts)=>parts.join('/'),runTransaction:async(_,fn)=>fn({
-      get:async ref=>({data:()=>ref==='tests/demo'?test:window.saved}),
+      get:async ref=>{if(window.failRead)throw Error('offline');return {data:()=>ref==='tests/demo'?test:window.saved};},
       set:(_,value)=>{if(window.failSave)throw Error('offline');window.saved=structuredClone(value);}
     })};
     App.openTextMemorizeStudyModal('demo');
   });
   const progress = modal.locator('#tmWritingProgress');
-  await page.evaluate(()=>App.openTextMemorizeScheduleModal('demo'));
+  await page.evaluate(()=>{window.failRead=true;App.closeTextMemorizeStudyModal();});
   const schedule=page.locator('#tmScheduleBody');
+  await schedule.getByText(/확인하지 못했습니다/).waitFor();
+  assert.equal(await schedule.getByText('다시 확인').count(),1);
+  await page.evaluate(()=>{window.failRead=false;});
+  await schedule.getByText('다시 확인').click();
   await schedule.getByText(/1회차.*0\/2문장/).waitFor();
   assert.ok(await schedule.locator('[data-start-writing]').isDisabled());
   await page.evaluate(()=>App.openTextMemorizeStudyModal('demo'));
@@ -151,9 +155,20 @@ async function check(browser, width) {
   assert.match(await modal.locator('#tmStudySubmitLabel').innerText(),/2회차 시작/);
   await search.fill('One');await submit('One');
   await progress.getByText(/2회차.*1\/2문장/).waitFor();
+  await page.evaluate(()=>{
+    const run=window.firebaseFns.runTransaction;
+    window.firebaseFns.runTransaction=(db,fn)=>{
+      window.firebaseFns.runTransaction=run;
+      return new Promise(resolve=>{window.finishSave=()=>resolve(run(db,fn));});
+    };
+  });
   await search.fill('Two');await submit('Two');
-  await progress.getByText(/2회 완료/).waitFor();
-  await page.evaluate(()=>App.openTextMemorizeScheduleModal('demo'));
+  await progress.getByText(/저장 중/).waitFor();
+  await page.locator('#textMemorizeScheduleModal').waitFor({state:'hidden'});
+  await modal.getByRole('button',{name:'암기학습 닫기'}).click();
+  await page.locator('#textMemorizeScheduleModal').waitFor({state:'visible'});
+  assert.match(await schedule.locator('.tms-requirement').innerText(),/확인 중/);
+  await page.evaluate(()=>window.finishSave());
   await schedule.getByText(/2회 완료/).waitFor();
   assert.ok(await schedule.locator('[data-start-writing]').isEnabled());
   await page.evaluate(()=>App.openTextMemorizeStudyModal('demo'));
@@ -164,6 +179,13 @@ async function check(browser, width) {
   assert.ok(await page.locator('#textMemorizeExamModal').isVisible());
   assert.ok(!await page.locator('#textMemorizeScheduleModal').isVisible());
   const settings=await page.evaluate(async()=>{
+    App.state.isAdminLoggedIn=true;
+    const saved=window.saved;
+    App.openTextMemorizeStudyModal('demo');
+    App.setTmStudyViewMode('practice');
+    App.state.textMemorizeStudy.practiceUserAnswer='One';
+    App.tmStudyPracticeCheck();
+    if(window.saved!==saved || App.state.textMemorizeStudy.writingRequired)throw Error('admin preview counted');
     const tests=[];
     AppData.getStudents=()=>[{id:7,name:'A'},{id:8,name:'B'}];
     AppData.getVocabSets=()=>[];
