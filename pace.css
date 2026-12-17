@@ -477,6 +477,7 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 .test-split :is(button,input,summary,a):focus-visible,.test-heading button:focus-visible{outline:3px solid #75b597;outline-offset:2px}
 
 /* Assignment and manual grading */
+#vocabGradingModal{background:rgb(18 38 32 / .48)}
 .assignment-form{display:flex;flex-direction:column;min-height:0}
 .test-form-settings{display:flex;flex-direction:column;gap:20px;padding-top:20px}
 .test-date-fields{width:100%;margin-top:14px}

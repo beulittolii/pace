@@ -353,11 +353,15 @@ async function loadApp(page) {
     App.state.isAdminLoggedIn = false; App.state.isStudentLoggedIn = true;
     await App.selectStudent(501); App.openGrammarTestModal(id);
   }, relativeId);
+  await page.setViewportSize({width:390,height:600});
+  const studyLink=await page.locator('#detailModalBody a[download]').boundingBox();
+  assert.ok(studyLink.y>=0 && studyLink.y+studyLink.height<=600);
   const downloadEvent = page.waitForEvent('download');
   await page.locator('#detailModalBody a[download]').click();
   const download = await downloadEvent;
   assert.equal(download.suggestedFilename(), '관계대명사_개념학습.pdf');
   assert.equal(await download.failure(), null);
+  await page.setViewportSize({width:1280,height:950});
   await page.getByRole('button', { name: '테스트 응시', exact: true }).click();
   await page.waitForSelector('#grammarTestContent .grammar-blank');
   const relativeBlanks = await page.evaluate(() => GrammarLogic.blanks(GRAMMAR_UNITS['relative-pronouns']).length);

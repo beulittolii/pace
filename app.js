@@ -5076,6 +5076,7 @@ const App = {
     if (modalId === 'testDetailModal') modal.classList.toggle('grammar-detail-modal', Boolean(modal.querySelector('[data-grammar-summary]')));
     this._activeModals.add(modalId);
     modal.classList.remove('hidden');
+    modal.querySelectorAll('.test-split, .test-rail, .test-work').forEach(panel => { panel.scrollTop = 0; });
     this.updateBodyScrollLock();
     // 부드러운 애니메이션
     setTimeout(() => {
@@ -5106,7 +5107,7 @@ const App = {
     this._modalHideTimers?.forEach(timer => clearTimeout(timer));
     this._modalHideTimers?.clear();
     this._activeModals.clear();
-    ['testDetailModal', 'adminTestFormModal', 'vocabSetModal', 'vocabStudyModal', 'textMemorizeExamModal', 'textMemorizeResultModal', 'textMemorizeScheduleModal', 'extendTestModal', 'grammarAssignmentModal', 'grammarGradingModal', 'grammarResultModal'].forEach(id => {
+    ['testDetailModal', 'adminTestFormModal', 'vocabSetModal', 'vocabStudyModal', 'vocabGradingModal', 'textMemorizeExamModal', 'textMemorizeResultModal', 'textMemorizeScheduleModal', 'extendTestModal', 'grammarAssignmentModal', 'grammarGradingModal', 'grammarResultModal'].forEach(id => {
       const modal = document.getElementById(id);
       if (modal) modal.classList.add('hidden');
     });
@@ -8424,15 +8425,11 @@ const App = {
     this._renderVocabGradingSummary();
     this._renderVocabGradingItems();
 
-    const modal = document.getElementById('vocabGradingModal');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
+    this.showModal('vocabGradingModal');
   },
 
   closeVocabGradingModal() {
-    const modal = document.getElementById('vocabGradingModal');
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
+    this.hideModal('vocabGradingModal');
     this._vocabGradingState = null;
   },
 

@@ -1294,7 +1294,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v2.1.46</p>
+      <p>v2.1.47</p>
     </div>
   </footer>
 
@@ -2091,7 +2091,7 @@
   </div>
 
   <!-- 단어 시험 채점 및 답안 검토 모달 (관리자용) -->
-  <div id="vocabGradingModal" class="pace-dialog fixed inset-0 z-50 modal-backdrop hidden items-center justify-center p-4">
+  <div id="vocabGradingModal" role="dialog" aria-modal="true" aria-labelledby="vocabGradingTitle" class="pace-dialog fixed inset-0 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
     <div class="pace-dialog-shell glass-card rounded-3xl max-w-2xl w-full bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh] animate-scale-up">
       <!-- Modal Header -->
       <header class="test-heading"><h3>단어 채점</h3><button type="button" aria-label="닫기" onclick="App.closeVocabGradingModal()">×</button></header>

@@ -277,8 +277,19 @@ async function check(browser, width) {
   });
   const grading=page.locator('#vocabGradingModal');
   await grading.getByRole('button',{name:'정답',exact:true}).click();
+  assert.equal(await grading.getByRole('button',{name:'정답',exact:true}).getAttribute('aria-pressed'),'true');
+  await grading.getByRole('button',{name:'오답',exact:true}).click();
+  assert.equal(await grading.getByRole('button',{name:'정답',exact:true}).getAttribute('aria-pressed'),'false');
+  await grading.getByRole('button',{name:'정답',exact:true}).click();
   assert.match(await grading.locator('.test-rail').innerText(),/100점/);
   assert.ok(await grading.locator('.test-work').evaluate(e=>e.scrollWidth<=e.clientWidth));
+  assert.notEqual(await grading.evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)');
+  await page.evaluate(()=>{
+    const panel=document.querySelector('#vocabGradingModal .test-split');
+    panel.scrollTop=500; panel.querySelector('.test-work').scrollTop=500;
+    App.closeAllModals();App.showModal('vocabGradingModal');
+  });
+  assert.equal(await grading.locator('.test-split').evaluate(e=>e.scrollTop+e.querySelector('.test-work').scrollTop),0);
   assert.deepEqual(errors,[]);
   console.log(`${width}px OK`);
   await page.close();
