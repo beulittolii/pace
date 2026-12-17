@@ -9551,7 +9551,7 @@ const App = {
       .toLowerCase()
       .replace(/[\u2018\u2019]/g, "'")
       .replace(/[\u201C\u201D]/g, '"')
-      .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?]/g, '')
+      .replace(/[.,\/#!$%\^&\*;:{}=\-―_`~()?]/g, '')
       .replace(/\s+/g, ' ');
   },
 
@@ -11602,10 +11602,8 @@ const App = {
 
     let userAns = (ts.practiceUserAnswer || '').trim();
     if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(userAns)) userAns = this.convertKorToEng(userAns).trim();
-    const cleanUser = userAns.toLowerCase().replace(/["“”'‘’]/g, '');
-    const cleanTarget = s.en.trim().toLowerCase().replace(/["“”'‘’]/g, '');
-
-    const isExact = cleanUser === cleanTarget;
+    const normalizePractice = text => text.trim().toLowerCase().replace(/["“”'‘’]/g, '').replace(/―/g, '-');
+    const isExact = normalizePractice(userAns) === normalizePractice(s.en);
     ts.practiceChecked = true;
     ts.practiceResult = { isExact, userAns, target: s.en };
 

@@ -23,6 +23,11 @@ async function check(browser, width) {
     App.openTextMemorizeStudyModal('demo');
   });
   const modal = page.locator('#textMemorizeStudyModal');
+  const examMatches = await page.evaluate(()=>{
+    const same = (a,b)=>App.normalizeSentence(a)===App.normalizeSentence(b);
+    return [same('It shows ― and this','It shows - and this'),same('a-b','a―b'),same('a-b','a―c')];
+  });
+  assert.deepEqual(examMatches,[true,true,false],'영작 시험의 가로줄 비교');
   const more = modal.locator('#tmStudyMore summary');
   assert.equal(await more.count(),1,'시험 더보기 메뉴');
   assert.equal(await modal.locator('#tmStudyMore[open]').count(),0);
@@ -95,6 +100,16 @@ async function check(browser, width) {
   assert.ok(await modal.locator('.pace-dialog-shell').evaluate(el=>el.scrollWidth<=el.clientWidth && el.clientWidth<=innerWidth));
   await modal.locator('.tms-btn-yes').click();
   assert.equal(await modal.getByText(/응시하기/).count(),1);
+  await modal.locator('#tmStudyModePracticeBtn').click();
+  for (const [target,typed,correct] of [['A ― B.','A - B.',true],['A-B.','A―B.',true],['A-B.','A―C.',false]]) {
+    await page.evaluate(en=>{
+      const study = App.state.textMemorizeStudy;
+      study.filteredSentences[study.practiceIndex].en = en;
+    },target);
+    await input.fill(typed);
+    await input.press('Enter');
+    assert.equal(await modal.locator('.tms-result.is-ok').isVisible(),correct,'영작 연습의 가로줄 비교');
+  }
   await more.click();
   await page.evaluate(()=>App.openTextMemorizeStudyModal('demo'));
   assert.equal(await modal.locator('#tmStudyMore[open]').count(),0);
