@@ -2841,6 +2841,41 @@ const App = {
     this.renderPracticeResult(practiceResult, test);
   },
 
+  // Match the vocabulary completion page; only the review below the panel varies.
+  testCompletionHtml({title, label, detail, subtitle, score, total, correct, passed, unit,
+    cutoff, criterion, review, guidance, special = false, preview = false}) {
+    const passage = unit !== '문항';
+    const state = preview ? 'is-unassigned' : passed ? 'is-pass' : 'is-fail';
+    const message = passed ? '통과 기준을 달성했어요!' : '부족한 부분을 확인하고 다시 준비해 보세요.';
+    const percent = Math.max(0, Math.min(100, Number(score) || 0));
+    return `
+      <header class="grammar-result-heading">
+        <div>
+          <p class="grammar-result-eyebrow">${label} · ${detail}</p>
+          <h1 ${passage ? 'id="tmResultTitle"' : ''}>${title} 테스트${preview ? ' 미리보기' : '를 마쳤어요.'}</h1>
+          <p class="grammar-result-subtitle">${this.escapeHtml(subtitle)}</p>
+        </div>
+        <button type="button" class="grammar-result-back">${special ? '공지사항' : '학습공간'}으로 돌아가기 <span aria-hidden="true">→</span></button>
+      </header>
+      ${preview ? '' : `<section class="grammar-result-panel grammar-result-practice vocab-single-result ${state}">
+        <div class="grammar-result-panel-top"><span class="grammar-result-eyebrow">${detail}</span><span class="grammar-result-tag">채점 완료</span></div>
+        <div class="grammar-result-main">
+          <h2 class="grammar-completion-verdict">${passed ? 'PASS' : 'FAIL'}</h2><p>${message}</p>
+          <div class="grammar-completion-score vocab-score-value">${percent}<span>점</span></div>
+          <div class="vocab-result-stats">
+            <div><strong>${Number(total)}</strong><span>출제 ${unit}</span></div>
+            <div><strong>${Number(correct)}</strong><span>정답</span></div>
+            <div><strong>${total-correct}</strong><span>오답</span></div>
+          </div>
+          <div class="grammar-result-score-track"><div style="width:${percent}%"></div>${cutoff == null ? '' : `<span style="left:${Number(cutoff)}%" title="통과 기준 ${this.escapeHtml(criterion)}"></span>`}</div>
+        </div>
+        <p class="vocab-result-guidance">${guidance}</p>
+        <div class="grammar-result-panel-bottom"><span>통과 기준 <strong>${this.escapeHtml(criterion)}</strong></span>
+          ${review ? `<button type="button" class="grammar-result-action" onclick="document.getElementById('${passage ? 'tmResultWrongList' : 'practiceReview'}').scrollIntoView()">${review} <span aria-hidden="true">↓</span></button>` : '<span>답안 제출 완료</span>'}
+        </div>
+      </section>`}`;
+  },
+
   renderPracticeResult(result, test) {
     const reviewItems = result.reviewItems || [];
     const choiceLabels = ['①', '②', '③', '④', '⑤'];
@@ -2848,38 +2883,19 @@ const App = {
     const isSpecialScience = Boolean(pt.isSpecialScience);
     const round = Number(pt.round || 1);
 
-    document.getElementById('practiceTestTopInfo').innerHTML = `
-      <span class="font-bold text-slate-800 text-sm">${this.escapeHtml(test?.title || pt.title || '문제풀이 시험')} — 시험 응시 완료</span>
-    `;
-
-    document.getElementById('practiceTestContent').innerHTML = `
-      <div class="space-y-6">
-        <!-- Result Summary Card -->
-        <div class="glass-card rounded-2xl p-8 text-center space-y-4">
-          <div class="mx-auto w-20 h-20 rounded-full flex items-center justify-center text-4xl bg-emerald-100 text-emerald-600 shadow-md shadow-emerald-100">
-            <i class="fa-solid fa-circle-check"></i>
-          </div>
-
-          <div>
-            <h3 class="text-2xl font-black text-emerald-700">
-              ${isSpecialScience ? `지구과학 특별 시험 [제 ${round}회차] 응시 완료!` : '문제풀이 시험 응시 완료!'}
-            </h3>
-            <p class="text-slate-500 text-xs mt-1">답안 제출이 정상 완료되었습니다. 아래에서 문항별 정답과 오답 해설을 바로 확인하세요.</p>
-          </div>
-
-          <div class="flex items-center justify-center gap-4 pt-2">
-            <div class="px-5 py-3 rounded-2xl bg-emerald-50 border border-emerald-200">
-              <span class="text-[11px] text-emerald-700 font-bold block">획득 점수</span>
-              <strong class="text-2xl font-black text-emerald-800">${result.score}점</strong>
-            </div>
-            <div class="px-5 py-3 rounded-2xl bg-slate-50 border border-slate-200">
-              <span class="text-[11px] text-slate-400 font-bold block">정답 수</span>
-              <strong class="text-2xl font-black text-slate-800">${result.correctCount} / ${result.totalCount}</strong>
-            </div>
-          </div>
-
-          <div class="pt-2 flex items-center justify-center flex-wrap gap-2.5">
-            ${isSpecialScience ? `
+    const student = AppData.getStudentById(result.studentId ?? pt.studentId);
+    const content = document.getElementById('practiceTestContent');
+    content.innerHTML = `
+      <div class="grammar-result-page vocab-result-page">
+        ${this.testCompletionHtml({
+          title:isSpecialScience ? '지구과학 특별' : '문제풀이', label:'PRACTICE TEST',
+          detail:isSpecialScience ? `제 ${round}회차` : '문제풀이',
+          subtitle:[student?.name && `${student.name} 학생`, test?.title || pt.title].filter(Boolean).join(' · '),
+          score:result.score, total:result.totalCount, correct:result.correctCount, passed:result.passed,
+          unit:'문항', criterion:'응시 완료', review:reviewItems.length ? '정답·해설 확인' : '', preview:result.isPreview,
+          guidance:'문제풀이 시험은 점수와 관계없이 제출하면 통과합니다.', special:isSpecialScience
+        })}
+        ${isSpecialScience ? `<div class="py-4 flex items-center justify-center flex-wrap gap-2.5">
               ${round < 5 ? `
                 <button onclick="App.startSpecialScienceTest(${round + 1})" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-black text-xs transition inline-flex items-center gap-2 shadow-md shadow-sky-200 cursor-pointer">
                   <span>다음 10문제 도전하기 (제 ${round + 1}회차 응시)</span>
@@ -2893,24 +2909,9 @@ const App = {
               <button onclick="App.startSpecialScienceTest(${round}, true)" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition inline-flex items-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-rotate-right"></i> 다시 풀기
               </button>
-              <button onclick="App.exitPracticeTest()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
-                <i class="fa-solid fa-bullhorn"></i> 공지사항으로 돌아가기
-              </button>
-            ` : `
-              <button onclick="App.exitPracticeTest()" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition inline-flex items-center gap-2 shadow-sm cursor-pointer">
-                <i class="fa-solid fa-arrow-left"></i> 학습 대시보드로 돌아가기
-              </button>
-            `}
-          </div>
-        </div>
-
-        <!-- Detailed Review / Answer Key Card -->
-        <div class="glass-card rounded-2xl p-6 space-y-4">
-          <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-list-check text-indigo-600"></i>
-            문항별 정답 및 오답노트 해설
-          </h4>
-
+        </div>` : ''}
+        <div class="vocab-result-review space-y-4" id="practiceReview">
+          <h4 class="text-lg font-bold">문항별 정답과 해설</h4>
           <div class="space-y-4">
             ${reviewItems.map((item, idx) => {
               const qType = item.type || 'CHOICE';
@@ -3042,6 +3043,7 @@ const App = {
         </div>
       </div>
     `;
+    content.querySelector('.grammar-result-heading button').onclick = () => this.exitPracticeTest();
   },
 
   viewPracticeTestResultDetail(testId) {
@@ -9718,114 +9720,39 @@ const App = {
   renderTextMemorizeResult(result, testId, studentId) {
     this.state.lastTmResult = { result, testId, studentId };
 
-    const iconElem = document.getElementById('tmResultIcon');
-    const titleElem = document.getElementById('tmResultTitle');
-    const subElem = document.getElementById('tmResultSubtitle');
-    const scoreElem = document.getElementById('tmResultScore');
-    const correctElem = document.getElementById('tmResultCorrect');
-    const cutoffBadgeElem = document.getElementById('tmResultCutoffBadge');
-    const wrongContainer = document.getElementById('tmResultWrongList');
-    const footerElem = document.getElementById('tmResultFooter');
-
-    const isFullSentence = result.mode === 'FULL_SENTENCE';
-    const isWrongCountType = result.cutoffType === 'WRONG_COUNT';
-    const wrongCount = result.wrongCount ?? (result.total - result.correct);
-
-    if (result.passed) {
-      iconElem.className = 'w-16 h-16 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-3xl mx-auto mb-2 shadow-lg';
-      iconElem.innerHTML = '<i class="fa-solid fa-crown"></i>';
-      titleElem.innerText = '통과 (PASS)';
-      subElem.innerText = '축하합니다! 본문암기 테스트를 통과했습니다.';
-      scoreElem.className = 'text-5xl font-black text-emerald-600';
-    } else {
-      iconElem.className = 'w-16 h-16 rounded-2xl bg-rose-500 text-white flex items-center justify-center text-3xl mx-auto mb-2 shadow-lg';
-      iconElem.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i>';
-      titleElem.innerText = '불합격 (FAIL)';
-      subElem.innerText = '빽빽이 검사 후 다시 시도해주세요.';
-      scoreElem.className = 'text-5xl font-black text-rose-600';
-    }
-
-    scoreElem.innerText = `${result.score}점`;
-    correctElem.innerText = isFullSentence
-      ? `${result.correct} / ${result.total}개 문장 정답 (오답 ${wrongCount}개)`
-      : `${result.correct} / ${result.total}개 빈칸 정답 (오답 ${wrongCount}개)`;
-
-    // 커트라인 따로 밑에 표시
-    if (cutoffBadgeElem) {
-      if (isWrongCountType) {
-        cutoffBadgeElem.innerHTML = `
-          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-indigo-200 text-indigo-950 font-bold text-xs shadow-2xs">
-            <i class="fa-solid fa-sliders text-indigo-600"></i> 커트라인: 최대 오답 <strong>${result.maxWrong ?? 3}개 이하</strong> 허용
-          </span>
-        `;
-      } else {
-        cutoffBadgeElem.innerHTML = `
-          <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white border border-indigo-200 text-indigo-950 font-bold text-xs shadow-2xs">
-            <i class="fa-solid fa-sliders text-indigo-600"></i> 커트라인: <strong>${result.cutoffScore ?? 80}점 이상</strong>
-          </span>
-        `;
-      }
-    }
-
-    // 오답 리스트 렌더링
-    if (result.wrongList && result.wrongList.length > 0) {
-      wrongContainer.innerHTML = `
-        <h5 class="text-xs font-bold text-slate-700 mb-2 flex items-center gap-1.5">
-          <i class="fa-solid fa-circle-exclamation text-rose-500"></i> 오답 복습 (${result.wrongList.length}개)
-        </h5>
-        <div class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
-          ${isFullSentence ? result.wrongList.map((w, idx) => `
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
-              <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-bold text-[10px]">${idx + 1}번 문장</span>
-                <p class="font-bold text-slate-800">${this.escapeHtml(w.ko)}</p>
-              </div>
-              <div class="p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-[11px] leading-relaxed">
-                <span class="font-bold text-rose-600 mr-1">[내 작성]:</span>${this.escapeHtml(w.userAns)}
-              </div>
-              <div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-bold leading-relaxed">
-                <span class="font-black text-emerald-700 mr-1">[정답 원문]:</span>${this.escapeHtml(w.correctEn)}
-              </div>
-            </div>
-          `).join('') : result.wrongList.map(w => `
-            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs flex items-center justify-between gap-2">
-              <div>
-                <span class="text-rose-600 font-bold line-through mr-2">${this.escapeHtml(w.userAns)}</span>
-                <span class="text-emerald-700 font-black">➜ ${this.escapeHtml(w.correctWord)}</span>
-              </div>
-              <span class="text-[10px] text-slate-400">${w.blank ? w.blank.length : ''}글자</span>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    } else {
-      wrongContainer.innerHTML = `
-        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold text-center">
-          <i class="fa-solid fa-circle-check mr-1"></i>모든 문제를 완벽하게 맞혔습니다! (오답 0개)
-        </div>
-      `;
-    }
-
-    if (footerElem) {
-      footerElem.innerHTML = `
-        <div class="space-y-2 w-full">
-          <button type="button" onclick="App.closeTextMemorizeResult(); App.viewTextMemorizeExamPaper('${testId}')" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
-            <i class="fa-solid fa-file-lines text-indigo-300"></i>
-            <span>나의 풀이 답안 & 정답·해설 시험지 보기</span>
-          </button>
-          <div class="flex items-center gap-2 w-full">
-            <button type="button" onclick="App.closeTextMemorizeResult(); App.openTextMemorizeStudyModal('${testId}')" class="flex-1 py-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
-              <i class="fa-solid fa-book-open"></i>
-              <span>본문 다시 외우기</span>
-            </button>
-            <button type="button" onclick="App.closeTextMemorizeResult()" class="px-5 py-3 rounded-2xl ${result.passed ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-slate-700 hover:bg-slate-600'} text-white font-bold text-xs sm:text-sm transition shadow-sm cursor-pointer">
-              닫기
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
+    const test = AppData.getTests().find(t => t.id === testId);
+    const student = AppData.getStudentById(studentId);
+    const full = result.mode === 'FULL_SENTENCE';
+    const byCount = result.cutoffType === 'WRONG_COUNT';
+    const maxWrong = result.maxWrong ?? 3;
+    const cutoff = byCount ? Math.max(0, 100 * (result.total - maxWrong) / Math.max(result.total, 1)) : result.cutoffScore ?? 80;
+    const errors = result.wrongList || [];
+    const mode = full ? '영작' : '빈칸';
+    const content = document.getElementById('tmResultContent');
+    content.innerHTML = this.testCompletionHtml({
+      title:'본문암기', label:'TEXT MEMORIZATION TEST', detail:mode,
+      subtitle:[student?.name && `${student.name} 학생`, test?.passageBook, test?.title !== '본문암기 테스트' && test?.title, mode].filter(Boolean).join(' · '),
+      score:result.score, total:result.total, correct:result.correct, passed:result.passed,
+      unit:full ? '문장' : '빈칸', cutoff, criterion:byCount ? `오답 ${maxWrong}개 이하` : `${cutoff}점 이상`,
+      review:errors.length ? '오답 확인' : '', guidance:result.passed ? '이번 단계를 통과했습니다. 학습공간에서 다음 학습을 확인해 보세요.' : '빽빽이 검사 후 다시 시도해주세요.'
+    }) + (errors.length ? `
+      <section class="vocab-result-review" id="tmResultWrongList">
+        <h2 class="text-lg font-bold">틀린 ${full ? '문장' : '빈칸'} ${errors.length}개</h2>
+        ${errors.map(w=>`<article>
+          ${full ? `<h3>${this.escapeHtml(w.ko)}</h3>` : ''}
+          <p><span>내 답안</span>${this.escapeHtml(w.userAns)}</p>
+          <p><span>정답</span>${this.escapeHtml(full ? w.correctEn : w.correctWord)}</p>
+        </article>`).join('')}
+      </section>` : '') + `
+      <div id="tmResultFooter" class="flex flex-wrap justify-end gap-3 mt-5">
+        <button type="button" class="grammar-result-back">본문 다시 외우기</button>
+        <button type="button" class="grammar-result-back">시험지·해설 보기</button>
+      </div>`;
+    content.querySelector('.grammar-result-heading button').onclick = () => this.closeTextMemorizeResult();
+    const [study, paper] = content.querySelectorAll('#tmResultFooter button');
+    study.onclick = () => { this.closeTextMemorizeResult(); this.openTextMemorizeStudyModal(testId); };
+    paper.onclick = () => { this.closeTextMemorizeResult(); this.viewTextMemorizeExamPaper(testId); };
+    document.getElementById('textMemorizeResultModal').scrollTop = 0;
     this.showModal('textMemorizeResultModal');
   },
 

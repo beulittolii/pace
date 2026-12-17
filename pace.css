@@ -515,3 +515,13 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
   #textMemorizeExamModal button[onclick*='submitTextMemorizeExam'],#grammarGradingSave{width:auto;min-width:190px}
   #grammarGradingModal .pace-dialog-footer{text-align:right}
 }
+#textMemorizeResultModal{background:var(--pace-paper);overflow-y:auto;overscroll-behavior:contain}
+#tmResultContent{width:min(1120px,calc(100% - 32px));margin:auto;padding-top:clamp(24px,4vw,52px)}
+#practiceTestView:has(#practiceTestContent>.grammar-result-page)>div:first-child{display:none}
+#practiceTestContent>.grammar-result-page{margin:0 auto;max-width:1120px}
+#tmResultWrongList,#practiceReview{overflow-wrap:anywhere}
+#tmResultWrongList article{border-top:1px solid #dce1d8;margin-top:16px;padding-top:16px}
+#tmResultWrongList h3{font-size:15px;font-weight:700;margin-bottom:8px}
+#tmResultWrongList p{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:baseline;line-height:1.7;color:#733a3b}
+#tmResultWrongList p:last-child{color:#143e35;font-weight:600}
+#tmResultWrongList p span{color:#65766b;font-size:13px;font-weight:500}

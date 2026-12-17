@@ -233,6 +233,27 @@ async function check(browser, width) {
   await form.locator('button[type=submit]').click({trial:true});
   await form.getByText('취소',{exact:true}).click();
   await page.locator('#adminTestFormModal').waitFor({state:'hidden'});
+  const result=page.locator('#textMemorizeResultModal');
+  for(const [mode,passed,score,correct] of [['FULL_SENTENCE',true,50,1],['BLANK',false,50,1],['BLANK',true,100,2]]){
+    await page.evaluate(({mode,passed,score,correct})=>{
+      App.renderTextMemorizeResult({mode,passed,score,correct,total:2,cutoffType:mode==='FULL_SENTENCE'?'WRONG_COUNT':'SCORE',maxWrong:1,cutoffScore:80,
+        wrongList:correct===2?[]:[{userAns:'x'.repeat(400),correctEn:'A',correctWord:'B',ko:'가'}]},'test_7',7);
+    },{mode,passed,score,correct});
+    assert.match(await result.innerText(),/본문암기 테스트를 마쳤어요\./);
+    assert.equal(await result.locator('.grammar-completion-verdict').innerText(),passed?'PASS':'FAIL');
+    assert.equal(await result.locator('.vocab-single-result').evaluate(e=>getComputedStyle(e).backgroundColor),passed?'rgb(20, 62, 53)':'rgb(115, 58, 59)');
+    assert.match(await result.locator('.grammar-result-panel-bottom').innerText(),mode==='FULL_SENTENCE'?/오답 1개 이하/:/80점 이상/);
+    assert.equal(await result.locator('.grammar-result-action').count(),correct===2?0:1);
+    assert.ok(await result.locator('.grammar-result-page').evaluate(e=>e.scrollWidth<=e.clientWidth));
+    await result.getByRole('button',{name:'학습공간으로 돌아가기'}).click();
+    await result.waitFor({state:'hidden'});
+  }
+  await page.evaluate(()=>{
+    App.state.practiceTest={isSpecialScience:true,round:2};
+    App.renderPracticeResult({score:50,correctCount:1,totalCount:2,passed:true},{});
+  });
+  assert.equal(await page.locator('#practiceTestContent .grammar-completion-verdict').textContent(),'PASS');
+  assert.ok((await page.locator('#practiceTestContent').textContent()).includes('제 3회차'));
   assert.deepEqual(errors,[]);
   console.log(`${width}px OK`);
   await page.close();

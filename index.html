@@ -1294,7 +1294,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v2.1.42</p>
+      <p>v2.1.43</p>
     </div>
   </footer>
 
@@ -2231,41 +2231,9 @@
   </div>
 
   <!-- ===== 본문암기 시험 결과 모달 ===== -->
-  <div id="textMemorizeResultModal" class="pace-dialog fixed inset-0 z-[70] hidden flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
-    <div class="pace-dialog-shell glass-card w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl animate-scale-up flex flex-col bg-white max-h-[90vh]">
-      <!-- Header -->
-      <div class="pace-dialog-heading p-5 bg-gradient-to-r from-slate-900 to-indigo-900 text-white flex-shrink-0 text-center">
-        <div class="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center text-3xl mx-auto mb-2 text-indigo-300" id="tmResultIcon">
-          <i class="fa-solid fa-star"></i>
-        </div>
-        <h3 class="font-extrabold text-xl text-white" id="tmResultTitle">채점 결과</h3>
-        <p class="text-sm text-indigo-200 mt-1" id="tmResultSubtitle">수고했어요!</p>
-      </div>
-
-      <!-- Score display -->
-      <div class="pace-dialog-footer px-6 pt-5 pb-3 flex-shrink-0">
-        <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-center space-y-1.5">
-          <p class="text-[11px] font-bold text-indigo-700">내 점수</p>
-          <p class="text-5xl font-black text-indigo-600" id="tmResultScore">--</p>
-          <p class="text-sm font-semibold text-slate-700" id="tmResultCorrect">-- / -- 정답</p>
-          
-          <!-- 커트라인 별도 표시 구역 -->
-          <div id="tmResultCutoffBadge" class="pt-2 border-t border-indigo-100/80 flex items-center justify-center gap-1.5 text-xs font-bold text-slate-600">
-            <!-- Populated by JS: 커트라인 정보 -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Wrong answers review -->
-      <div class="pace-dialog-body px-6 pb-4 flex-1 overflow-y-auto space-y-2.5" id="tmResultWrongList">
-        <!-- wrong answers populated by JS -->
-      </div>
-
-      <!-- Footer -->
-      <div class="pace-dialog-footer p-4 bg-slate-50 border-t border-slate-100 flex gap-2 flex-shrink-0" id="tmResultFooter">
-        <button onclick="App.closeTextMemorizeResult()" class="w-full py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-100 transition">닫기</button>
-      </div>
-    </div>
+  <div id="textMemorizeResultModal" role="dialog" aria-modal="true" aria-labelledby="tmResultTitle"
+       class="fixed inset-0 z-[70] hidden overflow-y-auto overscroll-contain">
+    <div id="tmResultContent" class="grammar-result-page vocab-result-page"></div>
   </div>
 
   <!-- ===== 캘린더에서 본문암기 시험 일정 상세 모달 ===== -->
