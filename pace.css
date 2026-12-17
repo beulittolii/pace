@@ -418,7 +418,51 @@ body:has(#paceReportView:not(.hidden)) #studentSidebar{display:none!important;}
 #tmStudyModalBody .tms-btn-no{background:#edf2ef;color:#334c43}
 #tmStudyModalBody .tms-btn-yes{background:var(--accent);color:white}
 #tmStudyModalBody .tms-btn:hover{filter:brightness(.95)}
+#tmStudyModalBody .tms-btn:disabled{opacity:.42;cursor:default}
+#tmStudyModalBody .tms-btn-ghost{background:var(--soft);color:#355047}
+.tms-reading-head,.tms-line,.tms-reveal{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.tms-reading-head{font-size:13px;color:#60736c}
+.tms-reading-head strong{margin-right:auto;letter-spacing:.06em;color:var(--accent);font-variant-numeric:tabular-nums}
+.tms-reading h4{font-size:14px;margin:14px 0 0;padding:12px 15px;background:var(--soft);border-radius:10px;color:#325449;font-weight:700}
+.tms-reading-row{padding:14px 2px 19px;display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}
+.tms-reading-row+.tms-reading-row{border-top:1px solid #e1eae6}
+.tms-reading button{font-size:13px;color:var(--accent);font-weight:600;border:0;background:none;padding:5px 2px;flex-shrink:0}
+.tms-reading button:hover{text-decoration:underline}
+.tms-reading .tms-reveal{background:#f5f8f7;border:1px dashed #bfd4cd;border-radius:10px;padding:10px 16px;justify-content:center}
+.tms-reveal small{color:#64766e;font-size:12px;font-weight:500}
+.tms-line p,.tms-cloze{margin:0;font-size:18px;line-height:1.65;letter-spacing:0;font-weight:600}
+.tms-line p[lang=ko]{font-size:16px;font-weight:500;color:#465c53;word-break:keep-all;letter-spacing:-.02em}
+.tms-cloze{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px}
+.tms-cloze button{background:#e8f1ed;padding:3px 8px;font-size:16px;border-radius:7px;max-width:100%}
+.tms-cloze .is-revealed{background:#d9efe7}
+.tms-prompt{margin:0;padding:clamp(12px,3vw,26px) 5%;font-size:clamp(19px,2.5vw,24px);font-weight:700;line-height:1.55;word-break:keep-all;text-align:center;text-wrap:balance}
+.tms-words{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
+.tms-words button{padding:8px 14px;border-radius:10px;border:1px solid #d6e1dd;background:white;color:#213d34;font-size:16px;font-weight:600;line-height:1.45;max-width:100%;box-shadow:0 2px 0 #e8efeb}
+.tms-words button:hover{border-color:var(--accent);background:#f3faf7}
+.tms-answer{background:#f7faf9;border-radius:16px;padding:16px;border:1px dashed #abc9bd}
+.tms-answer .tms-words{min-height:70px}
+.tms-answer p{margin:0;color:#61766d;text-align:center;font-size:14px}
+.tms-answer>p{margin-top:8px;color:#964a38;font-weight:650}
+.tms-answer button{background:#dceee8;color:#13564c;border-color:transparent;box-shadow:none}
+.tms-answer.is-ok{background:#edf8f2;border:1px solid #b3d8ca}
+.tms-answer.is-ok p{color:#176b65}
+#tmStudyModalBody .is-ok .tms-words button{cursor:default;background:transparent;border:none;padding:0}
+.tms-bank{padding:8px 0 12px}
+.tms-bank:not(:has(button)){display:none}
+.tms-writing-hint{margin:0;text-align:center;letter-spacing:.04em;font:500 16px/1.8 ui-monospace,monospace;color:var(--accent)}
+#tmStudyModalBody #tmStudyPracticeTextarea{border:1px solid #bed1c9!important;border-radius:14px!important;padding:16px 18px;resize:vertical;background:#fafcfb;font-size:18px;line-height:1.65;font-weight:500;color:#192e29}
+#tmStudyModalBody #tmStudyPracticeTextarea:focus{outline:none;background:white;border-color:var(--accent)!important;box-shadow:0 0 0 3px #176b6514}
+#tmStudyModalBody .tms-result{border:none;padding:14px 18px;font-size:14px;line-height:1.6}
+#tmStudyModalBody .tms-result-line{font-size:17px;font-weight:600;letter-spacing:0}
 @media(max-width:640px){
+  .tms-line p,.tms-cloze{font-size:16px}
+  .tms-line p[lang=ko]{font-size:15px}
+  .tms-words{gap:6px}
+  .tms-words button{font-size:15px;padding:8px 10px}
+  #tmStudyModalBody .tms-words button[data-key]::before{display:none}
+  .tms-answer{padding:10px}
+  .tms-answer .tms-words{min-height:60px}
+  #tmStudyModalBody #tmStudyPracticeTextarea{font-size:16px;padding:12px}
   .tms-heading{padding-top:10px;gap:2px}
   #tmStudyPassageSelect{font-size:15px}
   #textMemorizeStudyModal .tms-modes button{font-size:12px;padding:11px 0}

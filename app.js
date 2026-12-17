@@ -10798,24 +10798,9 @@ const App = {
             </button>
           `).join('')}
         </div>
-        <div class="flex items-center gap-1.5">
-          <button type="button" onclick="App.revealAllTmStudyMasked()" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition cursor-pointer">
-            <i class="fa-solid fa-wand-magic-sparkles text-[10px] mr-1"></i>모두 펼치기 / 가리기
-          </button>
-        </div>
       `;
     } else if (ts.viewMode === 'scramble') {
-      const curIdx = ts.scrambleIndex || 0;
-      const total = ts.filteredSentences.length;
       sub.innerHTML = `
-        <div class="flex items-center gap-2 flex-wrap text-xs">
-          <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 font-extrabold text-xs">
-            문장 ${curIdx + 1} / ${total}
-          </span>
-          <span class="text-xs font-bold text-slate-600">
-            마스터한 문장: <strong class="text-emerald-600">${ts.scrambleMasteredSet.size}개</strong>
-          </span>
-        </div>
         <div class="flex items-center gap-1.5">
           <button type="button" onclick="App.tmStudyScrambleReset()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold transition flex items-center gap-1 cursor-pointer">
             <i class="fa-solid fa-rotate-left text-[10px]"></i>
@@ -10823,7 +10808,7 @@ const App = {
           </button>
           <button type="button" onclick="App.tmStudyScrambleHint()" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 text-xs font-bold transition flex items-center gap-1 cursor-pointer">
             <i class="fa-solid fa-lightbulb text-[10px] text-amber-500"></i>
-            <span>다음 1단어 힌트</span>
+            <span>단어 힌트</span>
           </button>
         </div>
       `;
@@ -11008,17 +10993,16 @@ const App = {
     // ── 뷰 모드 2: 본문 통독 & 가리기 (Masking) ──
     if (ts.viewMode === 'mask') {
       let currentPart = '';
-      let html = '<div class="space-y-4 max-w-3xl mx-auto">';
+      let html = `<div class="tms-reading">
+        <div class="tms-reading-head"><span>${ts.filteredSentences.length}문장</span>
+          ${ts.maskMode === 'show_all' ? '' : '<button type="button" onclick="App.revealAllTmStudyMasked()" title="Space">모두 펼치기 / 가리기</button>'}
+        </div>`;
 
       ts.filteredSentences.forEach((s, idx) => {
         if (s.partTitle !== currentPart) {
           currentPart = s.partTitle;
           html += `
-            <div class="pt-3 first:pt-0">
-              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-indigo-100 text-indigo-900 text-xs font-black">
-                <i class="fa-solid fa-book-open text-indigo-600"></i> ${this.escapeHtml(s.lessonTitle)} - ${this.escapeHtml(s.partTitle)}
-              </div>
-            </div>
+            <h4>${this.escapeHtml([s.lessonTitle,s.partTitle].filter(Boolean).join(' · '))}</h4>
           `;
         }
 
@@ -11028,15 +11012,14 @@ const App = {
         let enContentHtml = '';
         if (ts.maskMode === 'hide_en' && !isEnRevealed) {
           enContentHtml = `
-            <button type="button" onclick="App.toggleTmStudySentenceEnReveal('${s.id}')" class="w-full text-left p-3 rounded-xl bg-indigo-50/70 border border-dashed border-indigo-300 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-bold transition flex items-center justify-between gap-2 cursor-pointer select-none">
-              <span><i class="fa-solid fa-eye-slash mr-1.5 text-indigo-500"></i>클릭하여 영어 문장 확인하기</span>
-              <span class="text-[11px] text-indigo-400 font-mono">${s.wordCount}단어</span>
+            <button type="button" onclick="App.toggleTmStudySentenceEnReveal('${s.id}')" class="tms-reveal">
+              <span>영어 보기</span><small>${s.wordCount}단어</small>
             </button>
           `;
         } else if (ts.maskMode === 'cloze') {
           const cloze = this.generateClozeBlanks(s.en, s.globalIndex);
           enContentHtml = `
-            <div class="text-sm sm:text-base leading-relaxed text-slate-900 font-medium flex flex-wrap items-center gap-x-1.5 gap-y-1.5">
+            <div class="tms-cloze" lang="en">
               ${cloze.tokens.map(token => {
                 if (!token.isBlank) {
                   return `<span>${this.escapeHtml(token.text)}</span>`;
@@ -11045,14 +11028,14 @@ const App = {
                 const isRevealed = ts.revealedClozeSet.has(b.id);
                 if (isRevealed) {
                   return `
-                    <span onclick="App.toggleTmStudyClozeBlankReveal('${b.id}')" class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-black underline cursor-pointer shadow-2xs" title="클릭하여 다시 가리기">
+                    <button type="button" onclick="App.toggleTmStudyClozeBlankReveal('${b.id}')" class="is-revealed" title="다시 가리기">
                       ${this.escapeHtml(b.word)}
-                    </span>
+                    </button>
                   `;
                 } else {
                   return `
-                    <button type="button" onclick="App.toggleTmStudyClozeBlankReveal('${b.id}')" class="px-2 py-0.5 rounded-lg bg-slate-200 hover:bg-amber-100 border border-slate-300 hover:border-amber-300 text-slate-700 hover:text-amber-900 text-xs font-mono font-bold transition cursor-pointer" title="클릭하여 빈칸 단어 확인">
-                      [ ${b.firstChar}${'_'.repeat(Math.max(2, b.length - 1))} ]
+                    <button type="button" onclick="App.toggleTmStudyClozeBlankReveal('${b.id}')" title="단어 보기">
+                      ${b.firstChar}${'_'.repeat(Math.max(2, b.length - 1))}
                     </button>
                   `;
                 }
@@ -11061,12 +11044,10 @@ const App = {
           `;
         } else {
           enContentHtml = `
-            <div class="flex items-start justify-between gap-2">
-              <p class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">${this.escapeHtml(s.en)}</p>
+            <div class="tms-line">
+              <p lang="en">${this.escapeHtml(s.en)}</p>
               ${ts.maskMode === 'hide_en' ? `
-                <button type="button" onclick="App.toggleTmStudySentenceEnReveal('${s.id}')" class="text-xs text-slate-400 hover:text-indigo-600 flex-shrink-0" title="다시 가리기">
-                  <i class="fa-solid fa-eye-slash"></i>
-                </button>
+                <button type="button" onclick="App.toggleTmStudySentenceEnReveal('${s.id}')">다시 가리기</button>
               ` : ''}
             </div>
           `;
@@ -11075,50 +11056,28 @@ const App = {
         let koContentHtml = '';
         if (ts.maskMode === 'hide_ko' && !isKoRevealed) {
           koContentHtml = `
-            <button type="button" onclick="App.toggleTmStudySentenceKoReveal('${s.id}')" class="w-full text-left p-2.5 rounded-xl bg-slate-100 border border-dashed border-slate-300 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition cursor-pointer select-none">
-              <i class="fa-solid fa-eye-slash mr-1.5 text-slate-400"></i>클릭하여 우리말 해석 확인하기
-            </button>
+            <button type="button" onclick="App.toggleTmStudySentenceKoReveal('${s.id}')" class="tms-reveal">해석 보기</button>
           `;
         } else {
           koContentHtml = `
-            <div class="flex items-start justify-between gap-2">
-              <p class="text-xs sm:text-sm font-semibold text-slate-600 leading-snug">${this.escapeHtml(s.ko)}</p>
+            <div class="tms-line">
+              <p lang="ko">${this.escapeHtml(s.ko)}</p>
               ${ts.maskMode === 'hide_ko' ? `
-                <button type="button" onclick="App.toggleTmStudySentenceKoReveal('${s.id}')" class="text-xs text-slate-400 hover:text-indigo-600 flex-shrink-0" title="다시 가리기">
-                  <i class="fa-solid fa-eye-slash"></i>
-                </button>
+                <button type="button" onclick="App.toggleTmStudySentenceKoReveal('${s.id}')">다시 가리기</button>
               ` : ''}
             </div>
           `;
         }
 
         html += `
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 hover:border-indigo-300 transition space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white font-black text-xs flex items-center justify-center flex-shrink-0 shadow-2xs">
-                ${idx + 1}
-              </span>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="App.speakSentence('${this.escapeHtml(s.en)}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold transition flex items-center gap-1 cursor-pointer shadow-2xs" title="발음 듣기">
-                  <i class="fa-solid fa-volume-high text-indigo-600"></i>
-                  <span>듣기</span>
-                </button>
-                <button type="button" onclick="App.jumpToTmStudySentence(${idx}, 'scramble')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold transition cursor-pointer" title="이 문장 어순 배열 연습">
-                  <i class="fa-solid fa-puzzle-piece text-[10px] mr-1"></i>어순배열
-                </button>
-                <button type="button" onclick="App.jumpToTmStudySentence(${idx}, 'practice')" class="px-2.5 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 border border-violet-200 text-violet-700 text-xs font-bold transition cursor-pointer" title="이 문장 영작 연습">
-                  <i class="fa-solid fa-pen-clip text-[10px] mr-1"></i>영작
-                </button>
-              </div>
+          <div class="tms-reading-row">
+            <div class="tms-reading-head">
+              <strong>${String(idx + 1).padStart(2,'0')}</strong>
+              <button type="button" onclick="App.speakSentence(this.dataset.text)" data-text="${this.escapeHtml(s.en)}">듣기</button>
+              <button type="button" onclick="App.jumpToTmStudySentence(${idx}, 'scramble')">어순 배열</button>
+              <button type="button" onclick="App.jumpToTmStudySentence(${idx}, 'practice')">영작</button>
             </div>
-
-            <!-- 영어 문장 -->
-            ${enContentHtml}
-
-            <!-- 우리말 해석 -->
-            <div class="pt-1.5 border-t border-slate-200/60">
-              ${koContentHtml}
-            </div>
+            ${ts.maskMode === 'hide_en' ? koContentHtml + enContentHtml : enContentHtml + koContentHtml}
           </div>
         `;
       });
@@ -11135,118 +11094,54 @@ const App = {
       const isMastered = ts.scrambleMasteredSet.has(s.id);
 
       container.innerHTML = `
-        <div class="max-w-2xl mx-auto py-2 space-y-4">
-          <!-- 상단 문장 가이드 (우리말) -->
-          <div class="p-4 sm:p-5 rounded-3xl bg-indigo-50/70 border border-indigo-200 space-y-2">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <span class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white font-black text-xs shadow-2xs">
-                #${curIdx + 1} 문장 (${this.escapeHtml(s.partTitle)})
-              </span>
-              <div class="flex items-center gap-2">
-                ${isMastered ? `
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1">
-                    <i class="fa-solid fa-circle-check"></i> 마스터 완료
-                  </span>
-                ` : ''}
-                <button type="button" onclick="App.speakSentence('${this.escapeHtml(s.en)}')" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition flex items-center gap-1 shadow-2xs cursor-pointer">
-                  <i class="fa-solid fa-volume-high"></i> 발음 듣기
-                </button>
-              </div>
-            </div>
-            <h3 class="text-base sm:text-lg font-black text-slate-900 leading-snug">
-              ${this.escapeHtml(s.ko)}
-            </h3>
-            <p class="text-xs text-slate-500 font-medium">아래 단어들을 올바른 순서대로 클릭하여 영어 문장을 완성하세요.</p>
+        <div class="tms-wrap">
+          <div class="tms-progress">
+            <span><strong>${curIdx + 1}</strong> / ${ts.filteredSentences.length}${isMastered ? ' · 완료' : ''}</span>
+            <button type="button" class="tms-listen" onclick="App.speakSentence(this.dataset.text)" data-text="${this.escapeHtml(s.en)}">발음 듣기</button>
+            <div class="tms-bar"><div class="tms-bar-fill" style="width:${100*(curIdx+1)/ts.filteredSentences.length}%"></div></div>
           </div>
+          <p class="tms-prompt">${this.escapeHtml(s.ko)}</p>
 
           <!-- 배치된 단어 영역 (Drop Zone) -->
-          <div class="p-4 sm:p-5 rounded-3xl border-2 ${ts.scrambleIsCorrect ? 'border-emerald-400 bg-emerald-50/40' : (ts.scramblePlacedWords.length === ts.scrambleTokens.length ? 'border-rose-300 bg-rose-50/30' : 'border-slate-200 bg-white')} min-h-[110px] space-y-3 transition">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold ${ts.scrambleIsCorrect ? 'text-emerald-800' : 'text-slate-400'}">
-                ${ts.scrambleIsCorrect ? '🎉 문장 완성 성공!' : `배치된 단어 (${ts.scramblePlacedWords.length} / ${ts.scrambleTokens.length})`}
-              </span>
-              <span class="text-[11px] text-slate-400">클릭 시 단어 취소</span>
-            </div>
-
-            <div class="flex flex-wrap gap-2 min-h-[46px] items-center">
+          <div class="tms-answer ${ts.scrambleIsCorrect ? 'is-ok' : ''}" role="group" aria-label="배열한 문장">
+            <div class="tms-words">
               ${ts.scramblePlacedWords.length > 0 ? ts.scramblePlacedWords.map((w, pIdx) => `
                 <button
                   type="button"
                   onclick="App.tmStudyScrambleRemoveWord(${pIdx})"
-                  class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1 shadow-2xs cursor-pointer ${ts.scrambleIsCorrect ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white hover:bg-rose-500'}"
-                  title="클릭하여 단어 취소"
+                  ${ts.scrambleIsCorrect ? 'disabled' : 'title="단어 빼기"'}
                 >
                   <span>${this.escapeHtml(w.text)}</span>
-                  <i class="fa-solid fa-xmark text-[10px] opacity-75"></i>
                 </button>
               `).join('') : `
-                <p class="text-xs text-slate-400 italic">아래 단어 칩을 클릭하면 이곳에 순서대로 배치됩니다.</p>
+                <p>아래 단어를 순서대로 골라 보세요.</p>
               `}
             </div>
 
             ${ts.scrambleIsCorrect ? `
-              <div class="pt-2 border-t border-emerald-200 flex items-center justify-between gap-2 flex-wrap">
-                <p class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
-                  <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                  완벽합니다! 어순을 정확하게 맞혔습니다.
-                </p>
-                <button type="button" onclick="App.tmStudyScrambleNext()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center gap-1.5 shadow-xs cursor-pointer">
-                  <span>다음 문장 ➔</span>
-                </button>
-              </div>
+              <p role="status">정답입니다${curIdx === ts.filteredSentences.length - 1 ? ' · 마지막 문장' : ''}</p>
             ` : (ts.scramblePlacedWords.length === ts.scrambleTokens.length ? `
-              <div class="pt-2 border-t border-rose-200 flex items-center justify-between gap-2">
-                <p class="text-xs font-bold text-rose-700 flex items-center gap-1.5">
-                  <i class="fa-solid fa-circle-xmark text-rose-500"></i>
-                  어순을 다시 확인해보세요. 틀린 단어를 클릭하면 뺄 수 있습니다.
-                </p>
-                <button type="button" onclick="App.tmStudyScrambleReset()" class="px-3 py-1 rounded-lg bg-rose-100 text-rose-800 font-bold text-xs hover:bg-rose-200 transition">
-                  전체 취소
-                </button>
-              </div>
+              <p role="status">순서를 바꿀 단어를 눌러 빼세요.</p>
             ` : '')}
           </div>
 
           <!-- 선택 가능한 단어 뱅크 (Available Words Bank) -->
-          <div class="p-4 sm:p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-slate-700">단어 선택 풀 (${ts.scrambleAvailableWords.length}개 남음)</span>
-              <span class="text-[11px] text-slate-400">클릭하여 순서대로 배치</span>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              ${ts.scrambleAvailableWords.map(w => `
+          <div class="tms-bank tms-words" role="group" aria-label="선택할 단어">
+              ${ts.scrambleAvailableWords.map((w, i) => `
                 <button
                   type="button"
                   onclick="App.tmStudyScramblePlaceWord(${w.id})"
-                  data-key="${ts.scrambleAvailableWords.indexOf(w) < 9 ? ts.scrambleAvailableWords.indexOf(w) + 1 : ''}"
-                  class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 font-bold text-xs sm:text-sm text-slate-800 transition shadow-2xs cursor-pointer"
+                  data-key="${i < 9 ? i + 1 : ''}"
                 >
                   ${this.escapeHtml(w.text)}
                 </button>
               `).join('')}
-            </div>
-            <p class="text-[11px] text-slate-400 pt-1">단어 클릭 · 키보드 <kbd>1</kbd>~<kbd>9</kbd> 순서대로 선택 · <kbd>Backspace</kbd> 되돌리기 · <kbd>←</kbd><kbd>→</kbd> 문장 이동</p>
           </div>
 
           <!-- 이전 / 다음 네비게이션 -->
-          <div class="flex items-center justify-between gap-3 pt-2">
-            <button
-              type="button"
-              onclick="App.tmStudyScramblePrev()"
-              ${curIdx === 0 ? 'disabled' : ''}
-              class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-700 font-bold text-xs hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5"
-            >
-              <i class="fa-solid fa-arrow-left"></i> 이전 문장
-            </button>
-            <span class="text-xs font-bold text-slate-500">${curIdx + 1} / ${ts.filteredSentences.length}</span>
-            <button
-              type="button"
-              onclick="App.tmStudyScrambleNext()"
-              ${curIdx >= ts.filteredSentences.length - 1 ? 'disabled' : ''}
-              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5 shadow-xs"
-            >
-              다음 문장 <i class="fa-solid fa-arrow-right"></i>
-            </button>
+          <div class="tms-actions">
+            <button type="button" class="tms-btn tms-btn-ghost" onclick="App.tmStudyScramblePrev()" ${curIdx === 0 ? 'disabled' : ''}>이전 문장 <kbd>←</kbd></button>
+            <button type="button" class="tms-btn tms-btn-yes" onclick="App.tmStudyScrambleNext()" ${curIdx >= ts.filteredSentences.length - 1 ? 'disabled' : ''}>다음 문장 <kbd>→</kbd></button>
           </div>
         </div>
       `;
@@ -11264,7 +11159,8 @@ const App = {
 
       const total = ts.filteredSentences.length;
       const pct = ((curIdx + 1) / total) * 100;
-      const exact = Boolean(ts.practiceResult?.isExact);
+      const exact = ts.practiceChecked && ts.practiceResult?.isExact;
+      const last = curIdx === total - 1;
       container.innerHTML = `
         <div class="tms-wrap">
           <div class="tms-progress">
@@ -11273,25 +11169,21 @@ const App = {
             <div class="tms-bar"><div class="tms-bar-fill" style="width:${pct}%"></div></div>
           </div>
 
-          <div class="tms-card" style="cursor:default;min-height:0">
-            <div class="tms-card-label">한글 해석</div>
-            <div class="tms-card-body" style="padding:10px 0"><p class="tms-main tms-text-ko">${this.escapeHtml(s.ko)}</p>
-              ${ts.practiceShowHint ? `<p class="tms-hint">${this.escapeHtml(hintPattern)}</p>` : ''}
-            </div>
-          </div>
+          <p class="tms-prompt">${this.escapeHtml(s.ko)}</p>
+          ${ts.practiceShowHint ? `<p class="tms-writing-hint">${this.escapeHtml(hintPattern)}</p>` : ''}
 
-          <textarea id="tmStudyPracticeTextarea" rows="3" oninput="App.onTmStudyPracticeInput(this)" onkeydown="App.onTmStudyPracticeKeydown(event, this)" placeholder="영어 문장을 입력하고 Enter" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="tms-input">${this.escapeHtml(ts.practiceUserAnswer || '')}</textarea>
+          <textarea id="tmStudyPracticeTextarea" aria-label="영작 답안" rows="3" oninput="App.onTmStudyPracticeInput(this)" onkeydown="App.onTmStudyPracticeKeydown(event, this)" placeholder="영어로 문장을 써 보세요." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" class="tms-input">${this.escapeHtml(ts.practiceUserAnswer || '')}</textarea>
 
           ${ts.practiceChecked ? `
-            <div class="tms-result ${exact ? 'is-ok' : 'is-ng'}">
-              <strong>${exact ? '정답입니다' : '원문과 비교해 보세요'}</strong>
-              ${exact ? '' : `<p class="tms-result-line"><span>내 답</span>${this.escapeHtml(ts.practiceResult?.userAns || '(입력 없음)')}</p><p class="tms-result-line"><span>정답</span>${this.escapeHtml(s.en)}</p>`}
+            <div role="status" class="tms-result ${exact ? 'is-ok' : 'is-ng'}">
+              <strong>${exact ? (last ? '정답입니다 · 마지막 문장' : '정답입니다') : '원문과 비교해 보세요'}</strong>
+              ${exact ? '' : `<p class="tms-result-line" lang="en">${this.escapeHtml(s.en)}</p>`}
             </div>
           ` : ''}
 
           <div class="tms-actions">
             <button type="button" onclick="App.tmStudyPracticePrev()" ${curIdx === 0 ? 'disabled' : ''} class="tms-btn tms-btn-ghost">이전 <kbd>Alt+←</kbd></button>
-            <button type="button" onclick="${exact ? 'App.tmStudyPracticeNext()' : 'App.tmStudyPracticeCheck()'}" class="tms-btn tms-btn-yes">${exact ? '다음 문장' : '정답 확인'} <kbd>Enter</kbd></button>
+            <button type="button" onclick="App.tmStudyPracticeSubmit()" class="tms-btn tms-btn-yes"><span id="tmStudySubmitLabel">${exact ? (last ? '다시 쓰기' : '다음 문장') : '정답 확인'}</span> <kbd>Enter</kbd></button>
           </div>
         </div>
       `;
@@ -11653,7 +11545,18 @@ const App = {
     const ts = this.state.textMemorizeStudy;
     if (!ts) return;
     ts.practiceUserAnswer = textarea.value;
+    if (!ts.practiceChecked) return;
     ts.practiceChecked = false;
+    ts.practiceResult = null;
+    document.querySelector('#tmStudyModalBody .tms-result')?.remove();
+    document.getElementById('tmStudySubmitLabel').textContent = '정답 확인';
+  },
+
+  tmStudyPracticeSubmit() {
+    const ts = this.state.textMemorizeStudy;
+    if (!ts.practiceChecked || !ts.practiceResult?.isExact) return this.tmStudyPracticeCheck();
+    if (ts.practiceIndex === ts.filteredSentences.length - 1) return this.tmStudyPracticeReset();
+    this.tmStudyPracticeNext();
   },
 
   // 한글 자판 상태에서도 영문 키를 그대로 입력 (IME 조합 중 값 덮어쓰기로 인한 중복 입력 방지)
@@ -11672,8 +11575,8 @@ const App = {
     }
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
-      if (ts.practiceChecked && ts.practiceResult?.isExact) this.tmStudyPracticeNext();
-      else { ts.practiceUserAnswer = textarea.value; this.tmStudyPracticeCheck(); }
+      ts.practiceUserAnswer = textarea.value;
+      this.tmStudyPracticeSubmit();
       return;
     }
     if ((event.isComposing || event.key === 'Process') && /^Key[A-Z]$/.test(event.code || '') && !event.ctrlKey && !event.metaKey && !event.altKey) {
@@ -11682,8 +11585,7 @@ const App = {
       const text = event.shiftKey ? ch : ch.toLowerCase();
       const start = textarea.selectionStart, end = textarea.selectionEnd;
       textarea.setRangeText(text, start, end, 'end');
-      ts.practiceUserAnswer = textarea.value;
-      ts.practiceChecked = false;
+      this.onTmStudyPracticeInput(textarea);
     }
   },
 
