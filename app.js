@@ -8811,6 +8811,7 @@ const App = {
       statusBadge = { class: 'bg-emerald-100 text-emerald-800 border border-emerald-300', label: '응시 가능' };
     }
 
+    const showResult = !isAdmin && Boolean(existingResult || isPassed);
     let actionButtonHtml = '';
     if (isAdmin) {
       actionButtonHtml = `
@@ -8860,60 +8861,25 @@ const App = {
         </div>
       `;
     } else {
-      if (existingResult) {
+      if (showResult) {
+        const passed = existingResult ? existingResult.passed : isPassed;
+        const canRetake = !passed && test.allowRetest;
         actionButtonHtml = `
-          <div class="space-y-2.5 pt-2">
-            <div class="p-3.5 rounded-xl ${existingResult.passed ? 'bg-emerald-50 border border-emerald-200 text-emerald-800' : 'bg-rose-50 border border-rose-200 text-rose-800'} text-xs font-semibold flex items-center justify-between">
-              <span>내 점수: <strong>${existingResult.score}점 (${existingResult.correct}/${existingResult.total} 정답)</strong></span>
-              <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${existingResult.passed ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900'}">${existingResult.passed ? 'PASS 통과' : '불합격'}</span>
+          <section class="tm-outcome" aria-label="시험 결과">
+            <div class="tm-score">
+              ${existingResult ? `<strong>${existingResult.score}<small>점</small></strong>` : ''}
+              <div>
+                ${passed ? '<b>✓ 통과</b>' : '<b class="tm-missed">미통과</b>'}
+                ${existingResult ? `<p>${existingResult.total}문항 중 ${existingResult.correct}개 정답</p>` : ''}
+              </div>
             </div>
-
-            <!-- 본문암기 시험지 결과 확인 버튼 (학생용) -->
-            <button type="button" onclick="App.viewTextMemorizeExamPaper('${test.id}')" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
-              <i class="fa-solid fa-file-lines"></i> 나의 풀이 답안 & 정답·해설 시험지 보기
-            </button>
-
-            ${existingResult.passed ? `
-              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold text-center">
-                <i class="fa-solid fa-circle-check mr-1"></i>축하합니다! 본문암기 테스트를 통과했습니다.
-              </div>
-              <button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}')" class="w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs border border-indigo-200 transition flex items-center justify-center gap-2 cursor-pointer shadow-xs">
-                <i class="fa-solid fa-book-open"></i> 본문 복습 및 다시 외우기
-              </button>
-            ` : (test.allowRetest ? `
-              <!-- 재시험 허용 시 본문 암기학습 & 재시험 응시 버튼 -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}')" class="py-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200 transition flex items-center justify-center gap-2 cursor-pointer">
-                  <i class="fa-solid fa-book-open-reader"></i> 본문 다시 외우기
-                </button>
-                <button type="button" data-start-writing onclick="App.startTextMemorizeExam('${test.id}', ${test.studentId})" class="py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
-                  <i class="fa-solid fa-rotate-right"></i> 본문암기 재시험 응시
-                </button>
-              </div>
-            ` : `
-              <div class="p-3.5 rounded-xl border bg-slate-50 border-slate-200 text-slate-600 text-xs text-center font-medium leading-relaxed">
-                <i class="fa-solid fa-lock text-slate-400 mr-1"></i>불합격 처리되었습니다.<br>빽빽이 검사 후 다시 시도해주세요.
-              </div>
-              <button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer shadow-xs">
-                <i class="fa-solid fa-book-open-reader"></i> 불합격 본문 집중 암기하기
-              </button>
-            `)}
-          </div>
-        `;
-      } else if (isPassed) {
-        actionButtonHtml = `
-          <div class="space-y-2 pt-2">
-            <div class="w-full py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-center gap-2">
-              <i class="fa-solid fa-circle-check"></i> 본문암기 테스트 완료
+            ${!passed && !canRetake ? '<p>빽빽이 검사 후 다시 응시해 주세요.</p>' : ''}
+            <div class="tm-actions">
+              <button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}')">본문 복습</button>
+              <button type="button" class="${canRetake ? '' : 'tm-primary'}" onclick="App.viewTextMemorizeExamPaper('${test.id}')">${existingResult ? '답안' : '정답'}·해설 보기</button>
+              ${canRetake ? `<button type="button" class="tm-primary" data-start-writing onclick="App.startTextMemorizeExam('${test.id}', ${test.studentId})">재시험 응시</button>` : ''}
             </div>
-            <button type="button" onclick="App.viewTextMemorizeExamPaper('${test.id}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm cursor-pointer">
-              <i class="fa-solid fa-file-lines"></i> 정답·해설 시험지 보기
-            </button>
-            <button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}')" class="w-full py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs border border-indigo-200 transition flex items-center justify-center gap-2 cursor-pointer shadow-xs">
-              <i class="fa-solid fa-book-open"></i> 본문 복습 및 다시 외우기
-            </button>
-          </div>
-        `;
+          </section>`;
       } else if (timeStatus.status === 'NOT_STARTED') {
         actionButtonHtml = `
           <div class="space-y-2 pt-2">
@@ -8949,12 +8915,13 @@ const App = {
       : `${test.textMemorizeCutoff || test.cutoffScore || 80}점 이상`;
 
     const body = document.getElementById('tmScheduleBody');
-    const study = `<button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}')">암기학습 시작　↗</button>`;
+    const study = showResult ? '' : `<button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}')">암기학습 시작　↗</button>`;
+    const scopeInfo = showResult ? `통과 기준 · ${cutoffText}` : `${statusBadge.label} · ${cutoffText}`;
     const scopeTitle = test.title && test.title !== '본문암기 테스트' ? test.title : test.passageBook || '본문암기';
     body.innerHTML = `
       ${this.testRail(test, 'TEXT MEMORIZATION', scopeTitle, [test.passageBook !== scopeTitle && test.passageBook, isDescriptiveOnly && '서술형 대비', isFullSentence ? '영작' : '빈칸', `${totalSentences}문장`].filter(Boolean).join(' · '), study)}
       <section class="test-work"><h4>출제 범위</h4>
-        <p class="test-copy">${statusBadge.label} · ${cutoffText}</p>
+        <p class="test-copy">${scopeInfo}</p>
         <div class="test-passages">${matchedPassages.map(p => `
           <div><div><h5>${this.escapeHtml(p.lessonTitle || '')}</h5><p>${this.escapeHtml(p.partTitle || '')} · ${isDescriptiveOnly ? p.sentences.filter(s=>s.isDescriptiveTarget).length : p.sentences.length}문장</p></div>
           <button type="button" onclick="App.openTextMemorizeStudyModal('${test.id}', '${p.id}')">외우기</button></div>`).join('') || '선택된 본문 범위가 없습니다.'}</div>
@@ -8976,7 +8943,7 @@ const App = {
         note.textContent = progress.rounds === 2 ? progress.label : `${progress.label} · 2회 필수`;
         if (progress.rounds === 2) {
           if (start) {
-            summary.textContent = `${statusBadge.label} · ${cutoffText}`;
+            summary.textContent = scopeInfo;
             note.after(start);
           }
           return;
