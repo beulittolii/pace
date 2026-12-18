@@ -11,8 +11,11 @@ let browser;
 const server = http.createServer((req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
   if (pathname === '/') { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')); }
-  else if (['/style.css', '/pace.css', '/pace-symbol.svg'].includes(pathname)) {
+  else if (['/style.css', '/pace.css', '/apple.css', '/auth.css', '/passage-paper.css', '/pace-study.svg', '/pace-symbol.svg', '/pace-wordmark.svg'].includes(pathname)) {
     res.setHeader('Content-Type', pathname.endsWith('.css') ? 'text/css' : 'image/svg+xml');
+    res.end(fs.readFileSync(path.join(root, pathname.slice(1))));
+  } else if (['/paperlogy-7-bold.woff2', '/paperlogy-9-black.woff2', '/barlow-condensed-800-italic.woff2'].includes(pathname)) {
+    res.setHeader('Content-Type', 'font/woff2');
     res.end(fs.readFileSync(path.join(root, pathname.slice(1))));
   } else { res.statusCode = 404; res.end(); }
 });
@@ -29,12 +32,13 @@ const server = http.createServer((req, res) => {
     return route.abort();
   });
   await page.goto(`http://127.0.0.1:${server.address().port}`, { waitUntil: 'domcontentloaded' });
-  await page.addScriptTag({ content: fs.readFileSync(process.env.TAILWIND_SCRIPT_PATH || '/private/tmp/yem-tailwind-test.js', 'utf8') + '\n' + inline.find(code => code.includes('tailwind.config')) });
+  await page.addScriptTag({ content: fs.readFileSync(process.env.TAILWIND_SCRIPT_PATH || '/private/tmp/yem-tailwind-test.js', 'utf8') + '\n' + inline.filter(code => code.includes('tailwind.config')).join('\n') });
   await page.evaluate(() => document.body.classList.add('tailwind-test-ready'));
   await page.waitForFunction(() => getComputedStyle(document.querySelector('header')).position === 'sticky' && getComputedStyle(document.getElementById('vocabTestView')).display === 'none');
-  for (const file of ['weekly_review_logic.js', 'grammar_data.js', 'grammar_paper.js', 'exam_mode.js', 'exam_motion.js', 'data.js', 'grammar_store.js', 'weekly_review_store.js', 'app.js', 'grammar.js', 'weekly_review.js']) await page.addScriptTag({ content: fs.readFileSync(path.join(root, file), 'utf8') });
+  for (const file of ['weekly_review_logic.js', 'grammar_data.js', 'grammar_paper.js', 'data.js', 'grammar_store.js', 'weekly_review_store.js', 'app.js', 'grammar.js', 'weekly_review.js']) await page.addScriptTag({ content: fs.readFileSync(path.join(root, file), 'utf8') });
   await page.addScriptTag({ content: inline.find(code => code.includes('const AcademicManager =')) });
   await page.addScriptTag({ content: fs.readFileSync(path.join(root, 'pace.js'), 'utf8') });
+  await page.addScriptTag({ content: fs.readFileSync(path.join(root, 'passage-paper.js'), 'utf8') });
   await page.evaluate(() => {
     AppData.queueWeeklyReviews = () => {};
     document.getElementById('initialLoadingSkeleton')?.remove();
@@ -54,30 +58,153 @@ const server = http.createServer((req, res) => {
       { id: 'd', testId: 'other', studentId: 502, direction: 2, score: 100 }
     ];
     FirebaseStore.vocabSets = [];
+    AcademicManager.getTargetUnivs = () => ({501: [{rank: 1, name: '테스트대학교', major: '인공지능융합소프트웨어학과'}]});
     AcademicManager.hookIntoApp();
     App.init();
   });
   assert.equal(await page.title(), 'PACE');
+  async function checkTypeface(selector, family) {
+    const actual = await page.locator(selector).first().evaluate(async el => {
+      const s = getComputedStyle(el);
+      const faces = await document.fonts.load(`${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`, el.textContent);
+      return faces.map(face => face.family.replace(/["']/g, ''));
+    });
+    assert.ok(actual.includes(family), `${selector} should load ${family}: ${actual}`);
+  }
+  await checkTypeface('.pace-intro h1 em', 'Paperlogy');
   assert.equal(await page.getByRole('button', { name: '학생 체험' }).count(), 0);
   for (const width of [390, 639, 768, 1440]) {
     await page.setViewportSize({ width, height: 950 });
     assert.equal(await page.locator('#mobileSidebarToggleBtn').isVisible(), false, 'Login hides the menu at every viewport');
-    await page.evaluate(() => App.openMobileSidebar());
-    assert.equal(await page.locator('#mobileSidebarBackdrop').isVisible(), false);
+    assert.equal(await page.locator('#studentSidebar,#mobileSidebarBackdrop,#mobileSidebarToggleBtn').count(), 0);
   }
   assert.equal(await page.getByText('01 — 시작하기', { exact: true }).count(), 0);
   await page.setViewportSize({ width: 1440, height: 1050 });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  assert.equal(await page.locator('img[src*="pace-wordmark"]:visible').count(), 1);
   await page.screenshot({ path: '/private/tmp/pace-production-login.png', fullPage: true });
   // Authentication is exercised by auth-integration.cjs; seed the authenticated UI fixture here.
   await page.evaluate(() => { App.state.isStudentLoggedIn = true; App.selectStudent(501); });
   await page.locator('.pace-home-panels').waitFor();
   assert.equal(await page.locator('#landingView').isVisible(), false, 'Login stays hidden after navigation');
   assert.match(await page.locator('#studentBanner').innerText(), /검증 학생/);
+  assert.equal(await page.locator('.home-welcome h2').innerText(), '오늘도, 내 페이스로.');
+  await checkTypeface('.home-welcome h2 em', 'Paperlogy');
+  assert.deepEqual(await page.locator('.pace-profile-tabs button').allTextContents(), ['목표 설정','목표 대학','비밀번호 변경']);
+  assert.equal(await page.locator('#examModeDialog, #motionExamView').count(), 0);
+  await checkTypeface('.home-grid h3', 'Paperlogy');
+  assert.deepEqual(await page.locator('.home-welcome dt').allTextContents(), ['나의 목표', '목표 대학']);
+  await checkTypeface('.home-welcome dt', 'Paperlogy');
+  assert.equal(await page.locator('.home-welcome dt').first().evaluate(el => getComputedStyle(el).fontWeight), '700');
+  assert.doesNotMatch(await page.locator('.home-welcome dd').last().evaluate(el => getComputedStyle(el).fontFamily), /Paperlogy/);
+  assert.doesNotMatch(html, /\bYEM\b/);
+  for (const file of ['apple.css', 'pace.css']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'), /\.pace-(home-heading|home-date|home-goal|progress-body|focus-body|intro-foot)\b/);
+  }
+  assert.equal(await page.locator('.home-task').count(), 3);
+  assert.equal(await page.locator('.home-ring strong').innerText(), '67%');
+  assert.equal(await page.locator('#stuContentNotice,#academicNoticeModal,#stuContentTargetUniv,#stuContentAssessment').count(), 0);
+  assert.equal(await page.evaluate(() => typeof AcademicManager.getNotices), 'undefined');
+  assert.equal(await page.locator('#homeGradeCard').count(),0);
+  const grades = page.locator('#reportSchool');
+  for (const [tab,content] of [['#viewTabList','#studentListContainer'],['#viewTabCalendar','#studentCalendarContainer']]) {
+    await page.locator(tab).click();
+    assert.ok(await page.evaluate(id => document.querySelector('#addCalendarAssessment').getBoundingClientRect().top >= document.querySelector(id).getBoundingClientRect().bottom,content));
+  }
+  assert.ok(await page.evaluate(()=>Math.abs(document.querySelector('.schedule-legend').getBoundingClientRect().right-document.querySelector('#stuContentSchedule').getBoundingClientRect().right)<2));
+  assert.ok(await page.locator('#addCalendarAssessment').isVisible());
+  await page.locator('#addCalendarAssessment').click();
+  assert.ok(await page.locator('#academicAssessmentModal').isVisible());
+  await page.evaluate(() => AcademicManager.closeAssessmentModal());
+  await page.evaluate(() => {
+    AcademicManager.getAssessments = () => [{id:'calendar-assessment',studentId:501,subject:'국어',title:'독서 토론',status:'준비 전',dueDate:App.getTodayDateString(),ratio:20,maxScore:100}];
+    App.renderCalendar();
+  });
+  await page.locator('#studentCalendarContainer .calendar-assessment-pill').first().click({timeout:3000});
+  assert.equal(await page.locator('#detailAssessTitle').innerText(), '독서 토론');
+  await page.getByRole('button',{name:'수행평가 상세 닫기'}).click();
+  await page.evaluate(() => {
+    AcademicManager.getSchoolGrades = () => [{studentId:501,term:'1-2',subjects:[
+      {name:'국어',unit:3,grade:2,rawScore:90,evalType:'relative'},
+      {name:'영어',unit:1,grade:3,rawScore:80,evalType:'relative'},
+      {name:'미술',unit:2,grade:1,rawScore:90,evalType:'absolute'}
+    ]}];
+    AcademicManager.enhanceStudentDashboard();
+  });
+  await page.getByRole('button', { name: '나의 성적 살펴보기' }).click();
+  assert.ok(await page.locator('.pace-report-score').isVisible());
+  await grades.click();
+  assert.ok(await page.locator('.pace-report-score').isHidden());
+  await page.evaluate(()=>AppData.refreshCloudScreens());
+  assert.ok(await page.locator('#stuContentSchoolGrade').isVisible());
+  assert.ok(await page.locator('#studentBanner').isHidden());
+  assert.ok(await page.locator('#stuContentSchedule').isHidden());
+  assert.match(await page.locator('#stuGradeSummaryGrid').innerText(), /2\.25/);
+  await page.setViewportSize({width: 375, height: 812});
+  assert.ok(await page.locator('#stuGradeTermPills').evaluate(el => el.scrollWidth <= el.clientWidth));
+  assert.ok(await page.locator('#stuContentSchoolGrade th').evaluateAll(headers => headers.every(th => getComputedStyle(th).whiteSpace === 'nowrap')));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.setViewportSize({width: 1440, height: 1050});
+  await page.locator('#stuGradeTermPills button').first().click();
+  await page.locator('#reportVocab').click();
+  assert.ok(await page.locator('.pace-report-score').isVisible());
+  await grades.click();
+  assert.doesNotMatch(await page.locator('#stuGradeSummaryGrid').innerText(),/2\.25/);
+  await page.locator('#paceReportView .grammar-result-back').click();
+  assert.ok(await page.locator('#stuContentSchedule').isVisible());
+  await checkTypeface('.home-ring strong', 'Barlow Condensed');
+  const style = (selector, property) => page.locator(selector).first().evaluate((el, key) => getComputedStyle(el)[key], property);
+  const lime = 'rgb(182, 227, 67)', charcoal = 'rgb(39, 39, 41)';
+  assert.equal(await style('.calendar-day-cell.today > div:first-child > span', 'backgroundColor'), lime);
+  assert.equal(await style('.calendar-assessment-pill', 'backgroundColor'), 'rgb(239, 235, 255)');
+  assert.equal(await style('.schedule-legend .assessment-dot','backgroundColor'), 'rgb(166, 146, 226)');
+  assert.equal(await style('.calendar-day-cell .bg-blue-100.test-event-pill', 'backgroundColor'), lime);
+  const calendar = await page.evaluate(() => {
+    const date = App.getTodayDateString();
+    const host = document.createElement('div');
+    host.innerHTML = App.buildCalendarCell(19,date,false,[{id:'regular',type:'REGULAR',title:'영어 시험',date,status:'SCHEDULED'}],date);
+    const event = host.querySelector('[onclick*="regular"]');
+    return [event?.getAttribute('aria-label'),Boolean(event?.querySelector('i'))];
+  });
+  assert.deepEqual(calendar,['영어 시험 · 예정',true]);
+  await page.evaluate(() => {
+    const sentences = ['Keep going.', 'Read slowly.'].map((en, sentIndex) => ({sentIndex,en,ko:'연습 문장',partTitle:'1문단',lessonTitle:'1과'}));
+    const root = document.getElementById('textMemorizePaperView');
+    root.classList.remove('hidden');
+    PassagePaper.mount(root, {test:{title:'본문암기',passageBook:'영어'},studentName:'학생',full:true,sentences,
+      result:{score:50,total:2,correct:1,passed:false,wrongList:[{sentIndex:1}],userAnswers:{sent_0:'Keep going.',sent_1:'Read quickly.'}}}, () => root.classList.add('hidden'));
+  });
+  for (const width of [1440,375]) {
+    await page.setViewportSize({width,height:850});
+    assert.equal(await style('.pp-summary','backgroundColor'),charcoal);
+    assert.equal(await style('.pp-ring circle+circle','stroke'),'rgb(197, 237, 103)');
+    assert.ok(await page.locator('.pp-scroll').evaluate(el=>el.scrollWidth<=el.clientWidth));
+    if(width===375) assert.equal(await style('.pp-dock [data-pp=next]','backgroundColor'),lime);
+  }
+  await page.locator('.pp-tabs [data-pp=wrong]').click();
+  assert.equal(await page.locator('.pp-row:visible').count(),1);
+  await page.locator('.pp-top [data-pp=back]').click();
+  await page.setViewportSize({width:1440,height:1050});
+  assert.equal(await style('#textMemorizeExamModal .test-heading','backgroundColor'),charcoal);
+  assert.equal(await style('.home-summary', 'backgroundColor'), 'rgb(39, 39, 41)');
+  assert.equal(await style('.home-review button:disabled', 'color'), 'rgb(204, 204, 204)');
+  assert.equal(await page.evaluate(() => {
+    const original = App.openTestDetailModal;
+    let opened;
+    App.openTestDetailModal = id => { opened = id; };
+    document.querySelector('.home-task strong').click();
+    App.openTestDetailModal = original;
+    return opened;
+  }), 'v1');
   assert.equal(await page.getByRole('button', { name: '아직 배정된 복습이 없어요' }).isEnabled(), false);
   assert.deepEqual(await page.evaluate(() => App.paceScoreRecords(501).map(r => r.score).sort((a,b)=>a-b)), [80,90,100]);
   await page.getByRole('button', { name: '나의 성적 살펴보기' }).click();
   await page.locator('#paceReportView:not(.hidden)').waitFor();
   assert.equal(await page.locator('.pace-report-score').innerText(), '90점');
+  await checkTypeface('.pace-report-primary h2', 'Barlow Condensed');
+  await checkTypeface('.pace-report-score', 'Barlow Condensed');
+  assert.equal(await style('#paceReportView .grammar-result-back', 'backgroundColor'), 'rgb(182, 227, 67)');
+  assert.equal(await style('.pace-report-score', 'color'), 'rgb(197, 237, 103)');
   assert.equal(await page.locator('.pace-history>div').count(), 3);
   await page.evaluate(() => { FirebaseStore.vocabTestResults.find(r => r.id === 'c').gradedByAdmin = true; AppData.refreshCloudScreens(); });
   assert.equal(await page.locator('.pace-report-score').innerText(), '70점', 'Live grading updates report');
@@ -98,9 +225,14 @@ const server = http.createServer((req, res) => {
   assert.match(await page.locator('.pace-history').innerText(), /아직 채점이 완료된/);
   await page.evaluate(async () => { App.state.isAdminLoggedIn = false; await App.selectStudent(502); });
   assert.equal(await page.locator('.pace-home-panels').isVisible(), true, 'English-only students see review and scores');
+  assert.ok(await grades.isHidden());
+  assert.ok(await page.locator('#addCalendarAssessment').isHidden());
   assert.equal(await page.locator('#studentSidebar').isVisible(), false);
   await page.getByRole('button', { name: '나의 성적 살펴보기' }).click();
   assert.equal(await page.locator('#paceReportView').isVisible(), true);
+  assert.ok(await grades.isHidden());
+  await page.evaluate(() => App.switchReport('school'));
+  assert.ok(await page.locator('#stuContentSchoolGrade').isHidden());
   assert.equal(await page.locator('.pace-report-score').innerText(), '—');
   await page.evaluate(() => {
     const date = App.getTodayDateString();
@@ -119,6 +251,8 @@ const server = http.createServer((req, res) => {
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     await page.screenshot({ path: `/private/tmp/pace-detail-${width}.png` });
+    assert.equal(await style('#detailModalBody .weekly-review-summary', 'backgroundColor'), 'rgb(245, 245, 247)');
+    if (width <= 900) assert.equal(await style('#detailModalStudentBadge', 'color'), 'rgb(210, 210, 215)');
     assert.equal(await page.locator('#testDetailModal .modal-content').evaluate(el => el.scrollWidth <= el.clientWidth), true);
   }
   await page.getByRole('button', { name: '상세 닫기', exact: true }).click();
@@ -210,11 +344,16 @@ const server = http.createServer((req, res) => {
   assert.equal(await vocabRow.locator('.admin-exam-type').innerText(), '단어');
   assert.deepEqual(await page.locator('#adminTestsTableBody tr').evaluateAll(rows => rows.map(row => row.cells.length)), await page.locator('#adminTestsTableBody tr').evaluateAll(rows => rows.map(() => 5)));
   assert.deepEqual(await page.locator('#adminTabContentTests thead th').allTextContents(), ['일시', '시험명 & 범위', '기준 / 점수', '상태', '관리']);
-  for (const width of [390, 768, 1440]) {
+  for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 950 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.equal(await vocabRow.locator('.admin-exam-type').evaluate(el => getComputedStyle(el).whiteSpace), 'nowrap');
     await page.screenshot({ path: `/private/tmp/pace-admin-types-${width}.png`, fullPage: true });
+    assert.equal(await style('#adminDashboardView > div:has(h2)', 'backgroundColor'), 'rgb(39, 39, 41)');
+    assert.equal(await style('#adminTabBtnTests', 'backgroundColor'), 'rgb(255, 255, 255)');
+    assert.ok(await page.locator('.admin-tabs button').evaluateAll(items => items.every(el => el.offsetHeight >= 44 && el.scrollWidth <= el.clientWidth)));
+    assert.equal(await style('.admin-banner button', 'borderTopColor'), 'rgb(134, 134, 139)');
+    assert.ok(await vocabRow.evaluate(row => row.lastElementChild.getBoundingClientRect().right <= innerWidth));
   }
   await page.evaluate(()=>{
     AcademicManager.getAssessments=()=>[{id:'demo',studentId:501,title:'현대시 비평문',subject:'국어',ratio:20,maxScore:100,
@@ -231,6 +370,10 @@ const server = http.createServer((req, res) => {
     assert.equal(await detail.locator('#detailMultiSessionsList>div').count(),2);
     assert.equal(await detail.locator('.test-heading').evaluate(el=>getComputedStyle(el).borderBottomWidth),'0px');
     assert.equal(await detail.locator('#detailStatusBtnReady').getAttribute('aria-pressed'),'true');
+    await page.keyboard.press('Tab');
+    const dismiss = detail.getByRole('button',{name:'수행평가 상세 닫기'});
+    await dismiss.focus();
+    assert.equal(await dismiss.evaluate(el => getComputedStyle(el).outlineColor), width === 375 ? 'rgb(197, 237, 103)' : 'rgb(87, 121, 22)');
     if(width===375){
       const close=detail.getByRole('button',{name:'수행평가 상세 닫기'});
       await close.hover();

@@ -120,7 +120,7 @@ const PassagePaper = (() => {
       </article>`;
     }).join('');
     const html = `<div class="pp-scroll">
-      <div class="pp-top"><nav><b>PACE</b>${button(`${icon('chevron-left')}<span>학습공간</span>`,'back','aria-label="학습공간으로 돌아가기"')}
+      <div class="pp-top"><nav><b><img src="pace-wordmark.svg?v=5" width="86" height="23" alt="PACE"></b>${button(`${icon('chevron-left')}<span>학습공간</span>`,'back','aria-label="학습공간으로 돌아가기"')}
       <strong>본문암기 · ${mode}</strong>${button(`${icon('print')}<span>인쇄</span>`,'print','aria-label="시험지 인쇄"')}</nav></div>
       <div class="pp-layout"><aside class="pp-rail">
         <div class="pp-kind">본문암기　·　${mode}${test.textMemorizeDescriptiveOnly?' · 서술형 엄선':''}</div>

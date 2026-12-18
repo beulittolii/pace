@@ -21,7 +21,7 @@ const server = http.createServer((req, res) => {
 });
 
 async function loadApp(page) {
-  for (const file of ['weekly_review_logic.js', 'grammar_data.js', 'grammar_paper.js', 'exam_mode.js', 'exam_motion.js', 'data.js', 'grammar_store.js', 'weekly_review_store.js', 'app.js', 'grammar.js', 'weekly_review.js']) await page.addScriptTag({ content: fs.readFileSync(path.join(root, file), 'utf8') });
+  for (const file of ['weekly_review_logic.js', 'grammar_data.js', 'grammar_paper.js', 'data.js', 'grammar_store.js', 'weekly_review_store.js', 'app.js', 'grammar.js', 'weekly_review.js']) await page.addScriptTag({ content: fs.readFileSync(path.join(root, file), 'utf8') });
   await page.evaluate(() => {
     document.getElementById('initialLoadingSkeleton')?.remove();
     window.testDocuments = new Map(JSON.parse(localStorage.getItem('test_documents') || '[]'));
@@ -48,7 +48,7 @@ async function loadApp(page) {
         return result;
       }
     };
-    if (!testDocuments.has('students/501')) testDocuments.set('students/501', { id: 501, name: '문법 테스트 학생', target: '가정법 이해', examMode: 'classic' });
+    if (!testDocuments.has('students/501')) testDocuments.set('students/501', { id: 501, name: '문법 테스트 학생', target: '가정법 이해' });
     FirebaseStore.students = [structuredClone(testDocuments.get('students/501'))];
     FirebaseStore.tests = [...testDocuments].filter(([key]) => key.startsWith('tests/')).map(([,value]) => value);
     FirebaseStore.vocabReviewResults = [...testDocuments].filter(([key]) => key.startsWith('vocabReviewResults/')).map(([,value]) => value);
@@ -198,7 +198,7 @@ async function loadApp(page) {
   assert.equal(await page.locator('.vocab-wrong-answer-list').evaluate(el=>getComputedStyle(el).maxHeight),'320px');
   assert.match(await page.locator('.vocab-wrong-answer-list').innerText(),/내가 적은 답:.*|정답:/);
   assert.equal(await page.locator('#weeklyReviewView').innerText().then(text=>text.includes('모범답안') || text.includes('틀렸던 단어가 익숙해지는 시간')),false);
-  assert.match(await page.locator('.grammar-result-back').innerText(),/학습공간으로 돌아가기/);
+  assert.match(await page.locator('#weeklyReviewView .grammar-result-back').innerText(),/학습공간으로 돌아가기/);
   await page.screenshot({path:'/tmp/yem-weekly-review-mobile.png',fullPage:true});
   // Real reload discards unfinished round answers and restores last committed result.
   await setup();

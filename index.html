@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PACE</title>
   <!-- Browser Favicon & Apple Touch Icon (iOS Home Screen) -->
-  <link rel="icon" type="image/svg+xml" href="./pace-symbol.svg?v=1" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./pace-icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./pace-icon-180.png" />
-  <link rel="manifest" href="./manifest.json?v=20261107_pace01" />
+  <link rel="icon" type="image/svg+xml" href="./pace-symbol.svg?v=5" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./pace-icon-192.png?v=5" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./pace-icon-180.png?v=5" />
+  <link rel="manifest" href="./manifest.json?v=5" />
   <meta name="apple-mobile-web-app-title" content="PACE" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="theme-color" content="#143e35" />
+  <meta name="theme-color" content="#f5f5f7" />
   <!-- Google Fonts: Gentium Plus (IPA 발음기호 특화 폰트) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,8 +22,8 @@
   <!-- Font Awesome Icons CDN -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="style.css?v=20261124_auto_login01" />
-  <link rel="stylesheet" href="pace.css?v=20261218_tm" />
+  <link rel="stylesheet" href="style.css?v=20261219_cards" />
+  <link rel="stylesheet" href="pace.css?v=20261219_calendar" />
   <style>
     /* 시험지 밑줄: 보라색 선 절대 방지, 시험지 표준 진회색 밑줄 강제 */
     u, .font-exam u, .passage-text u {
@@ -53,15 +53,25 @@
   <script>
     tailwind.config = {"theme": {"extend": {"colors": {"brand": {"50": "#f2f5ef", "100": "#e7ecdf", "200": "#cddbcc", "300": "#a7c0af", "400": "#739784", "500": "#3d7663", "600": "#174e42", "700": "#143e35", "800": "#10382f", "900": "#0f3029", "950": "#09221d"}, "indigo": {"50": "#f2f5ef", "100": "#e7ecdf", "200": "#cddbcc", "300": "#a7c0af", "400": "#739784", "500": "#3d7663", "600": "#174e42", "700": "#143e35", "800": "#10382f", "900": "#0f3029", "950": "#09221d"}, "violet": {"50": "#f2f5ef", "100": "#e7ecdf", "200": "#cddbcc", "300": "#a7c0af", "400": "#739784", "500": "#3d7663", "600": "#174e42", "700": "#143e35", "800": "#10382f", "900": "#0f3029", "950": "#09221d"}, "purple": {"50": "#f2f5ef", "100": "#e7ecdf", "200": "#cddbcc", "300": "#a7c0af", "400": "#739784", "500": "#3d7663", "600": "#174e42", "700": "#143e35", "800": "#10382f", "900": "#0f3029", "950": "#09221d"}, "teal": {"50": "#f2f5ef", "100": "#e7ecdf", "200": "#cddbcc", "300": "#a7c0af", "400": "#739784", "500": "#3d7663", "600": "#174e42", "700": "#143e35", "800": "#10382f", "900": "#0f3029", "950": "#09221d"}, "green": {"50": "#f3f5ed", "100": "#e7ecdf", "200": "#cad4c5", "300": "#a7bca3", "400": "#749275", "500": "#47734f", "600": "#2c5939", "700": "#244b31", "800": "#203e2b", "900": "#193526", "950": "#11261a"}, "emerald": {"50": "#f3f5ed", "100": "#e7ecdf", "200": "#cad4c5", "300": "#a7bca3", "400": "#749275", "500": "#47734f", "600": "#2c5939", "700": "#244b31", "800": "#203e2b", "900": "#193526", "950": "#11261a"}, "lime": {"50": "#f3f5ed", "100": "#e7ecdf", "200": "#cad4c5", "300": "#a7bca3", "400": "#749275", "500": "#47734f", "600": "#2c5939", "700": "#244b31", "800": "#203e2b", "900": "#193526", "950": "#11261a"}, "blue": {"50": "#f1f5f5", "100": "#e4edee", "200": "#c7d8db", "300": "#a1bfc5", "400": "#779da7", "500": "#507783", "600": "#3c6270", "700": "#335460", "800": "#2c4650", "900": "#253b44", "950": "#172a30"}, "sky": {"50": "#f1f5f5", "100": "#e4edee", "200": "#c7d8db", "300": "#a1bfc5", "400": "#779da7", "500": "#507783", "600": "#3c6270", "700": "#335460", "800": "#2c4650", "900": "#253b44", "950": "#172a30"}, "cyan": {"50": "#f1f5f5", "100": "#e4edee", "200": "#c7d8db", "300": "#a1bfc5", "400": "#779da7", "500": "#507783", "600": "#3c6270", "700": "#335460", "800": "#2c4650", "900": "#253b44", "950": "#172a30"}, "red": {"50": "#faf3f1", "100": "#f2e5e1", "200": "#e5cac3", "300": "#d2a69d", "400": "#b78076", "500": "#9b5f55", "600": "#874c45", "700": "#733e3b", "800": "#603532", "900": "#4e2e2b", "950": "#321d1b"}, "rose": {"50": "#faf3f1", "100": "#f2e5e1", "200": "#e5cac3", "300": "#d2a69d", "400": "#b78076", "500": "#9b5f55", "600": "#874c45", "700": "#733e3b", "800": "#603532", "900": "#4e2e2b", "950": "#321d1b"}, "pink": {"50": "#faf3f1", "100": "#f2e5e1", "200": "#e5cac3", "300": "#d2a69d", "400": "#b78076", "500": "#9b5f55", "600": "#874c45", "700": "#733e3b", "800": "#603532", "900": "#4e2e2b", "950": "#321d1b"}, "fuchsia": {"50": "#faf3f1", "100": "#f2e5e1", "200": "#e5cac3", "300": "#d2a69d", "400": "#b78076", "500": "#9b5f55", "600": "#874c45", "700": "#733e3b", "800": "#603532", "900": "#4e2e2b", "950": "#321d1b"}, "amber": {"50": "#f8f5ed", "100": "#f0e9d6", "200": "#e2d6b4", "300": "#ccbb89", "400": "#ae955d", "500": "#8b713b", "600": "#775e30", "700": "#634e2b", "800": "#514128", "900": "#433623", "950": "#2c2317"}, "yellow": {"50": "#f8f5ed", "100": "#f0e9d6", "200": "#e2d6b4", "300": "#ccbb89", "400": "#ae955d", "500": "#8b713b", "600": "#775e30", "700": "#634e2b", "800": "#514128", "900": "#433623", "950": "#2c2317"}, "orange": {"50": "#f8f5ed", "100": "#f0e9d6", "200": "#e2d6b4", "300": "#ccbb89", "400": "#ae955d", "500": "#8b713b", "600": "#775e30", "700": "#634e2b", "800": "#514128", "900": "#433623", "950": "#2c2317"}, "slate": {"50": "#f7f8f4", "100": "#eef0e9", "200": "#dce1d8", "300": "#bfc9be", "400": "#8d9c8e", "500": "#65766b", "600": "#506156", "700": "#3d4e44", "800": "#2c3e34", "900": "#192e29", "950": "#10221c"}, "gray": {"50": "#f7f8f4", "100": "#eef0e9", "200": "#dce1d8", "300": "#bfc9be", "400": "#8d9c8e", "500": "#65766b", "600": "#506156", "700": "#3d4e44", "800": "#2c3e34", "900": "#192e29", "950": "#10221c"}, "zinc": {"50": "#f7f8f4", "100": "#eef0e9", "200": "#dce1d8", "300": "#bfc9be", "400": "#8d9c8e", "500": "#65766b", "600": "#506156", "700": "#3d4e44", "800": "#2c3e34", "900": "#192e29", "950": "#10221c"}, "neutral": {"50": "#f7f8f4", "100": "#eef0e9", "200": "#dce1d8", "300": "#bfc9be", "400": "#8d9c8e", "500": "#65766b", "600": "#506156", "700": "#3d4e44", "800": "#2c3e34", "900": "#192e29", "950": "#10221c"}, "stone": {"50": "#f7f8f4", "100": "#eef0e9", "200": "#dce1d8", "300": "#bfc9be", "400": "#8d9c8e", "500": "#65766b", "600": "#506156", "700": "#3d4e44", "800": "#2c3e34", "900": "#192e29", "950": "#10221c"}}}}};
   </script>
-<link rel="stylesheet" href="auth.css?v=20261113_motion01">
-<link rel="stylesheet" href="exam_motion.css?v=20261113_motion01">
-<link rel="stylesheet" href="passage-paper.css?v=20261218_paper">
+  <script>
+    // Tailwind CDN also generates utilities for dynamically rendered exams and reports.
+    if (window.tailwind) {
+      const colors = tailwind.config.theme.extend.colors;
+      const action = {50:'#f2f8e5',100:'#e9f5cb',200:'#d3ed91',300:'#b6e343',400:'#92bd2b',500:'#577916',600:'#44610f',700:'#344d0a',800:'#293908',900:'#202909',950:'#171b10'};
+      for (const key of ['brand','indigo','violet','purple','teal','blue','sky','cyan']) colors[key] = action;
+      colors.slate = {50:'#fafafc',100:'#f5f5f7',200:'#e0e0e0',300:'#d2d2d7',400:'#86868b',500:'#6e6e73',600:'#515154',700:'#333333',800:'#272729',900:'#1d1d1f',950:'#000000'};
+      tailwind.config = {...tailwind.config};
+    }
+  </script>
+<link rel="stylesheet" href="auth.css?v=20261219_classic">
+<link rel="stylesheet" href="passage-paper.css?v=20261219_lime">
+<link rel="stylesheet" href="apple.css?v=12">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
   <!-- Cloud data is loaded before the application UI is rendered. -->
   <div id="initialLoadingSkeleton" class="initial-loading-skeleton" role="status" aria-label="데이터를 준비하고 있습니다">
-    <div class="initial-loading-skeleton__header"><div class="loading-brand" aria-hidden="true"><img src="pace-symbol.svg" alt="" width="32" height="32"><strong>PACE</strong></div><p id="initialLoadingMessage" class="initial-loading-skeleton__message" hidden></p><div class="loading-header-action" aria-hidden="true"><div class="loading-button skeleton-shimmer"></div></div></div>
+    <div class="initial-loading-skeleton__header"><div class="loading-brand" aria-hidden="true"><img src="pace-wordmark.svg?v=5" alt="" width="94" height="25"></div><p id="initialLoadingMessage" class="initial-loading-skeleton__message" hidden></p><div class="loading-header-action" aria-hidden="true"><div class="loading-button skeleton-shimmer"></div></div></div>
     <div class="initial-loading-skeleton__content" aria-hidden="true">
       <div class="loading-login"><div class="loading-intro dark"><div class="loading-eyebrow skeleton-shimmer"></div><div class="loading-title skeleton-shimmer"></div><div class="loading-title short skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-intro-foot"><div class="loading-eyebrow skeleton-shimmer"></div></div></div><div class="loading-form"><div class="loading-eyebrow skeleton-shimmer"></div><div class="loading-title skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-fields"><div class="loading-eyebrow skeleton-shimmer"></div><div class="loading-field skeleton-shimmer"></div><div class="loading-eyebrow skeleton-shimmer"></div><div class="loading-field skeleton-shimmer"></div><div class="loading-button skeleton-shimmer"></div></div></div></div>
       <div class="loading-student"><div class="loading-heading"><div><div class="loading-eyebrow skeleton-shimmer"></div><div class="loading-title skeleton-shimmer"></div><div class="loading-title short skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-profile skeleton-shimmer"></div></div><div class="loading-date"><div class="loading-line skeleton-shimmer"></div><div class="loading-eyebrow skeleton-shimmer"></div></div></div><div class="loading-panels"><div class="loading-panel dark"><div class="loading-eyebrow skeleton-shimmer"></div><div class="loading-panel-copy"><div class="loading-title skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div></div><div class="loading-button skeleton-shimmer"></div></div><div class="loading-panel sage"><div class="loading-eyebrow skeleton-shimmer"></div><div class="loading-panel-copy"><div class="loading-title skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div></div><div class="loading-button skeleton-shimmer"></div></div></div><div class="loading-toolbar"><div class="loading-button skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div></div><div class="loading-calendar"><div class="loading-toolbar"><div class="loading-month skeleton-shimmer"></div><div class="loading-profile skeleton-shimmer"></div></div><div class="loading-weekdays"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="loading-calendar-grid"><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div></div></div></div>
@@ -75,159 +85,34 @@
   <!-- Top Global Navigation Bar -->
   <header class="sticky top-0 z-40 glass-nav shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex min-w-0 items-center space-x-2 sm:space-x-3 cursor-pointer" onclick="App.handleLogoClick()">
-        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-md shadow-indigo-200 flex-shrink-0">
-          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><path fill="currentColor" fill-rule="evenodd" d="M18 82V14h33c20 0 31 11 31 28S71 70 51 70H38V82H18zm20-32h13c7 0 11-3 11-8s-4-8-11-8H38v16z"/><path fill="currentColor" d="M18 14h20v20H18z"/><path fill="#bfe4d0" d="M18 60h20v10H18z"/></svg>
-        </div>
-        <div class="min-w-0">
-          <h1 class="font-black text-base sm:text-xl text-slate-900 tracking-tight flex items-center gap-2">
-            <span class="truncate tracking-wider text-indigo-900 font-extrabold">PACE</span>
-            <span class="hidden sm:inline text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">학업관리 플랫폼</span>
-          </h1>
-          <p class="hidden sm:block text-[11px] text-indigo-600 font-bold tracking-tight">나만의 학습 페이스</p>
-        </div>
-      </div>
+      <button type="button" class="pace-wordmark" onclick="App.handleLogoClick()" aria-label="PACE 홈">
+        <img src="pace-wordmark.svg?v=5" width="94" height="25" alt="PACE">
+      </button>
 
       <!-- Cloud Sync Badge & Header Actions -->
       <div class="flex items-center gap-2 sm:gap-3">
         <div id="cloudSyncStatusBadge" class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full text-xs font-bold transition-all duration-300"></div>
         <div id="headerNavActions"></div>
-        <!-- Mobile Sidebar Hamburger Toggle Button (Hidden on Desktop) -->
-        <button id="mobileSidebarToggleBtn" onclick="App.toggleMobileSidebar()" class="hidden lg:hidden p-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition focus:outline-none cursor-pointer" aria-label="메뉴 열기" aria-controls="studentSidebar" aria-expanded="false">
-          <i class="fa-solid fa-bars text-xl"></i>
-        </button>
       </div>
     </div>
   </header>
   <aside id="vocabSyncNotice" hidden class="pace-sync-notice" aria-live="polite"><span id="vocabSyncNoticeText"></span><button type="button" onclick="AppData.flushPendingVocabResults()">지금 다시 연동</button></aside>
 
-  <!-- Mobile Backdrop Overlay -->
-  <div id="mobileSidebarBackdrop" onclick="App.closeMobileSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 hidden transition-opacity duration-300 lg:hidden"></div>
-
-  <!-- ============================================================== -->
-  <!-- WINDOW LEFT SIDEBAR (Fixed to absolute left: 0 of window)        -->
-  <!-- ============================================================== -->
-  <aside id="studentSidebar" class="
-    hidden fixed inset-y-0 right-0 z-50 w-full max-w-[340px] bg-white/95 backdrop-blur-xl p-5 shadow-2xl overflow-y-auto transform transition-all duration-300 ease-in-out translate-x-full space-y-3
-    lg:fixed lg:left-0 lg:top-16 lg:bottom-0 lg:right-auto lg:w-16 lg:hover:w-72 lg:bg-white lg:border-r lg:border-slate-200 lg:px-2 lg:py-3 lg:shadow-sm lg:hover:shadow-2xl lg:translate-x-0 lg:overflow-x-hidden lg:overflow-y-auto scrollbar-thin lg:z-40 group/sidebar
-  ">
-    <!-- Mobile Drawer Header Bar (Only visible on mobile) -->
-    <div class="flex items-center justify-end pb-3 border-b border-slate-100 lg:hidden">
-      <button onclick="App.closeMobileSidebar()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition cursor-pointer" aria-label="메뉴 닫기">
-        <i class="fa-solid fa-xmark text-base"></i>
-      </button>
-    </div>
-
-    <!-- Academic Tab Navigation (Vertical Menu with Pixel-Perfect 8px-48px-8px Symmetry) -->
-    <nav class="flex flex-col gap-1 p-0 m-0 border-0 bg-transparent overflow-hidden" aria-label="학습 관리 메뉴">
-      <button id="stuTabSchedule" onclick="AcademicManager.switchStudentTab('schedule'); App.closeMobileSidebar();" title="학습 캘린더" class="w-full h-11 rounded-xl flex items-center relative transition-all cursor-pointer overflow-hidden bg-indigo-600 text-white shadow-xs group/btn">
-        <div class="w-12 h-full flex-shrink-0 flex items-center justify-center text-base">
-          <i class="fa-regular fa-calendar-check"></i>
-        </div>
-        <div class="min-w-0 flex-1 flex items-center justify-between pr-3 whitespace-nowrap opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200">
-          <span class="text-xs sm:text-sm font-bold truncate">학습 캘린더</span>
-          <i class="fa-solid fa-chevron-right text-[10px] text-white/70"></i>
-        </div>
-      </button>
-
-      <button id="stuTabExamPrep" onclick="AcademicManager.switchStudentTab('examPrep'); App.closeMobileSidebar();" title="지필고사 시험범위" class="hidden w-full h-11 rounded-xl flex items-center relative transition-all cursor-pointer overflow-hidden text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 group/btn">
-        <div class="w-12 h-full flex-shrink-0 flex items-center justify-center text-base text-amber-500">
-          <i class="fa-solid fa-book-bookmark"></i>
-        </div>
-        <div class="min-w-0 flex-1 flex items-center justify-between pr-3 whitespace-nowrap opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200">
-          <span class="text-xs sm:text-sm font-semibold truncate">지필고사 시험범위</span>
-          <span id="stuExamPrepBadgeCount" class="px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-bold rounded-full">0</span>
-        </div>
-      </button>
-
-      <button id="stuTabAssessment" onclick="AcademicManager.switchStudentTab('assessment'); App.closeMobileSidebar();" title="수행평가 관리" class="w-full h-11 rounded-xl flex items-center relative transition-all cursor-pointer overflow-hidden text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 group/btn">
-        <div class="w-12 h-full flex-shrink-0 flex items-center justify-center text-base text-emerald-600">
-          <i class="fa-solid fa-list-check"></i>
-        </div>
-        <div class="min-w-0 flex-1 flex items-center justify-between pr-3 whitespace-nowrap opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200">
-          <span class="text-xs sm:text-sm font-semibold truncate">수행평가 관리</span>
-          <span id="stuAssessmentBadgeCount" class="px-2 py-0.5 bg-emerald-100 text-emerald-700 text-[10px] font-bold rounded-full">0</span>
-        </div>
-      </button>
-
-      <button id="stuTabSchoolGrade" onclick="AcademicManager.switchStudentTab('schoolGrade'); App.closeMobileSidebar();" title="내신 성적 관리" class="w-full h-11 rounded-xl flex items-center relative transition-all cursor-pointer overflow-hidden text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 group/btn">
-        <div class="w-12 h-full flex-shrink-0 flex items-center justify-center text-base text-violet-600">
-          <i class="fa-solid fa-chart-column"></i>
-        </div>
-        <div class="min-w-0 flex-1 flex items-center justify-between pr-3 whitespace-nowrap opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200">
-          <span class="text-xs sm:text-sm font-semibold truncate">내신 성적 관리</span>
-          <i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
-        </div>
-      </button>
-
-      <button id="stuTabMockExam" onclick="AcademicManager.switchStudentTab('mockExam'); App.closeMobileSidebar();" title="모의고사 성적 관리" class="hidden w-full h-11 rounded-xl flex items-center relative transition-all cursor-pointer overflow-hidden text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 group/btn">
-        <div class="w-12 h-full flex-shrink-0 flex items-center justify-center text-base text-blue-600">
-          <i class="fa-solid fa-chart-line"></i>
-        </div>
-        <div class="min-w-0 flex-1 flex items-center justify-between pr-3 whitespace-nowrap opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200">
-          <span class="text-xs sm:text-sm font-semibold truncate">모의고사 성적 관리</span>
-          <i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
-        </div>
-      </button>
-
-      <button id="stuTabTargetUniv" onclick="AcademicManager.switchStudentTab('targetUniv'); App.closeMobileSidebar();" title="목표 대학 & 입시" class="w-full h-11 rounded-xl flex items-center relative transition-all cursor-pointer overflow-hidden text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 group/btn">
-        <div class="w-12 h-full flex-shrink-0 flex items-center justify-center text-base text-rose-500">
-          <i class="fa-solid fa-bullseye"></i>
-        </div>
-        <div class="min-w-0 flex-1 flex items-center justify-between pr-3 whitespace-nowrap opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200">
-          <span class="text-xs sm:text-sm font-semibold truncate">목표 대학 & 입시</span>
-          <i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
-        </div>
-      </button>
-
-      <button id="stuTabNotice" onclick="AcademicManager.switchStudentTab('notice'); App.closeMobileSidebar();" title="공지사항" class="w-full h-11 rounded-xl flex items-center relative transition-all cursor-pointer overflow-hidden text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 group/btn">
-        <div class="w-12 h-full flex-shrink-0 flex items-center justify-center text-base text-sky-500">
-          <i class="fa-solid fa-bullhorn"></i>
-        </div>
-        <div class="min-w-0 flex-1 flex items-center justify-between pr-3 whitespace-nowrap opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200">
-          <span class="text-xs sm:text-sm font-semibold truncate">공지사항</span>
-          <span id="stuNoticeBadgeCount" class="hidden px-2 py-0.5 bg-sky-100 text-sky-700 text-[10px] font-bold rounded-full">0</span>
-        </div>
-      </button>
-    </nav>
-
-
-    <!-- Expanded Section: Student Stats Cards & Quick Tools (Reveals on Hover in Desktop) -->
-    <div class="space-y-3 pt-2 lg:opacity-0 lg:max-h-0 lg:pointer-events-none lg:overflow-hidden group-hover/sidebar:lg:opacity-100 group-hover/sidebar:lg:max-h-[800px] group-hover/sidebar:lg:pointer-events-auto transition-all duration-300">
-      <!-- Student Stats Cards (2x2 Grid) -->
-      <div class="grid grid-cols-2 gap-2" id="studentStatsGrid">
-        <!-- Rendered by JS -->
-      </div>
-
-      <!-- Quick Actions / Utilities -->
-      <div class="glass-card p-2.5 rounded-2xl border border-slate-200/80 shadow-sm space-y-1.5">
-        <div class="text-[11px] font-bold text-slate-400 px-1 uppercase tracking-wider flex items-center gap-1.5">
-          <i class="fa-solid fa-bolt-lightning text-amber-500 text-[10px]"></i>
-          <span>빠른 학습 도구</span>
-        </div>
-        <div class="grid grid-cols-1">
-          <button onclick="AcademicManager.openAssessmentModal(); App.closeMobileSidebar();" class="w-full px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition flex items-center gap-2 cursor-pointer shadow-2xs">
-            <i class="fa-solid fa-plus text-emerald-600 text-xs"></i>
-            <span>학교 수행평가 등록</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </aside>
-
   <!-- Main Content Wrapper -->
-  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:pl-20">
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
     <!-- ========================================== -->
     <!-- 1. LANDING VIEW: UNIFIED LOGIN (통합 로그인) -->
     <!-- ========================================== -->
-    <section id="landingView" class="pace-landing"><div class="pace-intro"><span class="pace-kicker">A LITTLE, EVERY DAY.</span><h1>배움의 속도는<br>달라도,<br><em>앞으로.</em></h1><p>하루의 공부가 내일의 자신감이 되도록.<br>나의 리듬을 만들어가는 학습 공간, PACE.</p><div class="pace-intro-foot"><span>YOUR OWN PACE.</span></div></div>
+    <section id="landingView" class="pace-landing">
+      <div class="pace-intro">
+        <h1>배움의 속도는<br>달라도, <em>앞으로.</em></h1>
+        <p>나만의 학습 리듬을 만들어가는 공간, PACE.</p>
+        <img src="pace-study.svg?v=5" width="540" height="310" alt="" fetchpriority="high">
+      </div>
       <div class="max-w-sm mx-auto glass-card rounded-3xl p-6 sm:p-8 shadow-sm border border-indigo-100 mt-8">
-        <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl mx-auto mb-3 shadow-md shadow-indigo-200">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><path fill="currentColor" fill-rule="evenodd" d="M18 82V14h33c20 0 31 11 31 28S71 70 51 70H38V82H18zm20-32h13c7 0 11-3 11-8s-4-8-11-8H38v16z"/><path fill="currentColor" d="M18 14h20v20H18z"/><path fill="#bfe4d0" d="M18 60h20v10H18z"/></svg>
-        </div>
         <div class="text-center mb-6">
-          <span class="pace-kicker">WELCOME TO PACE</span><h2 class="pace-login-title">나의 페이스로<br>시작해볼까요.</h2>
+          <h2 class="pace-login-title">로그인</h2>
         </div>
         <form onsubmit="App.handleLogin(event); return false;" class="space-y-4" aria-busy="true">
           <div>
@@ -286,7 +171,7 @@
           <!-- Rendered by JS -->
         </div>
 
-      <!-- ================= 1. TAB: 학습 캘린더 & 기존 영어 시험 ================= -->
+      <!-- 학습 일정 -->
       <div id="stuContentSchedule" class="space-y-6">
         <!-- View Selector (Calendar vs List) -->
         <div class="flex items-center justify-between flex-wrap gap-4 pt-2">
@@ -300,13 +185,12 @@
               <span>시험 목록 보기</span>
             </button>
           </div>
-
-          <div class="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
+          <div class="schedule-legend flex items-center gap-3 text-xs text-slate-500 flex-wrap">
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> 통과</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span> 재시험 대기</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> 불합격 및 마감</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block"></span> 시험 예정</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> 수행평가</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full assessment-dot inline-block"></span> 수행평가</span>
           </div>
         </div>
 
@@ -373,6 +257,7 @@
             <!-- Populated by JS -->
           </div>
         </div>
+        <button type="button" id="addCalendarAssessment" hidden onclick="AcademicManager.openAssessmentModal()"><span aria-hidden="true">＋</span> 수행평가 등록</button>
       </div>
 
       <!-- ================= 2. TAB: 지필고사 시험범위 & 공부현황 ================= -->
@@ -442,191 +327,6 @@
         </div>
       </div>
 
-      <!-- ================= 3. TAB: 수행평가 관리 ================= -->
-      <div id="stuContentAssessment" class="hidden space-y-6">
-        <!-- Top Action & Filter Bar -->
-        <div class="glass-card rounded-2xl p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
-                <i class="fa-solid fa-list-check text-emerald-600"></i>
-                <span>나의 수행평가 관리</span>
-              </h3>
-              <p class="text-xs text-slate-500 mt-0.5">과목별 수행평가 일정을 확인하고, <strong class="text-indigo-600">준비 전 → 준비 후 → 응시 후</strong> 3단계 상태 변경과 점수 입력을 진행하세요.</p>
-            </div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <button onclick="AcademicManager.openAssessmentModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-md shadow-emerald-200">
-                <i class="fa-solid fa-plus"></i>
-                <span>새 수행평가 등록</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Status Filter Tabs & Counts -->
-          <div class="flex items-center gap-2 overflow-x-auto pt-2 border-t border-slate-100">
-            <button onclick="AcademicManager.filterStudentAssessments('ALL')" id="stuAssessFilterALL" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-900 text-white shadow-xs">
-              전체 (<span id="stuAssessCountALL">0</span>)
-            </button>
-            <button onclick="AcademicManager.filterStudentAssessments('준비 전')" id="stuAssessFilterBefore" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
-              준비 전 (<span id="stuAssessCountBefore">0</span>)
-            </button>
-            <button onclick="AcademicManager.filterStudentAssessments('준비 후')" id="stuAssessFilterReady" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100">
-              준비 후 (<span id="stuAssessCountReady">0</span>)
-            </button>
-            <button onclick="AcademicManager.filterStudentAssessments('응시 후')" id="stuAssessFilterDone" class="px-3 py-1.5 rounded-xl text-xs font-bold transition bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">
-              응시 완료 (<span id="stuAssessCountDone">0</span>)
-            </button>
-          </div>
-        </div>
-
-        <!-- Assessments Grid/List -->
-        <div id="stuAssessmentListContent" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Populated by JS -->
-        </div>
-      </div>
-
-      <!-- ================= 3. TAB: 내신 성적 관리 ================= -->
-      <div id="stuContentSchoolGrade" class="hidden space-y-6">
-        <div class="glass-card rounded-2xl p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
-                <i class="fa-solid fa-chart-column text-violet-600"></i>
-                <span>학교 내신 성적표</span>
-              </h3>
-              <p class="text-xs text-slate-500 mt-0.5">학기별 내신 성적을 기록하고, 이수단위 가중평균 등급을 실시간으로 확인하세요.</p>
-            </div>
-            <button onclick="AcademicManager.openSchoolGradeModal()" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-md shadow-violet-200">
-              <i class="fa-solid fa-plus"></i>
-              <span>과목 & 내신 성적 설정</span>
-            </button>
-          </div>
-
-          <!-- Semester Selector Tabs -->
-          <div class="flex items-center gap-2 overflow-x-auto pt-2 border-t border-slate-100" id="stuGradeTermPills">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-
-        <!-- Grade Summary Stats Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="stuGradeSummaryGrid">
-          <!-- Populated by JS -->
-        </div>
-
-        <!-- 1) 상대평가 과목 성적표 카드 (석차 5등급제) -->
-        <div class="glass-card rounded-2xl p-5 shadow-sm overflow-hidden space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2" id="stuGradeTableTitle">
-                <i class="fa-solid fa-chart-column text-violet-600"></i>
-                <span>상대평가 과목 성적표 (석차 5등급제)</span>
-              </h4>
-              <p class="text-[11px] text-slate-400 mt-0.5">석차 1~5등급이 산출되며 대입 가중평균 GPA에 반영되는 교과목입니다. (2022 개정 5등급제 기준)</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-violet-700 bg-violet-50 px-3 py-1 rounded-full border border-violet-200 shadow-2xs" id="stuGradeWeightedBadge">
-                상대평가 가중평균: - (5등급제)
-              </span>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto -mx-5 border-t border-slate-100">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-center">
-                <tr>
-                  <th class="py-3 px-3 text-left">과목명</th>
-                  <th class="py-3 px-2">단위</th>
-                  <th class="py-3 px-2">중간고사 (1차)</th>
-                  <th class="py-3 px-2">기말고사 (2차)</th>
-                  <th class="py-3 px-2 bg-emerald-50/50 text-emerald-900 font-semibold">수행평가 1</th>
-                  <th class="py-3 px-2 bg-teal-50/50 text-teal-900 font-semibold">수행평가 2</th>
-                  <th class="py-3 px-2">학기 최종 원점수</th>
-                  <th class="py-3 px-2">과목평균</th>
-                  <th class="py-3 px-2">전교석차</th>
-                  <th class="py-3 px-2 bg-violet-50/70 text-violet-900 font-black">석차등급</th>
-                  <th class="py-3 px-2">성취도</th>
-                  <th class="py-3 px-2">관리</th>
-                </tr>
-              </thead>
-              <tbody id="stuGradeTableBody" class="divide-y divide-slate-100 text-center">
-                <!-- Populated by JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 2) 절대평가 과목 성적표 카드 (성취평가제 / 진로선택 교과) -->
-        <div class="glass-card rounded-2xl p-5 shadow-sm overflow-hidden space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
-                <i class="fa-solid fa-star text-emerald-500"></i>
-                <span>절대평가 과목 성적표 (성취평가제 / 진로선택)</span>
-              </h4>
-              <p class="text-[11px] text-slate-400 mt-0.5">지필평가(시험) 없이 수행·활동 평가로 성취도(A·B·C)를 산출하는 절대평가 교과목입니다.</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 shadow-2xs" id="stuGradeAbsoluteBadge">
-                절대평가 이수: -
-              </span>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto -mx-5 border-t border-slate-100">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-center">
-                <tr>
-                  <th class="py-3 px-3 text-left">과목명</th>
-                  <th class="py-3 px-2">단위</th>
-                  <th class="py-3 px-2 bg-emerald-50/50 text-emerald-900 font-semibold">받은 점수</th>
-                  <th class="py-3 px-2 bg-emerald-50/80 text-emerald-950 font-black">합계</th>
-                  <th class="py-3 px-2 bg-emerald-50/70 text-emerald-900 font-black">성취도 (A·B·C)</th>
-                  <th class="py-3 px-2">관리</th>
-                </tr>
-              </thead>
-              <tbody id="stuGradeAbsoluteTableBody" class="divide-y divide-slate-100 text-center">
-                <!-- Populated by JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 3) 교양 과목 성적표 카드 (이수 교과 / P·F) -->
-        <div class="glass-card rounded-2xl p-5 shadow-sm overflow-hidden space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
-                <i class="fa-solid fa-book-open-reader text-indigo-500"></i>
-                <span>교양 과목 성적표 (이수 교과 / P·F)</span>
-              </h4>
-              <p class="text-[11px] text-slate-400 mt-0.5">석차등급 및 성취도 평가 없이 이수 여부(P)만 기록되는 교양 교과목입니다. (예: 철학, 심리학, 보건, 환경, 논술)</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-indigo-800 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200 shadow-2xs" id="stuGradeGeneralBadge">
-                교양 이수: -
-              </span>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto -mx-5 border-t border-slate-100">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-center">
-                <tr>
-                  <th class="py-3 px-3 text-left">과목명</th>
-                  <th class="py-3 px-2">단위</th>
-                  <th class="py-3 px-2 bg-indigo-50/70 text-indigo-900 font-black">이수 여부 (P / Pass)</th>
-                  <th class="py-3 px-2">비고</th>
-                  <th class="py-3 px-2">관리</th>
-                </tr>
-              </thead>
-              <tbody id="stuGradeGeneralTableBody" class="divide-y divide-slate-100 text-center">
-                <!-- Populated by JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
       <!-- ================= 4. TAB: 모의고사 성적 관리 ================= -->
       <div id="stuContentMockExam" class="hidden space-y-6">
         <div class="glass-card rounded-2xl p-5 shadow-sm space-y-4">
@@ -672,70 +372,6 @@
         </div>
       </div>
 
-      <!-- ================= 5. TAB: 목표 대학 & 입시 ================= -->
-      <div id="stuContentTargetUniv" class="hidden space-y-6">
-        <div class="glass-card rounded-2xl p-5 shadow-sm flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-bullseye text-rose-500"></i>
-              <span>목표 대학 및 학과 (1·2·3지망)</span>
-            </h3>
-            <p class="text-xs text-slate-500 mt-0.5">1·2·3지망 희망 대학/학과와 목표 등급을 설정하고 나의 현재 성적과 한눈에 비교해 보세요.</p>
-          </div>
-          <p class="text-xs text-slate-500">목표 대학은 프로필 설정에서 변경할 수 있어요.</p>
-        </div>
-
-        <!-- Target Univ 1, 2, 3 Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="stuTargetUnivCardsGrid">
-          <!-- Populated by JS -->
-        </div>
-
-        <!-- Motivation & Strategy Info Card -->
-        <div class="glass-card rounded-2xl p-6 border-l-4 border-rose-500 space-y-2 bg-gradient-to-br from-rose-50/50 to-white">
-          <h4 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-lightbulb text-rose-500"></i>
-            <span>입시 목표 달성 전략 가이드</span>
-          </h4>
-          <p class="text-xs text-slate-600 leading-relaxed" id="stuTargetUnivAdvice">
-            현재 1지망 대학 합격을 위해 가장 중요한 것은 전과목 내신 등급 유지와 수능 최저학력기준 충족입니다. 수행평가 감점을 최소화하고 정기 모의고사로 실전 감각을 키워보세요!
-          </p>
-        </div>
-      </div>
-
-      <!-- ================= 7. TAB: 공지사항 ================= -->
-      <div id="stuContentNotice" class="hidden space-y-6">
-        <!-- Top Action Bar -->
-        <div class="glass-card rounded-2xl p-5 shadow-sm flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
-              <i class="fa-solid fa-bullhorn text-sky-500"></i>
-              <span>공지사항</span>
-            </h3>
-            <p class="text-xs text-slate-500 mt-0.5">주요 학사 일정과 공지사항을 확인하세요.</p>
-          </div>
-          <div id="stuNoticeAdminActions" class="hidden">
-            <button onclick="AcademicManager.openNoticeModal()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-md shadow-sky-200 cursor-pointer">
-              <i class="fa-solid fa-plus"></i>
-              <span>새 공지 등록</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Notices Cards Container -->
-        <div id="stuNoticeCardsContainer" class="space-y-4">
-          <!-- Populated by JS -->
-        </div>
-
-        <!-- Empty State -->
-        <div id="stuNoticeEmptyState" class="hidden glass-card rounded-2xl p-12 text-center space-y-3">
-          <div class="w-16 h-16 rounded-2xl bg-sky-50 text-sky-500 flex items-center justify-center text-2xl mx-auto shadow-inner">
-            <i class="fa-solid fa-bullhorn"></i>
-          </div>
-          <h4 class="font-bold text-slate-800 text-base">등록된 공지사항이 없습니다.</h4>
-          <p class="text-xs text-slate-500">새로운 공지사항이 등록되면 이곳에 표시됩니다.</p>
-        </div>
-      </div>
-
     </section>
 
     <!-- ========================================== -->
@@ -746,7 +382,7 @@
       <div id="adminDataSyncNoticeBanner" class="hidden"></div>
 
       <!-- Admin Top Banner -->
-      <div class="bg-gradient-to-r from-slate-900 to-indigo-900 text-white rounded-2xl p-6 shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="admin-banner text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div class="flex items-center space-x-3">
           <div class="w-12 h-12 rounded-xl bg-indigo-500/30 border border-indigo-400/40 flex items-center justify-center text-xl text-indigo-300">
             <i class="fa-solid fa-chalkboard-user"></i>
@@ -769,7 +405,7 @@
       </div>
 
       <!-- Admin Tab Navigation -->
-      <div class="border-b border-slate-200 flex items-center gap-2 sm:gap-3 overflow-x-auto scrollbar-none">
+      <div class="admin-tabs">
         <button id="adminTabBtnTests" onclick="App.switchAdminTab('tests')" class="pb-3 px-2 border-b-2 border-indigo-600 font-bold text-xs sm:text-sm text-indigo-600 flex items-center gap-1.5 whitespace-nowrap">
           <i class="fa-solid fa-list-check"></i>
           <span>시험 & 성적 관리</span>
@@ -1260,7 +896,157 @@
     <!-- 6. TEXT MEMORIZE EXAM PAPER VIEW (본문암기 시험지 뷰) -->
     <!-- ========================================== -->
     <section id="textMemorizePaperView" class="hidden" aria-label="본문암기 시험지"></section>
-    <section id="paceReportView" class="hidden grammar-result-page" aria-label="단어 학습 기록"></section>
+    <section id="paceReportView" class="hidden grammar-result-page" aria-label="나의 성적">
+      <header class="grammar-result-heading">
+        <div><p class="pace-kicker" id="reportDate"></p><h1>쌓인 노력은,<br>숫자로 남아요.</h1><p class="grammar-result-subtitle" id="reportSubtitle"></p></div>
+        <button type="button" class="grammar-result-back" onclick="App.selectStudent(App.state.selectedStudentId)">학습공간으로 돌아가기 ↗</button>
+      </header>
+      <div class="report-switch" role="group" aria-label="성적 종류" hidden>
+        <button type="button" id="reportVocab" aria-pressed="true" aria-controls="vocabReport" onclick="App.switchReport('vocab')">단어 성적</button>
+        <button type="button" id="reportSchool" aria-pressed="false" aria-controls="stuContentSchoolGrade" onclick="App.switchReport('school')">학교 내신</button>
+      </div>
+      <div id="vocabReport" class="pace-report"></div>
+      <div id="stuContentSchoolGrade" class="hidden space-y-6" role="region" aria-label="내신 성적표">
+        <div class="glass-card rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-chart-column text-violet-600"></i>
+                <span>학교 내신 성적표</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">학기별 내신 성적을 기록하고, 이수단위 가중평균 등급을 실시간으로 확인하세요.</p>
+            </div>
+            <button onclick="AcademicManager.openSchoolGradeModal()" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-md shadow-violet-200">
+              <i class="fa-solid fa-plus"></i>
+              <span>과목 & 내신 성적 설정</span>
+            </button>
+          </div>
+
+          <!-- Semester Selector Tabs -->
+          <div class="flex items-center gap-2 overflow-x-auto pt-2 border-t border-slate-100" id="stuGradeTermPills">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Grade Summary Stats Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="stuGradeSummaryGrid">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- 1) 상대평가 과목 성적표 카드 (석차 5등급제) -->
+        <div class="glass-card rounded-2xl p-5 shadow-sm overflow-hidden space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2" id="stuGradeTableTitle">
+                <i class="fa-solid fa-chart-column text-violet-600"></i>
+                <span>상대평가 과목 성적표 (석차 5등급제)</span>
+              </h4>
+              <p class="text-[11px] text-slate-400 mt-0.5">석차 1~5등급이 산출되며 대입 가중평균 GPA에 반영되는 교과목입니다. (2022 개정 5등급제 기준)</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-violet-700 bg-violet-50 px-3 py-1 rounded-full border border-violet-200 shadow-2xs" id="stuGradeWeightedBadge">
+                상대평가 가중평균: - (5등급제)
+              </span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto -mx-5 border-t border-slate-100">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-center">
+                <tr>
+                  <th class="py-3 px-3 text-left">과목명</th>
+                  <th class="py-3 px-2">단위</th>
+                  <th class="py-3 px-2">중간고사 (1차)</th>
+                  <th class="py-3 px-2">기말고사 (2차)</th>
+                  <th class="py-3 px-2 bg-emerald-50/50 text-emerald-900 font-semibold">수행평가 1</th>
+                  <th class="py-3 px-2 bg-teal-50/50 text-teal-900 font-semibold">수행평가 2</th>
+                  <th class="py-3 px-2">학기 최종 원점수</th>
+                  <th class="py-3 px-2">과목평균</th>
+                  <th class="py-3 px-2">전교석차</th>
+                  <th class="py-3 px-2 bg-violet-50/70 text-violet-900 font-black">석차등급</th>
+                  <th class="py-3 px-2">성취도</th>
+                  <th class="py-3 px-2">관리</th>
+                </tr>
+              </thead>
+              <tbody id="stuGradeTableBody" class="divide-y divide-slate-100 text-center">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2) 절대평가 과목 성적표 카드 (성취평가제 / 진로선택 교과) -->
+        <div class="glass-card rounded-2xl p-5 shadow-sm overflow-hidden space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-star text-emerald-500"></i>
+                <span>절대평가 과목 성적표 (성취평가제 / 진로선택)</span>
+              </h4>
+              <p class="text-[11px] text-slate-400 mt-0.5">지필평가(시험) 없이 수행·활동 평가로 성취도(A·B·C)를 산출하는 절대평가 교과목입니다.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 shadow-2xs" id="stuGradeAbsoluteBadge">
+                절대평가 이수: -
+              </span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto -mx-5 border-t border-slate-100">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-center">
+                <tr>
+                  <th class="py-3 px-3 text-left">과목명</th>
+                  <th class="py-3 px-2">단위</th>
+                  <th class="py-3 px-2 bg-emerald-50/50 text-emerald-900 font-semibold">받은 점수</th>
+                  <th class="py-3 px-2 bg-emerald-50/80 text-emerald-950 font-black">합계</th>
+                  <th class="py-3 px-2 bg-emerald-50/70 text-emerald-900 font-black">성취도 (A·B·C)</th>
+                  <th class="py-3 px-2">관리</th>
+                </tr>
+              </thead>
+              <tbody id="stuGradeAbsoluteTableBody" class="divide-y divide-slate-100 text-center">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3) 교양 과목 성적표 카드 (이수 교과 / P·F) -->
+        <div class="glass-card rounded-2xl p-5 shadow-sm overflow-hidden space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+                <i class="fa-solid fa-book-open-reader text-indigo-500"></i>
+                <span>교양 과목 성적표 (이수 교과 / P·F)</span>
+              </h4>
+              <p class="text-[11px] text-slate-400 mt-0.5">석차등급 및 성취도 평가 없이 이수 여부(P)만 기록되는 교양 교과목입니다. (예: 철학, 심리학, 보건, 환경, 논술)</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-indigo-800 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200 shadow-2xs" id="stuGradeGeneralBadge">
+                교양 이수: -
+              </span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto -mx-5 border-t border-slate-100">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-center">
+                <tr>
+                  <th class="py-3 px-3 text-left">과목명</th>
+                  <th class="py-3 px-2">단위</th>
+                  <th class="py-3 px-2 bg-indigo-50/70 text-indigo-900 font-black">이수 여부 (P / Pass)</th>
+                  <th class="py-3 px-2">비고</th>
+                  <th class="py-3 px-2">관리</th>
+                </tr>
+              </thead>
+              <tbody id="stuGradeGeneralTableBody" class="divide-y divide-slate-100 text-center">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
     <section id="grammarCompletionView" class="hidden grammar-result-page" aria-label="문법 테스트 성적"></section>
     <section id="grammarTestView" class="hidden space-y-6">
       <div id="grammarProgress" class="grammar-unified-progress"></div>
@@ -1270,7 +1056,6 @@
     </section>
     <section id="weeklyReviewView" class="hidden max-w-6xl mx-auto w-full px-4 sm:px-6 py-6"></section>
   </main>
-  <section id="motionExamView" class="hidden" aria-label="시험지 응시 화면"></section>
 
   <!-- ========================================== -->
   <!-- Admin Vocab Tab Content (inside adminDashboardView, appended by JS) -->
@@ -1280,7 +1065,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v2.1.53</p>
+      <p>v2.1.54</p>
     </div>
   </footer>
 
@@ -3246,20 +3031,12 @@
     </div>
   </div>
 
-  <dialog id="examModeDialog" class="pace-password-dialog exam-mode-dialog" aria-labelledby="examModeTitle" oncancel="if(ExamPresentation.pending?.saving) event.preventDefault(); else ExamPresentation.cancelPending()" onclose="if(!this.open) ExamPresentation.cancelPending()">
-    <div class="pace-password-heading"><h2 id="examModeTitle">시험 모드를 선택하세요.</h2><button type="button" onclick="ExamPresentation.cancelPending()" aria-label="닫기">✕</button></div>
-    <p class="signup-description">처음 한 번 선택하면 문법·복습 모두 같은 모드로 시작해요.<br>프로필 설정에서 언제든 변경할 수 있습니다.</p>
-    <div id="examModeChoices" class="exam-mode-options" role="radiogroup" aria-label="시험 모드"></div>
-    <p id="examModeMessage" class="signup-error" role="status" aria-live="polite"></p>
-    <button type="button" class="signup-primary" onclick="ExamPresentation.confirm()">선택하고 시작 <span aria-hidden="true">→</span></button>
-  </dialog>
-  <dialog id="passwordSettingsDialog" class="pace-password-dialog" aria-labelledby="passwordSettingsTitle" oncancel="if(PaceAuth.passwordBusy || PaceAuth.goalBusy || PaceAuth.universityBusy || PaceAuth.examModeBusy) event.preventDefault()" onclose="document.getElementById('passwordSettingsForm').reset(); document.getElementById('goalSettingsForm').reset()">
+  <dialog id="passwordSettingsDialog" class="pace-password-dialog" aria-labelledby="passwordSettingsTitle" oncancel="if(PaceAuth.passwordBusy || PaceAuth.goalBusy || PaceAuth.universityBusy) event.preventDefault()" onclose="document.getElementById('passwordSettingsForm').reset(); document.getElementById('goalSettingsForm').reset()">
     <div class="pace-password-heading"><div><span class="pace-kicker">PROFILE SETTINGS</span><h2 id="passwordSettingsTitle">프로필 설정</h2></div><button type="button" onclick="PaceAuth.closePasswordSettings()" aria-label="닫기">✕</button></div>
     <div class="pace-profile-tabs" role="tablist" aria-label="프로필 설정 메뉴">
       <button id="goalSettingsTab" type="button" role="tab" aria-controls="goalSettingsForm" aria-selected="true" onclick="PaceAuth.switchProfileTab('goal')" onkeydown="PaceAuth.profileTabKeydown(event, 'goal')">목표 설정</button>
       <button id="universitySettingsTab" type="button" role="tab" aria-controls="universitySettingsForm" aria-selected="false" tabindex="-1" onclick="PaceAuth.switchProfileTab('university')" onkeydown="PaceAuth.profileTabKeydown(event, 'university')">목표 대학</button>
       <button id="passwordSettingsTab" type="button" role="tab" aria-controls="passwordSettingsForm" aria-selected="false" tabindex="-1" onclick="PaceAuth.switchProfileTab('password')" onkeydown="PaceAuth.profileTabKeydown(event, 'password')">비밀번호 변경</button>
-      <button id="examModeSettingsTab" type="button" role="tab" aria-controls="examModeSettingsForm" aria-selected="false" tabindex="-1" onclick="PaceAuth.switchProfileTab('examMode')" onkeydown="PaceAuth.profileTabKeydown(event, 'examMode')">시험 모드</button>
     </div>
     <form id="goalSettingsForm" role="tabpanel" aria-labelledby="goalSettingsTab" onsubmit="PaceAuth.saveGoal(event)">
       <p class="signup-description">이루고 싶은 학습 목표를 적어보세요. 저장한 목표는 홈 화면에 표시돼요.</p>
@@ -3273,12 +3050,6 @@
       <p class="signup-description">가고 싶은 대학과 학과를 차근차근 정해보세요.<br>1지망은 필수, 2·3지망과 전형별 목표는 선택이에요.</p>
       <div id="profileUniversityEditor"></div>
     </section>
-    <form id="examModeSettingsForm" role="tabpanel" aria-labelledby="examModeSettingsTab" onsubmit="PaceAuth.saveExamMode(event)" hidden>
-      <p class="signup-description">문법·복습에 공통으로 사용할 모드를 선택하세요.<br>변경한 설정은 다음 응시부터 적용됩니다.</p>
-      <div id="examModeSettingsOptions" class="exam-mode-options" role="radiogroup" aria-label="기본 시험 모드"></div>
-      <p id="examModeSettingsMessage" class="signup-error" role="status" aria-live="polite"></p>
-      <button class="signup-primary" type="submit">설정 저장 <span aria-hidden="true">→</span></button>
-    </form>
     <form id="passwordSettingsForm" role="tabpanel" aria-labelledby="passwordSettingsTab" onsubmit="PaceAuth.changePassword(event)" novalidate hidden>
       <p class="signup-description">현재 비밀번호를 확인한 뒤 새 비밀번호로 변경해요.</p>
       <label for="currentPassword">현재 비밀번호</label><input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required>
@@ -3762,56 +3533,6 @@
     </div>
   </div>
 
-  <!-- 6. 공지사항 & 학업 안내 등록/수정 모달 -->
-  <div id="academicNoticeModal" class="pace-dialog fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
-    <div class="pace-dialog-shell bg-white rounded-3xl max-w-lg w-full shadow-2xl modal-content transform scale-95 opacity-0 border border-slate-100 overflow-hidden flex flex-col max-h-[92vh] animate-scale-up">
-      <div class="pace-dialog-heading p-6 bg-gradient-to-r from-sky-600 to-indigo-600 text-white flex items-center justify-between flex-shrink-0">
-        <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg text-sky-100">
-            <i class="fa-solid fa-bullhorn"></i>
-          </div>
-          <div>
-            <h3 class="text-lg font-bold" id="noticeModalTitle">공지사항 등록</h3>
-            <p class="text-xs text-sky-100">학생들에게 전달할 중요 공지사항을 등록합니다.</p>
-          </div>
-        </div>
-        <button type="button" onclick="AcademicManager.closeNoticeModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition cursor-pointer">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <form id="academicNoticeForm" onsubmit="AcademicManager.saveNotice(event); return false;" class="pace-dialog-body p-6 overflow-y-auto space-y-4">
-        <input type="hidden" id="noticeEditId" value="" />
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">공지 제목 <span class="text-rose-500">*</span></label>
-          <input type="text" id="noticeTitleInput" placeholder="공지사항 제목을 입력하세요" class="w-full py-2.5 px-3.5 rounded-xl border border-slate-300 font-bold text-slate-900 text-sm focus:ring-2 focus:ring-sky-500 transition" required />
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">상세 내용 <span class="text-rose-500">*</span></label>
-          <textarea id="noticeContentInput" rows="6" placeholder="공지 및 안내 내용을 구체적으로 입력하세요. 줄바꿈이 그대로 반영됩니다." class="w-full py-2.5 px-3.5 rounded-xl border border-slate-300 text-xs text-slate-800 font-medium focus:ring-2 focus:ring-sky-500 transition leading-relaxed" required></textarea>
-        </div>
-
-        <div class="flex items-center gap-2 pt-1">
-          <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-            <input type="checkbox" id="noticeIsPinnedInput" class="w-4 h-4 text-sky-600 rounded border-slate-300 focus:ring-sky-500 cursor-pointer" />
-            <span>상단 고정 (중요 공지로 강조)</span>
-          </label>
-        </div>
-
-        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" onclick="AcademicManager.closeNoticeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs hover:bg-slate-50 transition cursor-pointer">
-            취소
-          </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition shadow-md shadow-sky-200 cursor-pointer">
-            공지 저장하기
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Toast Notification Container -->
   <div id="toastContainer"></div>
 
@@ -3892,24 +3613,22 @@
 <script src="weekly_review_logic.js?v=20261110_zero01"></script>
 <script src="grammar_data.js?v=20261113_relative01"></script>
 <script src="grammar_paper.js?v=20261113_relative01"></script>
-<script src="exam_mode.js?v=20261113_motion01"></script>
-<script src="exam_motion.js?v=20261113_motion01"></script>
 <script src="data.js?v=20261112_student_delete01"></script>
 <script src="grammar_store.js?v=20261113_relative01"></script>
 <script src="weekly_review_store.js?v=20261109_delete01"></script>
 <script src="writing-progress.js?v=20261217_writing"></script>
-<script src="passage-paper.js?v=20261218_paper"></script>
-<script src="app.js?v=20261218_tm"></script>
-<script src="grammar.js?v=20261217_split"></script>
+<script src="passage-paper.js?v=20261219_lime"></script>
+<script src="app.js?v=20261219_report"></script>
+<script src="grammar.js?v=20261219_classic"></script>
 
-<script src="weekly_review.js?v=20261217_split"></script>
+<script src="weekly_review.js?v=20261219_classic"></script>
 
 <!-- ========================================== -->
-<!-- YEM ACADEMIC MANAGEMENT PLATFORM JAVASCRIPT -->
+<!-- PACE academic management -->
 <!-- ========================================== -->
 <script>
 /**
- * YEM 학업관리 플랫폼 확장 모듈 (AcademicManager)
+ * PACE 학업관리 모듈 (AcademicManager)
  * - 수행평가 관리 (진행상태 3단계: 준비 전, 준비 후, 응시 후 + 학생 직접 점수 입력)
  * - 학교 내신 성적 관리 (과목별 단위수, 원점수, 평균, 편차, 등급 및 가중평균 산출)
  * - 모의고사 성적 관리 (대성 더프, 메가 러셀 등 사설 모의고사 및 교육청·평가원)
@@ -3917,12 +3636,10 @@
  */
 const AcademicManager = {
   // 현재 탭 상태
-  studentTab: 'schedule', // 'schedule' | 'examPrep' | 'assessment' | 'schoolGrade' | 'mockExam' | 'targetUniv'
   studentExamFilter: 'ALL', // 'ALL' | '중간고사' | '기말고사'
   studentExamTerm: '1-2',
   adminExamTerm: '1-2',
   draftScopeSections: [],
-  studentAssessFilter: 'ALL', // 'ALL' | '준비 전' | '준비 후' | '응시 후'
   studentMockFilter: 'ALL', // 'ALL' | 'OFFICIAL' | 'EVAL' | 'PRIVATE'
   selectedGradeTerm: '1-2', // 현재 학기: 1학년 2학기
 
@@ -3937,7 +3654,6 @@ const AcademicManager = {
     mockExams: 'yem_academic_mock_exams_v3',
     targetUnivs: 'yem_academic_target_univs_v3',
     examScopes: 'yem_academic_exam_scopes_v3',
-    notices: 'yem_academic_notices_v3',
     initialized: 'yem_academic_initialized_v3'
   },
 
@@ -4108,7 +3824,7 @@ const AcademicManager = {
 
     this.hookIntoApp();
     this.initCloudSync();
-    console.log('✅ YEM 학업관리 플랫폼 엔진 초기화 완료 (수행평가·내신·모의고사·목표대학 클라우드 실시간 동기화 가동)');
+    console.log('PACE 학업관리 모듈 초기화 완료');
   },
 
   seedDefaultDataIfEmpty() {
@@ -4899,13 +4615,6 @@ const AcademicManager = {
     if (typeof App !== 'undefined' && App.state && App.state.selectedStudentId) {
       this.enhanceStudentDashboard();
     }
-    // 학생 화면 탭 리렌더링
-    if (this.studentTab === 'examPrep') this.renderStudentExamScopes();
-    this.renderStudentAssessments();
-    if (this.studentTab === 'schoolGrade') this.renderStudentSchoolGrades();
-    if (this.studentTab === 'mockExam') this.renderStudentMockExams();
-    if (this.studentTab === 'targetUniv') this.renderStudentTargetUnivs();
-
     // 관리자 화면 탭 리렌더링
     const adminTab = this.currentAdminTab || String(App?.state?.adminTab || '').toLowerCase();
     if (adminTab === 'assessment') this.renderAdminAssessmentsTab();
@@ -4994,7 +4703,7 @@ const AcademicManager = {
               const isReady = item.status === '준비 후';
               
               let statusText = '예정';
-              let statusBg = 'bg-emerald-900/70 text-emerald-100';
+              let statusBg = 'assessment-status';
               if (isDone) {
                 statusText = item.studentScore != null ? `${item.studentScore}점` : '완료';
                 statusBg = 'bg-white text-emerald-700 shadow-2xs font-bold';
@@ -5028,20 +4737,20 @@ const AcademicManager = {
 
               const secondLineHtml = `
                 <div class="text-[9px] truncate leading-tight mt-[2px] min-w-0" title="${cleanSessionTitle ? '[' + cleanSessionTitle + '] ' : ''}${descTitle}${descSub}">
-                  ${sessionPrefix}<span class="text-white font-semibold align-middle">${descTitle}</span><span class="text-emerald-100/80 font-normal align-middle">${descSub}</span>
+                  ${sessionPrefix}<span class="font-semibold align-middle">${descTitle}</span><span class="font-normal align-middle">${descSub}</span>
                 </div>
               `;
 
               const teacherLabel = item.teacherName ? ` (${this.escapeHtml(item.teacherName)})` : '';
               return `
                 <div onclick="AcademicManager.openAssessmentDetailModal('${item.id}'); event.stopPropagation();" 
-                     class="test-event-pill calendar-assessment-pill px-1.5 py-[3px] rounded-md mb-1 text-[10px] flex flex-col justify-center shadow-xs bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-400/80 cursor-pointer transition"
+                     class="test-event-pill calendar-assessment-pill px-1.5 py-[3px] rounded-md mb-1 text-[10px] flex flex-col justify-center border cursor-pointer transition"
                      title="[학교 수행평가] ${this.escapeHtml(item.subject)}${teacherLabel} - ${cleanSessionTitle ? '[' + cleanSessionTitle + '] ' : ''}${this.escapeHtml(item.title)} (${periodLabel})${hasContent ? ' | 내용: ' + this.escapeHtml(item.content) : ''}${memo ? ' | 차시: ' + this.escapeHtml(memo) : ''}${isDone && item.studentScore != null ? ' | 점수: ' + item.studentScore + '점' : ''}">
                   <div class="flex items-center justify-between gap-1 w-full min-w-0">
                     <div class="flex items-center gap-1 min-w-0 truncate">
-                      <i class="fa-solid fa-school text-[8.5px] text-emerald-200 flex-shrink-0"></i>
-                      <span class="bg-emerald-800/90 px-1 py-[1.5px] rounded text-[8.5px] font-bold text-emerald-100 flex-shrink-0 leading-none">${this.escapeHtml(periodLabel)}</span>
-                      <span class="font-bold text-[9.5px] text-white truncate leading-none min-w-0">${this.escapeHtml(item.subject)}</span>
+                      <i class="fa-solid fa-school text-[8.5px] flex-shrink-0"></i>
+                      <span class="assessment-period px-1 py-[1.5px] rounded text-[8.5px] font-bold flex-shrink-0 leading-none">${this.escapeHtml(periodLabel)}</span>
+                      <span class="font-bold text-[9.5px] truncate leading-none min-w-0">${this.escapeHtml(item.subject)}</span>
                     </div>
                     <span class="text-[8.5px] px-1.5 py-[1.5px] rounded-full font-bold flex-shrink-0 shadow-2xs leading-none ${statusBg}">${statusText}</span>
                   </div>
@@ -5114,216 +4823,14 @@ const AcademicManager = {
   },
 
   // ----------------------------------------------------
-  // 학생 대시보드 탭 전환 & 배너 강화
-  // ----------------------------------------------------
-  switchStudentTab(tabName) {
-    // 삭제된 탭으로 전환 시도 시 기본 탭으로 리다이렉트
-    if (tabName === 'examPrep' || tabName === 'mockExam') tabName = 'schedule';
-    const isCalendarOnly = typeof App?.isCalendarOnlyStudent === 'function' && App.isCalendarOnlyStudent();
-    if (isCalendarOnly) tabName = 'schedule';
-    this.studentTab = tabName;
-    const tabs = ['schedule', 'examPrep', 'assessment', 'schoolGrade', 'mockExam', 'targetUniv', 'notice'];
-
-    const iconColors = {
-      schedule: { active: 'text-white', inactive: 'text-indigo-600' },
-      examPrep: { active: 'text-amber-200', inactive: 'text-amber-500' },
-      assessment: { active: 'text-emerald-300', inactive: 'text-emerald-600' },
-      schoolGrade: { active: 'text-violet-200', inactive: 'text-violet-600' },
-      mockExam: { active: 'text-sky-300', inactive: 'text-blue-600' },
-      targetUniv: { active: 'text-rose-300', inactive: 'text-rose-500' },
-      notice: { active: 'text-sky-200', inactive: 'text-sky-500' }
-    };
-
-    // 항상 숨겨야 하는 탭 목록 (삭제된 기능)
-    const permanentlyHidden = ['examPrep', 'mockExam'];
-
-    tabs.forEach(t => {
-      const btn = document.getElementById(`stuTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
-      const content = document.getElementById(`stuContent${t.charAt(0).toUpperCase() + t.slice(1)}`);
-
-      if (btn) {
-        // 삭제된 탭은 항상 hidden 유지
-        if (permanentlyHidden.includes(t) || (isCalendarOnly && t !== 'schedule')) {
-          btn.classList.add('hidden');
-          if (content) content.classList.add('hidden');
-          return;
-        }
-
-        const icon = btn.querySelector('i');
-        const colorCfg = iconColors[t];
-
-        const chevron = btn.querySelector('.fa-chevron-right');
-
-        if (t === tabName) {
-          btn.className = 'w-full h-11 rounded-xl flex items-center relative transition-all cursor-pointer overflow-hidden bg-indigo-600 text-white shadow-xs group/btn';
-          if (icon && colorCfg) {
-            icon.className = icon.className.replace(/text-[a-z0-9-]+/g, '').trim() + ' ' + colorCfg.active;
-          }
-          if (chevron) {
-            chevron.className = 'fa-solid fa-chevron-right text-[10px] text-white/70';
-          }
-        } else {
-          btn.className = 'w-full h-11 rounded-xl flex items-center relative transition-all cursor-pointer overflow-hidden text-slate-700 hover:text-slate-900 hover:bg-slate-100/80 group/btn';
-          if (icon && colorCfg) {
-            icon.className = icon.className.replace(/text-[a-z0-9-]+/g, '').trim() + ' ' + colorCfg.inactive;
-          }
-          if (chevron) {
-            chevron.className = 'fa-solid fa-chevron-right text-[10px] text-slate-300';
-          }
-        }
-      }
-
-      if (content) {
-        if (t === tabName) {
-          content.classList.remove('hidden');
-        } else {
-          content.classList.add('hidden');
-        }
-      }
-    });
-
-    const badge = document.getElementById('stuAssessmentBadgeCount');
-    if (badge) {
-      badge.className = (tabName === 'assessment')
-        ? 'px-2 py-0.5 bg-white/20 text-white text-[10px] font-black rounded-full'
-        : 'px-2 py-0.5 bg-emerald-100 text-emerald-700 text-[10px] font-black rounded-full';
-    }
-
-    const examBadge = document.getElementById('stuExamPrepBadgeCount');
-    if (examBadge) {
-      examBadge.className = (tabName === 'examPrep')
-        ? 'px-2 py-0.5 bg-white/20 text-white text-[10px] font-black rounded-full'
-        : 'px-2 py-0.5 bg-amber-100 text-amber-800 text-[10px] font-black rounded-full';
-    }
-
-    const noticeBadge = document.getElementById('stuNoticeBadgeCount');
-    if (noticeBadge) {
-      noticeBadge.className = (tabName === 'notice')
-        ? 'px-2 py-0.5 bg-white/20 text-white text-[10px] font-black rounded-full'
-        : 'px-2 py-0.5 bg-sky-100 text-sky-700 text-[10px] font-black rounded-full';
-    }
-
-    if (tabName === 'examPrep') this.renderStudentExamScopes();
-    if (tabName === 'assessment') this.renderStudentAssessments();
-    if (tabName === 'schoolGrade') this.renderStudentSchoolGrades();
-    if (tabName === 'mockExam') this.renderStudentMockExams();
-    if (tabName === 'targetUniv') this.renderStudentTargetUnivs();
-    if (tabName === 'notice') this.renderStudentNotices();
-  },
-
   enhanceStudentDashboard() {
-    const studentId = Number(App.state.selectedStudentId);
-    if (!studentId) return;
-
-    // 1. 배너에 1·2·3지망 목표 대학 쇼케이스 주입 (대형 공식 엠블럼 + 상세 목표 정보)
-    const banner = document.getElementById('studentBanner');
-    if (banner) {
-      // 기존 구형 중복 텍스트(작은 글씨 목표) 숨김 처리
-      banner.querySelectorAll('p').forEach(p => {
-        if (p.innerHTML.includes('fa-bullseye') && p.textContent.includes('목표:')) {
-          p.style.display = 'none';
-        }
-      });
-
-      const existingBadge = document.getElementById('bannerTargetUnivWrap');
-      if (existingBadge) existingBadge.remove();
-
-      const targetUnivs = this.getTargetUnivs()[studentId] || [];
-      const u1 = targetUnivs.find(u => u.rank === 1);
-
-      const hasUniv = !!(u1 && u1.name && u1.name.trim());
-      const univName = hasUniv ? u1.name.trim() : '목표 대학 미설정';
-      const univMajor = hasUniv ? (u1.major || '학과 미등록') : '클릭하여 목표 학과를 등록하세요';
-      const univType = (hasUniv && u1.type) ? u1.type : '학생부종합';
-      const targetGrade = (hasUniv && u1.targetGrade) ? u1.targetGrade : null;
-      const targetMin = (hasUniv && u1.targetMin) ? u1.targetMin : null;
-
-      // 목표 대학 공식 로고 (w-11 h-11 sm:w-12 sm:h-12: 44~48px)
-      const logoHtml = hasUniv 
-        ? this.getUnivLogoHtml(univName, 'w-11 h-11 sm:w-12 sm:h-12') 
-        : `<div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 flex-shrink-0 shadow-3xs"><i class="fa-solid fa-bullseye text-base text-slate-400"></i></div>`;
-
-      const univSectionHtml = hasUniv ? `
-        <div id="bannerTargetUnivWrap" class="mt-4 pt-3.5 border-t border-slate-200/80">
-          <div class="rounded-xl p-3 sm:p-3.5 bg-white border border-slate-200/90 shadow-3xs flex items-center justify-between gap-3 sm:gap-4">
-            
-            <!-- 왼쪽: 로고 + 대학교 정보 (클릭 수정 불가 정적 표시) -->
-            <div class="flex items-center gap-3 sm:gap-3.5 min-w-0 flex-1">
-              ${logoHtml}
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-wrap">
-                  <h4 class="text-base sm:text-lg font-black text-slate-900 truncate tracking-tight">
-                    ${this.escapeHtml(univName)}
-                  </h4>
-                  ${univMajor ? `
-                    <span class="text-slate-300 text-xs font-light select-none">|</span>
-                    <span class="text-xs sm:text-sm font-semibold text-slate-600 truncate">
-                      ${this.escapeHtml(univMajor)}
-                    </span>
-                  ` : ''}
-                </div>
-
-                <!-- 입시 지표 뱃지 -->
-                <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold border border-slate-200/70">
-                    <i class="fa-solid fa-graduation-cap text-[10px] text-slate-400"></i>
-                    <span>${this.escapeHtml(univType)}</span>
-                  </span>
-                  ${targetGrade ? `
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 font-bold border border-amber-200/70">
-                      <i class="fa-solid fa-bullseye text-[10px] text-amber-500"></i>
-                      <span>목표 ${this.escapeHtml(targetGrade)}</span>
-                    </span>
-                  ` : ''}
-                  ${targetMin ? `
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-800 font-bold border border-indigo-200/70">
-                      <i class="fa-solid fa-bookmark text-[10px] text-indigo-500"></i>
-                      <span>최저 ${this.escapeHtml(targetMin)}</span>
-                    </span>
-                  ` : ''}
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      ` : `
-        <div id="bannerTargetUnivWrap" class="mt-4 pt-3.5 border-t border-slate-200/80">
-          <div class="rounded-xl p-3 sm:p-3.5 bg-slate-50/60 border border-dashed border-slate-300 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 shadow-3xs shrink-0">
-                <i class="fa-solid fa-bullseye text-base sm:text-lg"></i>
-              </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <h4 class="text-sm sm:text-base font-bold text-slate-700 truncate">
-                    목표 대학이 설정되지 않았습니다
-                  </h4>
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5 truncate">
-                  상단 '목표 대학 & 입시' 메뉴에서 목표 대학과 전형 정보를 등록할 수 있습니다.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-      banner.insertAdjacentHTML('beforeend', univSectionHtml);
-    }
-
-    // 2. 수행평가 진행 중 개수 뱃지 갱신 (지필고사 탭 제거로 해당 뱃지 비활성화)
-
-    const assessments = this.getAssessments().filter(a => Number(a.studentId) === Number(studentId));
-    const activeCount = assessments.filter(a => a.status !== '응시 후').length;
-    const badgeCount = document.getElementById('stuAssessmentBadgeCount');
-    if (badgeCount) badgeCount.textContent = activeCount;
-
-    // 3. 현재 열려 있는 탭 갱신 (사이드바 메뉴 활성 상태 동기화)
-    this.switchStudentTab(this.studentTab || 'schedule');
+    if (!App.state.selectedStudentId) return;
+    if (App.state.view === 'paceReport') return App.renderPaceReport?.();
+    if (App.state.view !== 'student') return;
+    document.getElementById('addCalendarAssessment').hidden = App.isCalendarOnlyStudent();
     App.renderPaceHome?.();
   },
 
-  // ----------------------------------------------------
   // 학생: 지필고사 시험범위 & 공부현황 관리
   // ----------------------------------------------------
   resetStudentExamScopeFilters() {
@@ -5340,7 +4847,7 @@ const AcademicManager = {
   },
 
   viewExamScopeFromCalendar(scopeId) {
-    this.switchStudentTab('examPrep');
+    this.enhanceStudentDashboard();
     const scope = this.getExamScopes().find(s => s.id === scopeId);
     if (scope) {
       this.studentExamTerm = scope.term || 'ALL';
@@ -5910,7 +5417,7 @@ const AcademicManager = {
           let gyuinScopeBtn = '';
           if (studentId !== 11 && totalExistingScopes.some(s => Number(s.studentId) === 11)) {
             gyuinScopeBtn = `
-              <button onclick="App.selectStudent(11); AcademicManager.switchStudentTab('examPrep');" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition inline-flex items-center gap-2 shadow-sm cursor-pointer">
+              <button onclick="App.selectStudent(11)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition inline-flex items-center gap-2 shadow-sm cursor-pointer">
                 <i class="fa-solid fa-user-graduate text-[11px]"></i>
                 <span>송규인 학생 시험범위 보기</span>
               </button>
@@ -6210,223 +5717,6 @@ const AcademicManager = {
     }).join('');
   },
 
-  // ----------------------------------------------------
-  // 학생: 수행평가 관리 (100점 만점 + 반영비율 % 적용)
-  // ----------------------------------------------------
-  filterStudentAssessments(status) {
-    this.studentAssessFilter = status;
-    this.renderStudentAssessments();
-  },
-
-  renderStudentAssessments() {
-    const studentId = Number(App.state.selectedStudentId);
-    const container = document.getElementById('stuAssessmentListContent');
-    if (!container) return;
-
-    let list = this.getAssessments().filter(a => Number(a.studentId) === studentId);
-
-    // 카운트 갱신
-    const countALL = list.length;
-    const countBefore = list.filter(a => a.status === '준비 전').length;
-    const countReady = list.filter(a => a.status === '준비 후').length;
-    const countDone = list.filter(a => a.status === '응시 후').length;
-
-    const elCountALL = document.getElementById('stuAssessCountALL');
-    const elCountBefore = document.getElementById('stuAssessCountBefore');
-    const elCountReady = document.getElementById('stuAssessCountReady');
-    const elCountDone = document.getElementById('stuAssessCountDone');
-    if (elCountALL) elCountALL.textContent = countALL;
-    if (elCountBefore) elCountBefore.textContent = countBefore;
-    if (elCountReady) elCountReady.textContent = countReady;
-    if (elCountDone) elCountDone.textContent = countDone;
-
-    // 필터 버튼 활성화 스타일
-    const filterMap = {
-      'ALL': 'stuAssessFilterALL',
-      '준비 전': 'stuAssessFilterBefore',
-      '준비 후': 'stuAssessFilterReady',
-      '응시 후': 'stuAssessFilterDone'
-    };
-    Object.keys(filterMap).forEach(key => {
-      const btn = document.getElementById(filterMap[key]);
-      if (btn) {
-        if (key === this.studentAssessFilter) {
-          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-900 text-white shadow-xs';
-        } else {
-          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 text-slate-600 hover:bg-slate-200';
-        }
-      }
-    });
-
-    if (this.studentAssessFilter !== 'ALL') {
-      list = list.filter(a => a.status === this.studentAssessFilter);
-    }
-
-    // 마감일 기준 오름차순 정렬
-    list.sort((a, b) => new Date(a.dueDate || '9999-12-31') - new Date(b.dueDate || '9999-12-31'));
-
-    if (list.length === 0) {
-      container.innerHTML = `
-        <div class="col-span-full glass-card rounded-2xl p-8 text-center text-slate-400 space-y-3">
-          <i class="fa-solid fa-list-check text-4xl text-slate-300"></i>
-          <p class="text-sm font-bold text-slate-600">등록된 수행평가 과제가 없습니다.</p>
-          <button onclick="AcademicManager.openAssessmentModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 transition">
-            + 새 수행평가 과제 등록하기
-          </button>
-        </div>
-      `;
-      return;
-    }
-
-    container.innerHTML = list.map(item => {
-      const dDay = this.calculateDDay(item.dueDate);
-      const isOverdue = dDay.includes('마감');
-      const subjectBadge = this.getSubjectBadge(item.subject);
-      const ratio = Number(item.ratio) || 20;
-
-      // 상태별 배지
-      let statusBadge = '';
-      if (item.status === '준비 전') {
-        statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700 border border-slate-300">준비 전</span>';
-      } else if (item.status === '준비 후') {
-        statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">준비 후</span>';
-      } else {
-        statusBadge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">응시 완료</span>';
-      }
-
-      // 점수 영역 (100점 만점 및 반영 비율 % 계산)
-      let scoreHtml = '';
-      if (item.status === '응시 후') {
-        if (item.studentScore != null && item.studentScore !== '') {
-          const contribScore = ((Number(item.studentScore) * ratio) / 100).toFixed(1);
-          scoreHtml = `
-            <div onclick="AcademicManager.openAssessmentDetailModal('${item.id}')" class="flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200 flex-wrap cursor-pointer hover:bg-emerald-100/80 transition" title="클릭하여 상세 보기 및 점수 수정">
-              <i class="fa-solid fa-award text-emerald-600"></i>
-              <span class="text-xs font-bold text-emerald-900">내 획득 점수:</span>
-              <strong class="text-sm font-black text-emerald-700">${item.studentScore}점</strong>
-              <span class="text-xs text-emerald-600">/ 100점</span>
-              <span class="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full ml-1">
-                내신 반영: <strong>+${contribScore}점</strong> (${ratio}%)
-              </span>
-              <span class="ml-1 text-[11px] text-emerald-700 font-bold underline">수정</span>
-            </div>
-          `;
-        } else {
-          scoreHtml = `
-            <button onclick="AcademicManager.openAssessmentScoreModal('${item.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-xs animate-pulse">
-              <i class="fa-solid fa-pen"></i>
-              <span>내가 받은 점수 입력하기 (100점 기준)</span>
-            </button>
-          `;
-        }
-      } else {
-        scoreHtml = `
-          <div class="text-xs font-semibold text-slate-500">
-            <span>배점: <strong>100점 만점</strong></span>
-            <span class="mx-1 text-slate-300">|</span>
-            <span>학기 반영 비율: <strong class="text-emerald-700">${ratio}%</strong></span>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="glass-card rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:border-emerald-300 transition space-y-3 flex flex-col justify-between">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-2 flex-wrap">
-                ${subjectBadge}
-                ${item.teacherName ? `
-                  <span class="text-[11px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-lg border border-slate-200 flex items-center gap-1 shadow-3xs">
-                    <i class="fa-solid fa-chalkboard-user text-emerald-600 text-[10px]"></i>${this.escapeHtml(item.teacherName)}
-                  </span>
-                ` : ''}
-                ${statusBadge}
-                <span class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-lg border border-slate-200">반영 ${ratio}%</span>
-                ${item.isMultiSchedule && Array.isArray(item.sessions) && item.sessions.length > 0 ? `
-                  <span class="text-[11px] font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-lg border border-teal-200 flex items-center gap-1 shadow-3xs">
-                    <i class="fa-solid fa-repeat text-[10px]"></i>다회차 (${item.sessions.length}차시)
-                  </span>
-                ` : ''}
-              </div>
-              <span class="px-2.5 py-0.5 rounded-lg text-xs font-black ${isOverdue ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'}">
-                ${dDay}
-              </span>
-            </div>
-
-            <h4 onclick="AcademicManager.openAssessmentDetailModal('${item.id}')" class="text-base font-extrabold text-slate-900 leading-snug cursor-pointer hover:text-emerald-700 transition" title="클릭하여 상세 보기 및 점수 입력">${this.escapeHtml(item.title)}</h4>
-            ${item.content ? `<p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100 leading-relaxed">${this.escapeHtml(item.content)}</p>` : ''}
-            
-            ${item.isMultiSchedule && Array.isArray(item.sessions) && item.sessions.length > 0 ? `
-              <div onclick="AcademicManager.openAssessmentDetailModal('${item.id}')" class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100/90 flex flex-col gap-1.5 text-xs cursor-pointer hover:bg-emerald-100/80 transition" title="클릭하여 상세 보기 및 점수 입력">
-                <div class="flex items-center justify-between gap-2 flex-wrap text-emerald-950 font-bold">
-                  <div class="flex items-center gap-1.5">
-                    <i class="fa-solid fa-repeat text-emerald-600"></i>
-                    <span>다회차 진행 일정 (${item.sessions.length}차시):</span>
-                  </div>
-                  <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
-                    <i class="fa-regular fa-clock text-emerald-500"></i>
-                    <span>학교 시간표 기준</span>
-                  </span>
-                </div>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  ${item.sessions.map((s, idx) => `
-                    <span class="text-emerald-900 bg-white px-2 py-0.5 rounded-md border border-emerald-200 text-[11px] font-bold shadow-3xs">
-                      <strong class="text-emerald-800 font-black">${this.escapeHtml(s.title || (idx + 1) + '차')}</strong> ${this.formatDateShort(s.date)} (${this.escapeHtml(s.period || '3교시')})
-                    </span>
-                  `).join('')}
-                </div>
-              </div>
-            ` : `
-              <div onclick="AcademicManager.openAssessmentDetailModal('${item.id}')" class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100/90 flex items-center justify-between gap-2 flex-wrap text-xs cursor-pointer hover:bg-emerald-100/80 transition" title="클릭하여 상세 보기 및 점수 입력">
-                <div class="flex items-center gap-2 text-emerald-950 font-bold">
-                  <i class="fa-solid fa-school text-emerald-600"></i>
-                  <span>학교 일정:</span>
-                  <span class="text-emerald-900 bg-white px-2.5 py-0.5 rounded-md border border-emerald-200 font-black shadow-3xs">
-                    ${this.formatDateAndPeriod(item.dueDate, item.period)}
-                  </span>
-                </div>
-                <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
-                  <i class="fa-regular fa-clock text-emerald-500"></i>
-                  <span>시간표 기준</span>
-                </span>
-              </div>
-            `}
-
-            ${item.note ? `
-              <div class="p-2 rounded-xl bg-indigo-50/70 border border-indigo-100 text-[11px] text-indigo-900">
-                <i class="fa-solid fa-comment-dots text-indigo-500 mr-1"></i>코멘트: ${this.escapeHtml(item.note)}
-              </div>
-            ` : ''}
-          </div>
-
-          <!-- 상태 변경 퀵 버튼 & 점수 -->
-          <div class="pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2">
-            <div class="flex items-center gap-1">
-              <span class="text-[11px] font-bold text-slate-400 mr-1">상태:</span>
-              <button onclick="AcademicManager.toggleAssessmentStatus('${item.id}', '준비 전')" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${item.status === '준비 전' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">준비 전</button>
-              <button onclick="AcademicManager.toggleAssessmentStatus('${item.id}', '준비 후')" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${item.status === '준비 후' ? 'bg-amber-500 text-white' : 'bg-amber-50 text-amber-800 hover:bg-amber-100'}">준비 후</button>
-              <button onclick="AcademicManager.toggleAssessmentStatus('${item.id}', '응시 후')" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${item.status === '응시 후' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'}">응시 후</button>
-            </div>
-
-            <div class="flex items-center gap-2 flex-wrap">
-              ${scoreHtml}
-              <button onclick="AcademicManager.openAssessmentDetailModal('${item.id}')" class="px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-bold text-xs flex items-center gap-1 transition shadow-3xs" title="상세보기 및 점수 입력">
-                <i class="fa-solid fa-eye text-emerald-600 text-xs"></i>
-                <span>상세/점수</span>
-              </button>
-              <button onclick="AcademicManager.openAssessmentModal('${item.id}')" class="w-8 h-8 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50 flex items-center justify-center transition" title="과제 정보 수정">
-                <i class="fa-solid fa-pen text-xs"></i>
-              </button>
-              <button onclick="AcademicManager.deleteAssessment('${item.id}')" class="w-8 h-8 rounded-xl border border-rose-200 text-rose-500 hover:text-rose-700 hover:bg-rose-50 flex items-center justify-center transition" title="삭제">
-                <i class="fa-solid fa-trash text-xs"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  },
-
   toggleAssessmentStatus(id, newStatus) {
     const list = this.getAssessments();
     const item = list.find(a => a.id === id);
@@ -6439,7 +5729,6 @@ const AcademicManager = {
       this.openAssessmentScoreModal(id);
     } else {
       this.notify(`수행평가 상태가 '${newStatus}'(으)로 변경되었습니다.`, 'success');
-      this.renderStudentAssessments();
       this.enhanceStudentDashboard();
       if (App.renderCalendar && App.state.studentViewTab === 'calendar') App.renderCalendar();
       if (App.state.isAdminLoggedIn) this.renderAdminAssessmentsTab();
@@ -7507,7 +6796,7 @@ const AcademicManager = {
     const isStudentViewActive = !document.getElementById('studentDashboardView')?.classList.contains('hidden');
     if (isStudentViewActive) {
       if (App.state) App.state.selectedStudentId = studentId;
-      this.switchStudentTab('examPrep');
+      this.enhanceStudentDashboard();
     }
 
     // 관리자 화면이 활성화되어 있거나 관리자 로그인 상태인 경우
@@ -7767,7 +7056,6 @@ const AcademicManager = {
     const scheduleNotice = isMultiSchedule ? `총 ${sessions.length}차시` : period;
     this.notify(`학교 수행평가 과제(${scheduleNotice})가 저장되었습니다.`, 'success');
 
-    this.renderStudentAssessments();
     this.enhanceStudentDashboard();
     if (App.renderCalendar && App.state.studentViewTab === 'calendar') {
       App.renderCalendar();
@@ -7914,7 +7202,6 @@ const AcademicManager = {
     this.currentDetailItem = item;
 
     this.renderDetailStatusButtons(newStatus);
-    this.renderStudentAssessments();
     this.enhanceStudentDashboard();
     if (App.renderCalendar && App.state.studentViewTab === 'calendar') {
       App.renderCalendar();
@@ -7986,7 +7273,6 @@ const AcademicManager = {
     this.updateDetailScorePreview();
 
     // 외부 화면 동기화
-    this.renderStudentAssessments();
     this.enhanceStudentDashboard();
     if (App.renderCalendar && App.state.studentViewTab === 'calendar') {
       App.renderCalendar();
@@ -8064,7 +7350,6 @@ const AcademicManager = {
       }
 
       this.notify(`수행평가 점수(${score}점)가 저장되어 '응시 후' 상태로 반영되었습니다!`, 'success');
-      this.renderStudentAssessments();
       this.enhanceStudentDashboard();
       if (App.renderCalendar && App.state.studentViewTab === 'calendar') {
         App.renderCalendar();
@@ -8079,7 +7364,6 @@ const AcademicManager = {
     list = list.filter(a => a.id !== id);
     this.saveAssessments(list);
     this.notify('수행평가 과제가 삭제되었습니다.', 'info');
-    this.renderStudentAssessments();
     this.enhanceStudentDashboard();
     if (App.renderCalendar && App.state.studentViewTab === 'calendar') {
       App.renderCalendar();
@@ -8249,7 +7533,11 @@ const AcademicManager = {
 
     const currentGrade = allGrades.find(g => g.term === this.selectedGradeTerm);
     const allSubjects = currentGrade ? (currentGrade.subjects || []) : [];
+    const stats = this.gradeStatistics(allSubjects);
+    this.renderGradeDetails(studentId, currentGrade, termNames, stats);
+  },
 
+  gradeStatistics(allSubjects) {
     // 교양(P/F), 상대평가, 절대평가 분리
     const generalSubjects = allSubjects.filter(s => s.evalType === 'general');
 
@@ -8294,7 +7582,11 @@ const AcademicManager = {
 
     const weightedGpa = relUnits > 0 ? (relWeightedSum / relUnits).toFixed(2) : '-';
     const majorGpa = majorUnits > 0 ? (majorWeightedSum / majorUnits).toFixed(2) : '-';
+    return {relativeSubjects, absoluteSubjects, generalSubjects, relUnits, majorUnits, weightedGpa, majorGpa};
+  },
 
+  renderGradeDetails(studentId, currentGrade, termNames, stats) {
+    const {relativeSubjects, absoluteSubjects, generalSubjects, relUnits, majorUnits, weightedGpa, majorGpa} = stats;
     // 절대평가 통계 계산
     let absUnits = 0;
     let aCount = 0, bCount = 0, cCount = 0;
@@ -9645,68 +8937,6 @@ const AcademicManager = {
     this.renderStudentMockExams();
   },
 
-  // ----------------------------------------------------
-  // 학생: 목표 대학 & 학과 관리 (1·2·3지망 + 대학 공식 로고 엠블럼)
-  // ----------------------------------------------------
-  renderStudentTargetUnivs() {
-    const studentId = Number(App.state.selectedStudentId);
-    const targetMap = this.getTargetUnivs();
-    const list = targetMap[studentId] || [];
-
-    const container = document.getElementById('stuTargetUnivCardsGrid');
-    if (!container) return;
-
-    const ranks = [
-      { rank: 1, label: '1지망', sub: '최우선 목표 대학', badgeBg: 'bg-rose-600', borderCol: 'border-rose-200/90', textColor: 'text-rose-600' },
-      { rank: 2, label: '2지망', sub: '도전 / 소신 지원 대학', badgeBg: 'bg-indigo-600', borderCol: 'border-indigo-200/90', textColor: 'text-indigo-600' },
-      { rank: 3, label: '3지망', sub: '적정 / 안정 지원 대학', badgeBg: 'bg-slate-700', borderCol: 'border-slate-200', textColor: 'text-slate-600' }
-    ];
-
-    container.innerHTML = ranks.map(rInfo => {
-      const item = list.find(u => u.rank === rInfo.rank) || { name: '미설정', major: '학과를 등록하세요', type: '-', targetGrade: '-', targetMin: '-' };
-      const isConfigured = item.name && item.name !== '미설정';
-      const logoHtml = this.getUnivLogoHtml(item.name, 'w-16 h-16 sm:w-20 sm:h-20');
-
-      return `
-        <div class="glass-card rounded-2xl p-5 sm:p-6 shadow-2xs ${rInfo.borderCol} border space-y-4 relative overflow-hidden flex flex-col justify-between hover:shadow-xs transition">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <span class="px-3 py-1 rounded-full text-xs font-black ${rInfo.badgeBg} text-white shadow-3xs">
-                ${rInfo.label}
-              </span>
-              <span class="text-xs text-slate-400 font-semibold">${rInfo.sub}</span>
-            </div>
-
-            <!-- 대학 로고 및 명칭 -->
-            <div class="pt-2 flex items-center gap-3.5 sm:gap-4">
-              ${logoHtml}
-              <div class="flex-1 min-w-0">
-                <h4 class="text-lg sm:text-xl font-black ${isConfigured ? 'text-slate-900' : 'text-slate-400'} truncate leading-snug">${this.escapeHtml(item.name)}</h4>
-                <p class="text-xs sm:text-sm font-bold ${isConfigured ? rInfo.textColor : 'text-slate-400'} truncate mt-0.5">${this.escapeHtml(item.major)}</p>
-              </div>
-            </div>
-
-            <div class="space-y-2 pt-3 border-t border-slate-100 text-xs sm:text-sm">
-              <div class="flex items-center justify-between">
-                <span class="text-slate-500 font-medium">전형 유형:</span>
-                <span class="font-bold text-slate-800">${this.escapeHtml(item.type || '-')}</span>
-              </div>
-              <div class="flex items-center justify-between">
-                <span class="text-slate-500 font-medium">목표 내신등급:</span>
-                <span class="font-black text-rose-600 text-sm sm:text-base">${this.escapeHtml(item.targetGrade || '-')}</span>
-              </div>
-              <div class="flex items-center justify-between">
-                <span class="text-slate-500 font-medium">목표 수능최저:</span>
-                <span class="font-black text-indigo-600 text-sm sm:text-base">${this.escapeHtml(item.targetMin || '-')}</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      `;
-    }).join('');
-  },
-
   openTargetUnivModal(studentId = null, isAdmin = false) {
     // Students edit universities only inside profile settings; admin tools stay separate.
     if (!isAdmin) { PaceAuth.openProfileSettings('university'); return; }
@@ -9894,7 +9124,6 @@ const AcademicManager = {
       this.closeTargetUnivModal();
       this.notify('목표 대학이 저장되었어요.', 'success');
       this.enhanceStudentDashboard();
-      this.renderStudentTargetUnivs();
       if (App.state.isAdminLoggedIn) this.renderAdminTargetUnivTab();
     }
   },
@@ -10545,287 +9774,6 @@ const AcademicManager = {
       .replace(/'/g, '&#039;');
   },
 
-  // ----------------------------------------------------
-  // 학생 & 관리자: 공지사항 & 학업 안내 관리
-  // ----------------------------------------------------
-  studentNoticeFilter: 'ALL', // 'ALL' | 'IMPORTANT' | 'EXAM' | 'GUIDE'
-
-  releaseNotice: {
-    id: 'notice_release_v1_0_0',
-    title: 'v1.0.0 업데이트 안내',
-    date: '2026-11-06',
-    isPinned: true,
-    content: `YEM v1.0.0 업데이트를 안내합니다.
-문법 학습부터 시험 결과 확인까지, 더 편리하고 보기 좋은 학습공간으로 개선했습니다.
-
-01. 문법 테스트 신규 추가
-• 개념 빈칸 시험과 실전 5지선다 10문제로 구성된 문법 테스트가 생겼습니다. 첫 단원은 가정법입니다.
-• 개념 → 실전 순서로 응시하며, 두 영역은 각각 80점 이상이면 통과합니다.
-• 개념에서 실전으로 넘어가면 개념 답안은 수정할 수 없습니다. 상단의 통합 진행바에서 현재 단계를 확인할 수 있습니다.
-• 답안을 비워 두어도 미응답 개수를 확인한 뒤 제출할 수 있습니다. 미응답 문항은 오답 처리됩니다.
-• 시험 시작부터 최종 제출까지 앱 내 화면 이동이 제한됩니다. 새로고침·탭 닫기에는 이탈 경고가 표시됩니다.
-
-02. 문법 채점·재시험 관리 개선
-• 개념은 모범답안과 일치하는 답을 자동 정답 처리하고, 다른 답안만 검토합니다.
-• 실전은 제출 즉시 점수와 PASS/FAIL을 확인할 수 있습니다.
-• 개념과 실전의 성적을 따로 관리하며, 미달한 영역은 관리자가 새 시험을 배정해야 다시 응시할 수 있습니다.
-• 관리자에서 문법 시험의 일정 변경·시간 연장·삭제를 지원합니다. 최초 시험 삭제 시 연결된 재시험과 성적도 함께 삭제되므로 확인창을 확인해 주세요.
-
-03. 문법 성적 발표 화면 개편
-• 작은 모달 대신 화면 전체를 사용하는 성적표로 바뀌었습니다.
-• 왼쪽은 개념, 오른쪽은 실전 결과를 표시합니다. 채점된 개념은 실전과 같은 PASS/FAIL·점수 디자인으로 표시됩니다.
-• 실전 응시 중이나 성적 화면을 연 뒤 개념 채점이 완료되어도 최신 결과가 자동 반영됩니다.
-• 개념 결과는 원래 시험지 형태로 답안을 확인할 수 있습니다. 채점 대기 아이콘의 정렬도 수정했습니다.
-
-04. 단어 테스트 결과 화면 리뉴얼
-• 문법 성적표의 디자인을 바탕으로, 하나의 큰 성적 카드에 PASS/FAIL·점수·정답 수를 모았습니다.
-• 통과·미달·채점 대기 상태를 색상과 문구로 구분합니다. 통합 시험의 스펠링 1차 점수는 최종 성적과 구분해 표시합니다.
-• 오답 노트와 재응시 대기·다음 회차 안내는 유지하면서 PC와 모바일에서 보기 좋게 정리했습니다.
-
-05. 캘린더·시험 상세 화면 정리
-• 캘린더의 문법 테스트는 ‘문법 테스트’로 간결하게 표시합니다.
-• 단어·문법 테스트의 색상, 아이콘 크기, 글씨 위치를 통일했습니다.
-• 일반 테스트 일정 배지의 크기와 여백을 고정하고, 마우스를 올릴 때 커지던 효과를 제거했습니다.
-• 문법 모달의 개념·실전 결과를 좌우의 콤팩트한 카드로 정리하고 결과 확인 버튼을 카드 안에 넣었습니다.
-• 결과 카드의 반복 날짜와 불필요한 안내를 줄였습니다. 하루종일 응시 가능한 문법 시험은 날짜만 표시합니다.
-• 단어 테스트 모달의 중복된 작은 완료 뱃지를 제거했습니다.
-
-06. 버전 표시
-• 푸터의 제작자 표기를 버전 표기로 변경했습니다. 현재 버전은 v1.0.0입니다.
-
-업데이트 후에도 이전 화면이 보이면 페이지를 새로고침해 주세요.`
-  },
-
-  getNotices() {
-    const raw = localStorage.getItem(this.storageKeys.notices);
-    let notices = [];
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          // 기존 샘플 공지사항 및 지구과학 테스트 공지사항 완전 삭제
-          notices = parsed.filter(n => !['notice_1', 'notice_2', 'notice_3', 'notice_4', 'notice_science_special'].includes(n.id) && !(n.title || '').includes('지구과학'));
-        }
-      } catch (e) {
-        console.error('Failed to parse notices from storage:', e);
-      }
-    }
-
-    // 모든 방문자에게 릴리스 공지를 한 번 등록한다. 이후 관리자 수정·삭제는 유지한다.
-    const releaseMarker = `${this.storageKeys.notices}:release:${this.releaseNotice.id}`;
-    if (!localStorage.getItem(releaseMarker)) {
-      if (!notices.some(notice => notice.id === this.releaseNotice.id)) notices.unshift({ ...this.releaseNotice });
-      localStorage.setItem(this.storageKeys.notices, JSON.stringify(notices));
-      localStorage.setItem(releaseMarker, 'true');
-    }
-
-    // 기존 지구과학 테스트 로컬 응시 데이터 완전 삭제
-    try {
-      localStorage.removeItem('yem_special_science_results_v1');
-    } catch (e) {}
-
-    return notices;
-  },
-
-  saveNotices(notices) {
-    localStorage.setItem(this.storageKeys.notices, JSON.stringify(notices));
-    if (typeof this.pushAllLocalToCloud === 'function' && App.state && App.state.isAdminLoggedIn) {
-      this.pushAllLocalToCloud(false);
-    }
-  },
-
-  filterStudentNotices(category) {
-    this.studentNoticeFilter = category;
-    this.renderStudentNotices();
-  },
-
-  renderStudentNotices() {
-    const container = document.getElementById('stuNoticeCardsContainer');
-    const emptyState = document.getElementById('stuNoticeEmptyState');
-    const adminActions = document.getElementById('stuNoticeAdminActions');
-    if (!container) return;
-
-    if (adminActions) {
-      if (App.state && App.state.isAdminLoggedIn) {
-        adminActions.classList.remove('hidden');
-      } else {
-        adminActions.classList.add('hidden');
-      }
-    }
-
-    const notices = this.getNotices();
-    let filtered = [...notices];
-
-    // 사이드바 뱃지 카운트 동기화
-    const noticeBadge = document.getElementById('stuNoticeBadgeCount');
-    if (noticeBadge) {
-      if (filtered.length > 0) {
-        noticeBadge.textContent = filtered.length;
-        noticeBadge.classList.remove('hidden');
-      } else {
-        noticeBadge.classList.add('hidden');
-      }
-    }
-
-    filtered.sort((a, b) => {
-      if (!!a.isPinned !== !!b.isPinned) return a.isPinned ? -1 : 1;
-      return new Date(b.date || 0) - new Date(a.date || 0);
-    });
-
-    if (filtered.length === 0) {
-      if (emptyState) emptyState.classList.remove('hidden');
-      container.innerHTML = '';
-      return;
-    } else {
-      if (emptyState) emptyState.classList.add('hidden');
-    }
-
-    // 공지사항 카드들 (지구과학 공지 포함 모든 공지사항을 관리자가 수정/삭제 가능)
-    const noticesHtml = filtered.map(notice => {
-      const isPinned = !!notice.isPinned;
-      const isExpired = !!notice.isExpired || notice.id === 'notice_science_special';
-      const isAdmin = App.state && App.state.isAdminLoggedIn;
-
-      return `
-        <article class="glass-card rounded-2xl p-5 sm:p-6 transition hover:shadow-md ${isPinned ? 'border-l-4 border-l-rose-500 bg-gradient-to-r from-rose-50/20 to-white' : (isExpired ? 'border border-slate-200 bg-slate-50/40' : 'border border-slate-200/90')} space-y-3">
-          <div class="flex items-start justify-between gap-3 flex-wrap">
-            <div class="flex items-center gap-2 flex-wrap">
-              ${isPinned ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-black bg-rose-600 text-white flex items-center gap-1 shadow-2xs"><i class="fa-solid fa-thumbtack text-[10px]"></i> 필독 고정</span>' : ''}
-              ${isExpired ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1"><i class="fa-solid fa-clock-rotate-left text-rose-500 text-[10px]"></i> 기간 지남 (~10/16)</span>' : ''}
-              <span class="text-xs text-slate-400 font-medium">${this.escapeHtml(notice.date || '')}</span>
-            </div>
-
-            ${isAdmin ? `
-              <div class="flex items-center gap-1.5 ml-auto">
-                <button onclick="AcademicManager.openNoticeModal('${notice.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer flex items-center gap-1">
-                  <i class="fa-solid fa-pen text-[10px]"></i>
-                  <span>수정</span>
-                </button>
-                <button onclick="AcademicManager.deleteNotice('${notice.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 transition cursor-pointer flex items-center gap-1">
-                  <i class="fa-solid fa-trash-can text-[10px]"></i>
-                  <span>삭제</span>
-                </button>
-              </div>
-            ` : ''}
-          </div>
-
-          <h4 class="text-base sm:text-lg font-black text-slate-900 tracking-tight leading-snug">
-            ${this.escapeHtml(notice.title)}
-          </h4>
-
-          <div class="text-xs sm:text-sm text-slate-700 leading-relaxed font-medium whitespace-pre-line bg-white/80 p-4 rounded-xl border border-slate-200/70">
-            ${this.escapeHtml(notice.content)}
-          </div>
-        </article>
-      `;
-    }).join('');
-
-    container.innerHTML = noticesHtml;
-  },
-
-  openNoticeModal(noticeId = null) {
-    const modal = document.getElementById('academicNoticeModal');
-    if (!modal) return;
-
-    const editIdInput = document.getElementById('noticeEditId');
-    const titleEl = document.getElementById('noticeModalTitle');
-    const titleInput = document.getElementById('noticeTitleInput');
-    const contentInput = document.getElementById('noticeContentInput');
-    const isPinnedInput = document.getElementById('noticeIsPinnedInput');
-
-    if (noticeId) {
-      const notice = this.getNotices().find(n => n.id === noticeId);
-      if (notice) {
-        if (editIdInput) editIdInput.value = notice.id;
-        if (titleEl) titleEl.textContent = '공지사항 수정';
-        if (titleInput) titleInput.value = notice.title || '';
-        if (contentInput) contentInput.value = notice.content || '';
-        if (isPinnedInput) isPinnedInput.checked = !!notice.isPinned;
-      }
-    } else {
-      if (editIdInput) editIdInput.value = '';
-      if (titleEl) titleEl.textContent = '공지사항 등록';
-      if (titleInput) titleInput.value = '';
-      if (contentInput) contentInput.value = '';
-      if (isPinnedInput) isPinnedInput.checked = false;
-    }
-
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    const content = modal.querySelector('.modal-content');
-    if (content) {
-      setTimeout(() => {
-        content.classList.remove('scale-95', 'opacity-0');
-        content.classList.add('scale-100', 'opacity-100');
-      }, 10);
-    }
-  },
-
-  closeNoticeModal() {
-    const modal = document.getElementById('academicNoticeModal');
-    if (!modal) return;
-    const content = modal.querySelector('.modal-content');
-    if (content) {
-      content.classList.add('scale-95', 'opacity-0');
-      content.classList.remove('scale-100', 'opacity-100');
-    }
-    setTimeout(() => {
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }, 200);
-  },
-
-  saveNotice(e) {
-    if (e && typeof e.preventDefault === 'function') e.preventDefault();
-    const editId = document.getElementById('noticeEditId')?.value;
-    const title = document.getElementById('noticeTitleInput')?.value?.trim();
-    const content = document.getElementById('noticeContentInput')?.value?.trim();
-    const isPinned = document.getElementById('noticeIsPinnedInput')?.checked || false;
-
-    if (!title || !content) {
-      this.notify('제목과 내용을 모두 입력해주세요.', 'error');
-      return;
-    }
-
-    let notices = this.getNotices();
-
-    if (editId) {
-      const idx = notices.findIndex(n => n.id === editId);
-      if (idx !== -1) {
-        notices[idx] = {
-          ...notices[idx],
-          title,
-          content,
-          isPinned
-        };
-        this.notify('공지사항이 수정되었습니다.', 'success');
-      }
-    } else {
-      const newNotice = {
-        id: 'notice_' + Date.now(),
-        title,
-        content,
-        isPinned,
-        date: this.getTodayDateString()
-      };
-      notices.unshift(newNotice);
-      this.notify('새 공지사항이 등록되었습니다.', 'success');
-    }
-
-    this.saveNotices(notices);
-    this.closeNoticeModal();
-    this.renderStudentNotices();
-  },
-
-  deleteNotice(noticeId) {
-    if (!confirm('이 공지사항을 정말 삭제하시겠습니까?')) return;
-    let notices = this.getNotices();
-    notices = notices.filter(n => n.id !== noticeId);
-    this.saveNotices(notices);
-    this.notify('공지사항이 삭제되었습니다.', 'info');
-    this.renderStudentNotices();
-  },
-
   notify(message, type = 'info') {
     if (typeof App !== 'undefined' && App.toast) {
       App.toast(message, type);
@@ -10841,10 +9789,10 @@ document.addEventListener('DOMContentLoaded', () => {
   AcademicManager.hookIntoApp(); // Auth starts private data synchronization after sign-in.
 });
 </script>
-<script src="pace.js?v=20261107_pace02"></script>
+<script src="pace.js?v=20261219_report"></script>
 <script src="assessment-pdf-config.js?v=20261122_01"></script>
 <script src="assessment-pdf.js?v=20261122_01"></script>
-<script src="auth.js?v=20261124_auto_login01"></script>
+<script src="auth.js?v=20261219_classic"></script>
 <script src="vocab-sync.js?v=20261109_calendar01"></script>
 <script src="auth-data.js?v=20261124_auto_login01"></script>
 </body>

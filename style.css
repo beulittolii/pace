@@ -14,14 +14,14 @@
 
 body {
   font-family: var(--font-family);
-  background-color: #f7f8f5;
+  background-color: var(--pace-paper, #fafafa);
   color: #202925;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 /* Initial cloud-sync skeleton: same PACE layout, before any app scripts run. */
-.initial-loading-skeleton { position:fixed; inset:0; z-index:100; overflow:auto; background:#f5f5ef; transition:opacity .2s ease,visibility .2s ease; }
+.initial-loading-skeleton { position:fixed; inset:0; z-index:100; overflow:auto; background:var(--pace-paper, #fafafa); transition:opacity .2s ease,visibility .2s ease; }
 body:has(#initialLoadingSkeleton:not([hidden]):not(.initial-loading-skeleton--leaving)) > :is(header, main, footer, aside) { visibility:hidden; }
 .initial-loading-skeleton--leaving { opacity:0; visibility:hidden; pointer-events:none; }
 .initial-loading-skeleton *, .initial-loading-skeleton *::before { box-sizing:border-box; }
@@ -250,10 +250,6 @@ body:has(#initialLoadingSkeleton:not([hidden]):not(.initial-loading-skeleton--le
    Most screen-level UI is generated dynamically, so these rules intentionally
    target stable containers instead of depending on individual generated cards. */
 @media (max-width: 639px) {
-  body.calendar-only-student #mobileSidebarToggleBtn {
-    display: none !important;
-  }
-
   body {
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -274,13 +270,8 @@ body:has(#initialLoadingSkeleton:not([hidden]):not(.initial-loading-skeleton--le
     gap: 0.35rem;
   }
 
-  #mobileSidebarToggleBtn.hidden {
-    display: none !important;
-  }
-
   /* Keep account actions reachable without consuming the entire app bar. */
-  #headerNavActions button,
-  #mobileSidebarToggleBtn:not(.hidden) {
+  #headerNavActions button {
     display: inline-flex;
     align-items: center;
     align-self: center;
@@ -301,24 +292,6 @@ body:has(#initialLoadingSkeleton:not([hidden]):not(.initial-loading-skeleton--le
 
   footer {
     padding-bottom: max(1.5rem, env(safe-area-inset-bottom)) !important;
-  }
-
-  /* The desktop dock reveals labels on hover. A phone has no hover state, so
-     labels must always be visible once the drawer is opened. */
-  #studentSidebar {
-    width: calc(100vw - 1rem);
-    max-width: 23rem;
-    padding: 1rem;
-    padding-top: max(1rem, env(safe-area-inset-top));
-    padding-bottom: max(1rem, env(safe-area-inset-bottom));
-  }
-
-  #studentSidebar nav > button {
-    height: 3rem;
-  }
-
-  #studentSidebar nav > button > div:nth-child(2) {
-    opacity: 1 !important;
   }
 
   /* Horizontally scrollable controls retain a visible, touch-friendly edge. */
@@ -608,24 +581,6 @@ u, .font-exam u, .passage-text u, .underline {
 }
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
-}
-
-/* Off-canvas mobile drawer backdrop */
-#mobileSidebarBackdrop {
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-}
-
-/* Hover를 쓸 수 없는 태블릿 가로 화면의 좌측 메뉴: 터치로 펼친 상태 */
-@media (min-width: 1024px) {
-  #studentSidebar.sidebar-touch-expanded {
-    width: 18rem;
-    box-shadow: 0 25px 50px -12px rgb(15 23 42 / 0.25);
-  }
-
-  #studentSidebar.sidebar-touch-expanded [class*="group-hover/sidebar:opacity-100"] {
-    opacity: 1;
-  }
 }
 
 

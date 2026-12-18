@@ -1,6 +1,6 @@
 /* The paper owns its scroll area; keep the calendar and its controls out of view. */
 body:has(#textMemorizePaperView:not(.hidden)) { overflow:hidden }
-body:has(#textMemorizePaperView:not(.hidden)) > :is(header,aside,footer,#mobileSidebarToggleBtn) { display:none!important }
+body:has(#textMemorizePaperView:not(.hidden)) > :is(header,aside,footer) { display:none!important }
 #textMemorizePaperView {
   position:fixed; inset:0; z-index:60; background:#fff; color:#19232d; margin:0;
   font:15px/1.52 Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;
@@ -135,6 +135,63 @@ body:has(#textMemorizePaperView:not(.hidden)) > :is(header,aside,footer,#mobileS
   .pp-dock { position:absolute; display:flex; align-items:center; bottom:0; left:0; width:100%; background:#fffffff7; backdrop-filter:blur(12px); border-top:1px solid var(--pp-rule); padding:11px 18px max(12px,env(safe-area-inset-bottom)); gap:12px; z-index:3 }
   .pp-dock button { flex:1; height:45px; border-radius:12px; font-size:14px; font-weight:600; color:#334450; background:#f0f3f5 }
   .pp-dock button[data-pp=next] { background:#126d5c; color:white; flex:1.15 }
+}
+/* Screen-only colors keep the printed answer sheet ink-friendly. */
+@media screen {
+  #textMemorizePaperView {color:var(--pace-ink);background:var(--pace-paper);--pp-green:var(--primary);--pp-red:#aa392c}
+  .pp-scroll {scrollbar-color:#c7c7cc transparent}
+  .pp-top {background:white}
+  .pp-top nav,.pp-meta b,.pp-en,.pp-sheet {color:var(--pace-ink)}
+  .pp-top button {min-height:40px;color:var(--primary)}
+  .pp-top button:last-child {border:0;border-radius:var(--pill);background:var(--action);color:var(--action-ink);padding-inline:18px}
+  .pp-top button:last-child:hover,.pp-dock button[data-pp=next]:hover {background:var(--action-hover);color:var(--action-ink)}
+  .pp-layout {grid-template-columns:280px minmax(0,1fr);gap:28px;padding-top:28px}
+  .pp-list {min-width:0;background:white;border-radius:var(--card);padding:0 clamp(22px,3vw,40px) 28px}
+  .pp-rail h1,.pp-top strong,.pp-board-head strong {font-family:Paperlogy,var(--display);font-weight:700}
+  .pp-kind {font-weight:600;color:var(--primary)}
+  .pp-summary,.pp-ungraded {background:var(--pace-deep);color:white;border-radius:var(--card);margin-top:18px;padding:18px;gap:16px;border:0}
+  .pp-ring svg {stroke:#474749}
+  .pp-ring circle+circle {stroke:var(--on-dark)}
+  .pp-ring strong {font:italic 800 34px/1 'Barlow Condensed',var(--display);letter-spacing:-.015em}
+  .pp-ring small {font:600 14px/1 var(--font-family)}
+  .pp-counts div {color:#d2d2d7}
+  .pp-counts b {color:white}
+  #textMemorizePaperView .pp-summary .pp-good {color:var(--on-dark)}
+  #textMemorizePaperView .pp-summary .pp-bad {color:#ffafa4}
+  .pp-board-head button,.pp-row details,.pp-fixes span,.pp-switch button {color:#515154}
+  .pp-board button {background:#e4f1c7;color:#344d0a}
+  .pp-board button.pp-miss {background:#fce0db;color:#8a3026}
+  .pp-board button.pp-neutral {background:white;color:#515154}
+  .pp-board button[aria-current=true] {outline:2px solid currentColor;outline-offset:1px}
+  .pp-tabs {padding-top:8px;gap:8px;padding-bottom:8px}
+  .pp-tabs button {background:var(--pace-paper);border:0;border-radius:var(--pill);padding:10px 16px;color:#515154;font-size:14px;margin:0}
+  .pp-tabs button span {color:inherit}
+  .pp-tabs button[aria-pressed=true],.pp-tabs button[aria-pressed=true]:enabled:hover {background:var(--pace-deep);color:white}
+  .pp-tabs button[aria-pressed=true] span {color:var(--on-dark)}
+  .pp-tabs button[aria-pressed=false]:enabled:hover {background:var(--tint);color:var(--primary)}
+  .pp-row {scroll-margin-top:68px}
+  .pp-meta b {color:var(--primary);background:var(--tint);padding:4px 10px;border-radius:var(--pill);font-size:13px}
+  .pp-arrival::before {background:var(--tint);border-color:var(--action)}
+  #textMemorizePaperView .pp-en u {text-decoration-color:var(--tint-line)!important}
+  .pp-en ins {background:#e9f5cb;color:#344d0a}
+  .pp-fixes b,.pp-row summary {color:var(--primary)}
+  .pp-row details p,.pp-switch,.pp-sheet-top>div:first-child button,.pp-dock button {background:var(--pace-paper);color:var(--pace-ink)}
+  .pp-switch,.pp-switch button,.pp-dock button {border-radius:var(--pill)}
+  .pp-switch button[aria-pressed=true] {background:white;color:var(--pace-ink)}
+  .pp-groups button[aria-current=true] {background:var(--tint);color:var(--primary)}
+  .pp-dock button[data-pp=next] {background:var(--action);color:var(--action-ink)}
+}
+@media screen and (max-width:800px) {
+  .pp-layout {padding:0 16px calc(94px + env(safe-area-inset-bottom))}
+  .pp-top button:last-child {min-height:36px;padding:0}
+  .pp-rail {padding:8px 2px 16px}
+  .pp-summary {padding:14px;gap:10px;margin-top:14px}
+  .pp-ring strong {font-size:24px}
+  .pp-ring small {font-size:11px}
+  .pp-counts div+div {border-color:#ffffff30}
+  .pp-list {padding:0 16px 20px}
+  .pp-tabs button {padding:10px 12px}
+  .pp-arrival::before {inset-inline:-10px}
 }
 @media print {
   body:has(#textMemorizePaperView:not(.hidden)) { display:block!important; overflow:visible; background:white!important }

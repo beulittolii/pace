@@ -14,7 +14,7 @@ const server = http.createServer((req, res) => {
     const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.end(html);
-  } else if (['/style.css', '/pace.css'].includes(pathname)) {
+  } else if (['/style.css', '/pace.css', '/apple.css'].includes(pathname)) {
     res.setHeader('Content-Type', 'text/css');
     res.end(fs.readFileSync(path.join(root, pathname.slice(1))));
   } else if (pathname === '/관계대명사_개념학습.pdf') {
@@ -24,7 +24,7 @@ const server = http.createServer((req, res) => {
 });
 
 async function loadApp(page) {
-  for (const file of ['weekly_review_logic.js', 'grammar_data.js', 'grammar_paper.js', 'exam_mode.js', 'exam_motion.js', 'data.js', 'grammar_store.js', 'weekly_review_store.js', 'app.js', 'grammar.js', 'weekly_review.js']) await page.addScriptTag({ content: fs.readFileSync(path.join(root, file), 'utf8') });
+  for (const file of ['weekly_review_logic.js', 'grammar_data.js', 'grammar_paper.js', 'data.js', 'grammar_store.js', 'weekly_review_store.js', 'app.js', 'grammar.js', 'weekly_review.js']) await page.addScriptTag({ content: fs.readFileSync(path.join(root, file), 'utf8') });
   await page.evaluate(() => {
     document.getElementById('initialLoadingSkeleton')?.remove();
     window.testDocuments = new Map(JSON.parse(localStorage.getItem('test_documents') || '[]'));
@@ -51,7 +51,7 @@ async function loadApp(page) {
         return result;
       }
     };
-    FirebaseStore.students = [{ id: 501, name: '문법 테스트 학생', target: '가정법 이해', examMode: 'classic' }];
+    FirebaseStore.students = [{ id: 501, name: '문법 테스트 학생', target: '가정법 이해', examMode: 'motion' }];
     FirebaseStore.tests = [...testDocuments.values()];
     App.state.isAdminLoggedIn = true;
     App.state.isStudentLoggedIn = false;
@@ -146,7 +146,7 @@ async function loadApp(page) {
   await page.waitForTimeout(850);
   assert.equal(await page.evaluate(() => window.transactionCount), afterStartTransactions, 'typing must not autosave');
   assert.equal(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('yem_grammar_draft_')).length), 0);
-  await page.locator('header [onclick="App.handleLogoClick()"]', { hasText: 'PACE' }).click();
+  await page.getByRole('button', { name: 'PACE 홈', exact: true }).click();
   await page.evaluate(async () => { await App.selectStudent(999); await App.showLanding(); await App.logoutStudent(); await App.exitGrammarTest(); App.showPracticeTestView(); });
   assert.equal(await page.evaluate(() => App.state.view), 'grammarTest');
   assert.equal(await page.evaluate(() => App.state.selectedStudentId), 501);

@@ -25,8 +25,45 @@ Object.assign(App, {
     const university = (AcademicManager.getTargetUnivs()[student.id] || []).find(item => item.rank === 1);
     const goal = student.target?.trim();
     const universityGoal = university?.name ? `${university.name}${university.major ? ' · ' + university.major : ''}` : '';
-    banner.innerHTML = `<div class="pace-home-heading"><div><span class="pace-kicker">MY LEARNING SPACE</span><h2>${e(student.name)}님의<br>오늘도, 한 걸음.</h2><p class="pace-home-goal">${goal ? `<span>나의 목표</span> ${e(goal)}` : '나만의 속도로 쌓아가는 배움'}</p>${universityGoal ? `<p>${e(universityGoal)}</p>` : ''}</div><div class="pace-home-date"><span>${new Date().toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric' })}</span><small>YOUR OWN PACE.</small></div></div>
-      <div class="pace-home-panels"><section class="pace-focus"><div class="pace-panel-top"><span>01 / WEEKLY REVIEW</span><span>이번 주 복습</span></div><div class="pace-focus-body"><h3>배운 것을,<br>내 것으로.</h3><p>${review ? '한 번 더 떠올리면 더 오래 남습니다.' : '복습 일정이 준비되면 여기서 확인할 수 있어요.'}</p></div><button type="button" ${review ? '' : 'disabled'} onclick="App.openPaceReview()">${reviewLabel} <span aria-hidden="true">↗</span></button></section><section class="pace-progress"><div class="pace-panel-top"><span>02 / YOUR PROGRESS</span><span>학습 기록</span></div><div class="pace-progress-body"><strong>${String(done).padStart(2, '0')}<small> / ${String(total).padStart(2, '0')}</small></strong><p>완료한 학습 · 작은 성취가 쌓이고 있어요.</p></div><button type="button" onclick="App.showPaceLearningReport()">나의 성적 살펴보기 <span aria-hidden="true">↗</span></button></section></div>`;
+    const today = this.getTodayDateString();
+    const agenda = tests.filter(test => test.date === today)
+      .sort((a, b) => String(a.time || '').localeCompare(String(b.time || '')));
+    const percent = total ? Math.round(done / total * 100) : 0;
+    const date = new Date(`${today}T12:00:00+09:00`).toLocaleDateString('ko-KR', {
+      timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'long'
+    });
+    const rows = agenda.map((test, index) => {
+      const badge = this.getTestBadgeStyle(test);
+      const time = test.time && !['00:00', '18:00'].includes(test.time) ? test.time : '종일';
+      return `<button class="home-task" type="button" data-task="${index}">
+        <time>${e(time)}</time><strong>${e(test.title || '시험')}</strong>
+        <span class="${badge.class}">${e(badge.tag)}</span><i aria-hidden="true" class="fa-solid fa-chevron-right"></i>
+      </button>`;
+    }).join('');
+    banner.innerHTML = `<div class="home-welcome">
+      <div class="home-identity"><span>${e(student.name)}님</span><time datetime="${today}">${date}</time></div>
+      <h2>오늘도, <em>내 페이스로.</em></h2>
+        ${goal || universityGoal ? `<dl>
+          ${goal ? `<dt>나의 목표</dt><dd>${e(goal)}</dd>` : ''}
+          ${universityGoal ? `<dt>목표 대학</dt><dd>${e(universityGoal)}</dd>` : ''}
+        </dl>` : ''}
+    </div>
+    <div class="pace-home-panels home-grid">
+      <section class="home-agenda"><h3>오늘의 시험 <span>${agenda.length}</span></h3>
+        ${rows ? `<div class="home-tasks">${rows}</div>` : `<div class="home-empty"><p>오늘은 예정된 시험이 없어요.</p></div>`}
+      </section>
+      <section class="home-summary">
+        <div class="home-stats"><div><h3>전체 학습 진도</h3><p><b>${done}</b> / ${total} 완료</p></div>
+          <div class="home-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="${percent} 100"/></svg><strong>${total ? percent + '%' : '—'}</strong></div>
+        </div>
+        <button type="button" onclick="App.showPaceLearningReport()">나의 성적 살펴보기 <i aria-hidden="true" class="fa-solid fa-chevron-right"></i></button>
+        <div class="home-review"><h3>주간 복습</h3><button type="button" ${review ? '' : 'disabled'} onclick="App.openPaceReview()">${reviewLabel} ${review ? '<i aria-hidden="true" class="fa-solid fa-chevron-right"></i>' : ''}</button></div>
+      </section>
+    </div>`;
+    banner.onclick = event => {
+      const button = event.target.closest('[data-task]');
+      if (button) this.openTestDetailModal(agenda[button.dataset.task].id);
+    };
   },
   openPaceReview() {
     const student = this.paceStudent();
@@ -70,15 +107,48 @@ Object.assign(App, {
     this.clearVocabQuestionTimer();
     for (const id of ['landingView', 'studentDashboardView', 'adminDashboardView', 'vocabTestView', 'practiceTestView', 'textMemorizePaperView', 'grammarTestView', 'weeklyReviewView']) document.getElementById(id)?.classList.add('hidden');
     this.state.view = 'paceReport';
+    this.state.reportKind = 'vocab';
     this.updateHeaderActions();
     this.renderPaceReport();
     window.scrollTo({ top: 0 });
   },
+  switchReport(kind) {
+    if (this.state.view !== 'paceReport') return;
+    this.state.reportKind = kind === 'school' && !this.isCalendarOnlyStudent() ? 'school' : 'vocab';
+    this.renderPaceReport();
+  },
   renderPaceReport() {
     const student = this.paceStudent();
     if (!student) return;
+    const limited = this.isCalendarOnlyStudent();
+    const school = !limited && this.state.reportKind === 'school';
+    document.querySelector('#paceReportView .report-switch').hidden = limited;
+    document.getElementById('reportDate').textContent = `LEARNING REPORT / ${this.getTodayDateString()}`;
+    document.getElementById('reportSubtitle').textContent = school
+      ? `${student.name}님의 학기별 내신 성적입니다.` : `${student.name}님의 채점이 완료된 단어 학습 기록입니다.`;
+    document.getElementById('reportVocab').setAttribute('aria-pressed', String(!school));
+    document.getElementById('reportSchool').setAttribute('aria-pressed', String(school));
+    document.getElementById('stuContentSchoolGrade').classList.toggle('hidden', !school);
+    const vocab = document.getElementById('vocabReport');
+    vocab.hidden = school;
+    if (school) return AcademicManager.renderStudentSchoolGrades();
     const records = this.paceScoreRecords(student.id), e = value => this.escapeHtml(String(value ?? ''));
     const average = records.length ? Math.round(records.reduce((sum, result) => sum + result.score, 0) / records.length) : null;
-    document.getElementById('paceReportView').innerHTML = `<div class="pace-report"><header class="grammar-result-heading"><div><p class="pace-kicker">LEARNING REPORT / ${e(this.getTodayDateString())}</p><h1>쌓인 노력은,<br>숫자로 남아요.</h1><p class="grammar-result-subtitle">${e(student.name)}님의 채점이 완료된 단어 학습 기록입니다.</p></div><button type="button" class="grammar-result-back" onclick="App.selectStudent(App.state.selectedStudentId)">학습공간으로 돌아가기 ↗</button></header><div class="grammar-result-panels"><section class="grammar-result-panel pace-report-primary"><div class="pace-panel-top"><span>01 / AVERAGE</span><span>채점 완료 결과 평균</span></div><div class="grammar-result-main"><h2>${records.length ? 'YOUR RECORD.' : 'YOUR NEXT STEP.'}</h2><div class="pace-report-score">${average ?? '—'}${average === null ? '' : '<span>점</span>'}</div><p>${records.length ? '꾸준함이 만든 오늘의 결과.' : '첫 번째 학습 기록을 기다리고 있어요.'}</p></div><div class="grammar-result-panel-bottom"><span>시험 유형별 최신 채점 결과 ${records.length}건 기준</span><span>KEEP YOUR PACE.</span></div></section><section class="grammar-result-panel pace-report-history"><div class="pace-panel-top"><span>02 / HISTORY</span><span>한 걸음씩 쌓은 기록</span></div><div class="pace-history">${records.length ? records.map((result, index) => `<div><span class="pace-history-index">${String(index + 1).padStart(2, '0')}</span><div><h3>${e(result.title)}</h3><p>${e(result.date)}</p></div><strong>${result.score}<small>점</small></strong></div>`).join('') : '<p class="pace-report-empty">아직 채점이 완료된 단어 시험이 없습니다.<br>학습을 마치면 이곳에 기록이 쌓입니다.</p>'}</div><div class="grammar-result-panel-bottom"><span>다음 한 걸음도 나의 속도로.</span></div></section></div></div>`;
+    vocab.innerHTML = `<div class="grammar-result-panels">
+      <section class="grammar-result-panel pace-report-primary">
+        <div class="pace-panel-top"><span>01 / AVERAGE</span><span>채점 완료 결과 평균</span></div>
+        <div class="grammar-result-main">
+          <h2>${records.length ? 'YOUR RECORD.' : 'YOUR NEXT STEP.'}</h2>
+          <div class="pace-report-score">${average ?? '—'}${average === null ? '' : '<span>점</span>'}</div>
+          <p>${records.length ? '꾸준함이 만든 오늘의 결과.' : '첫 번째 학습 기록을 기다리고 있어요.'}</p>
+        </div>
+        <div class="grammar-result-panel-bottom"><span>시험 유형별 최신 채점 결과 ${records.length}건 기준</span><span>KEEP YOUR PACE.</span></div>
+      </section>
+      <section class="grammar-result-panel pace-report-history">
+        <div class="pace-panel-top"><span>02 / HISTORY</span><span>한 걸음씩 쌓은 기록</span></div>
+        <div class="pace-history">${records.length ? records.map((result, index) => `<div><span class="pace-history-index">${String(index + 1).padStart(2, '0')}</span><div><h3>${e(result.title)}</h3><p>${e(result.date)}</p></div><strong>${result.score}<small>점</small></strong></div>`).join('') : '<p class="pace-report-empty">아직 채점이 완료된 단어 시험이 없습니다.<br>학습을 마치면 이곳에 기록이 쌓입니다.</p>'}</div>
+        <div class="grammar-result-panel-bottom"><span>다음 한 걸음도 나의 속도로.</span></div>
+      </section>
+    </div>`;
   }
 });

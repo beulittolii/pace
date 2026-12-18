@@ -147,35 +147,6 @@ const App = {
     document.addEventListener('click', event => {
       if (studyMore?.open && !studyMore.contains(event.target)) studyMore.open = false;
     }, true);
-    // 태블릿처럼 hover가 없는 넓은 터치 화면에서는 축소된 좌측 메뉴를
-    // 메뉴 영역 터치로 펼치고, 메뉴 밖 터치로 다시 접는다.
-    const studentSidebar = document.getElementById('studentSidebar');
-    if (studentSidebar) {
-      document.addEventListener('pointerdown', (e) => {
-        const isWideTouchScreen = window.innerWidth >= 1024 && e.pointerType === 'touch';
-        const isStudentDashboardActive = !document.getElementById('studentDashboardView')?.classList.contains('hidden');
-        if (!isWideTouchScreen || !isStudentDashboardActive) return;
-
-        if (studentSidebar.contains(e.target)) {
-          if (!studentSidebar.classList.contains('sidebar-touch-expanded')) {
-            studentSidebar.classList.add('sidebar-touch-expanded');
-            // 첫 터치는 메뉴를 여는 용도로만 사용해 항목이 즉시 실행되지 않게 한다.
-            this.touchSidebarJustOpened = true;
-          }
-        } else {
-          studentSidebar.classList.remove('sidebar-touch-expanded');
-          this.touchSidebarJustOpened = false;
-        }
-      });
-
-      studentSidebar.addEventListener('click', (e) => {
-        if (!this.touchSidebarJustOpened) return;
-        this.touchSidebarJustOpened = false;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-      }, true);
-    }
-
     // 키보드 ESC로 모달 닫기
     window.addEventListener('keydown', (e) => {
       if (studyMore?.open && e.key === 'Escape') {
@@ -221,7 +192,6 @@ const App = {
         }
 
         this.closeAllModals();
-        this.closeMobileSidebar();
       }
 
       // 객관식 단어테스트 PC 키보드 숫자 단축키 (1~5 및 넘패드 1~5)
@@ -450,12 +420,6 @@ const App = {
       });
     });
 
-    // 화면 크기 변경 감지: 데스크톱 크기(1024px 이상)로 전환 시 모바일 드로어 및 스크롤 잠금 자동 해제
-    window.addEventListener('resize', () => {
-      if (window.innerWidth >= 1024) {
-        this.closeMobileSidebar();
-      }
-    });
   },
 
   // ========================================================
@@ -490,8 +454,6 @@ const App = {
 
   async showLanding() {
     if (!(await this.checkAndConfirmVocabTestExit())) return;
-    window.ExamPresentation?.cancelPending();
-    window.ExamMotionPaper?.close();
     this.clearVocabQuestionTimer();
     this.state.vocabTest = null;
     this.state.practiceTest = null;
@@ -522,8 +484,6 @@ const App = {
 
   async selectStudent(studentId) {
     if (this.blockGrammarExit?.()) return;
-    window.ExamMotionPaper?.close();
-    if (Number(studentId) !== Number(this.state.selectedStudentId)) window.ExamPresentation?.cancelPending();
     const normalizedStudentId = Number(studentId);
     if (!this.state.isAdminLoggedIn && !this.state.isStudentLoggedIn) {
       this.toast('로그인한 후 이용해주세요.', 'info');
@@ -538,7 +498,6 @@ const App = {
     // Keep the persisted admin session, but use the actual student UI and rules.
     if (this.state.isAdminLoggedIn) {
       this.closeAllModals();
-      if (typeof AcademicManager !== 'undefined') AcademicManager.studentTab = 'schedule';
       this.state.isAdminStudentPreview = true;
       this.state.isAdminLoggedIn = false;
       this.state.isStudentLoggedIn = true;
@@ -630,40 +589,6 @@ const App = {
     document.getElementById('grammarCompletionView')?.classList.toggle('hidden', this.state.view !== 'grammarResult');
     document.getElementById('grammarTestView')?.classList.toggle('hidden', this.state.view !== 'grammarTest');
     const container = document.getElementById('headerNavActions');
-    const mobileToggleBtn = document.getElementById('mobileSidebarToggleBtn');
-
-    // 모바일 햄버거 토글 버튼 표시 여부 갱신 (학생 대시보드 뷰 활성 시 노출, 데스크톱 lg: 화면에서는 항상 숨김)
-    const stuDashboard = document.getElementById('studentDashboardView');
-    const isStudentActive = (this.state.isStudentLoggedIn || this.state.isAdminLoggedIn) && stuDashboard && !stuDashboard.classList.contains('hidden');
-    const hideStudentMenu = this.isCalendarOnlyStudent();
-    document.body.classList.toggle('calendar-only-student', Boolean(isStudentActive && hideStudentMenu));
-
-    if (mobileToggleBtn) {
-      if (isStudentActive && !hideStudentMenu) {
-        mobileToggleBtn.style.removeProperty('display');
-        mobileToggleBtn.classList.remove('hidden');
-        mobileToggleBtn.classList.add('flex', 'lg:hidden');
-      } else {
-        // 모바일 전용 CSS보다 우선하여 캘린더 전용 계정에서는 메뉴 버튼을 완전히 제거합니다.
-        if (hideStudentMenu) mobileToggleBtn.style.setProperty('display', 'none', 'important');
-        else mobileToggleBtn.style.removeProperty('display');
-        mobileToggleBtn.classList.add('hidden');
-        mobileToggleBtn.classList.remove('flex');
-        this.closeMobileSidebar();
-      }
-    }
-
-    // 학생 사이드바 표시 여부 제어 (학생 대시보드 뷰 활성 시 노출, 그 외 뷰에서는 숨김)
-    const studentSidebar = document.getElementById('studentSidebar');
-    if (studentSidebar) {
-      if (isStudentActive && !hideStudentMenu) {
-        studentSidebar.classList.remove('hidden');
-      } else {
-        studentSidebar.classList.add('hidden');
-        this.closeMobileSidebar();
-      }
-    }
-
     if (!container) return;
 
     if (this.isGrammarExamActive?.()) {
@@ -715,52 +640,6 @@ const App = {
   },
 
   // ========================================================
-  // 모바일 사이드바 드로어 제어 (우측 슬라이드 인/아웃)
-  // ========================================================
-  openMobileSidebar() {
-    const sidebar = document.getElementById('studentSidebar');
-    const backdrop = document.getElementById('mobileSidebarBackdrop');
-    const toggleBtn = document.getElementById('mobileSidebarToggleBtn');
-    if (!sidebar || sidebar.classList.contains('hidden')) return;
-
-    sidebar.classList.remove('translate-x-full');
-    if (backdrop) backdrop.classList.remove('hidden');
-    document.body.classList.add('overflow-hidden');
-    if (toggleBtn) {
-      toggleBtn.setAttribute('aria-expanded', 'true');
-      toggleBtn.setAttribute('aria-label', '메뉴 닫기');
-    }
-  },
-
-  closeMobileSidebar() {
-    const sidebar = document.getElementById('studentSidebar');
-    const backdrop = document.getElementById('mobileSidebarBackdrop');
-    const toggleBtn = document.getElementById('mobileSidebarToggleBtn');
-    if (!sidebar) return;
-
-    sidebar.classList.add('translate-x-full');
-    sidebar.classList.remove('sidebar-touch-expanded');
-    this.touchSidebarJustOpened = false;
-    if (backdrop) backdrop.classList.add('hidden');
-    document.body.classList.remove('overflow-hidden');
-    if (toggleBtn) {
-      toggleBtn.setAttribute('aria-expanded', 'false');
-      toggleBtn.setAttribute('aria-label', '메뉴 열기');
-    }
-  },
-
-  toggleMobileSidebar() {
-    const sidebar = document.getElementById('studentSidebar');
-    if (!sidebar) return;
-    const isClosed = sidebar.classList.contains('translate-x-full');
-    if (isClosed) {
-      this.openMobileSidebar();
-    } else {
-      this.closeMobileSidebar();
-    }
-  },
-
-  // ========================================================
   // 2. 랜딩 화면 렌더링 (Unified Login)
   // ========================================================
   renderLanding() {
@@ -782,110 +661,6 @@ const App = {
   renderStudentDashboard() {
     const student = AppData.getStudentById(this.state.selectedStudentId);
     if (!student) return;
-
-    const tests = AppData.getTestsByStudentId(student.id);
-    const todayStr = this.getTodayDateString();
-
-    // 1. 학생 배너 렌더링 (메인창 상단 배치)
-    const banner = document.getElementById('studentBanner');
-    banner.innerHTML = `
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="flex items-center space-x-3.5 sm:space-x-4">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-b from-slate-300 to-slate-400 flex items-center justify-center text-white shadow-md flex-shrink-0 border-2 border-white">
-            <i class="fa-solid fa-user text-2xl sm:text-3xl text-white/90"></i>
-          </div>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">${this.escapeHtml(student.name)} 학생의 학습 공간</h2>
-              ${this.state.isAdminLoggedIn ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800 border border-indigo-200 whitespace-nowrap"><i class="fa-solid fa-eye mr-1"></i>관리자 미리보기</span>' : ''}
-            </div>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1 flex items-center gap-1.5 font-medium">
-              <i class="fa-solid fa-bullseye text-indigo-500"></i>
-              <span>목표: <strong class="text-slate-800 font-bold">${this.escapeHtml(student.target)}</strong></span>
-            </p>
-          </div>
-        </div>
-        ${this.state.isAdminLoggedIn ? `
-          <button onclick="App.showAdminDashboard()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm shadow-indigo-200 self-start sm:self-auto cursor-pointer">
-            <i class="fa-solid fa-gauge-high"></i>
-            <span>관리자 대시보드로 돌아가기</span>
-          </button>
-        ` : ''}
-      </div>
-    `;
-
-    // 2. 통계 위젯 렌더링
-    const grammarStats = this.grammarStatistics(tests);
-    const totalTests = tests.filter(t => t.type !== 'GRAMMAR').length + grammarStats.total;
-    const passedTests = tests.filter(t => t.type !== 'GRAMMAR' && (t.status === 'PASS' || t.retestStatus === 'RETEST_PASS' || (t.type === 'PRACTICE' && t.practiceResult))).length + grammarStats.passed;
-    const retestNeeded = tests.filter(t => t.type !== 'GRAMMAR' && t.type !== 'PRACTICE' && (t.retestStatus === 'RETEST_PENDING' || (t.status === 'FAIL' && t.retestStatus !== 'RETEST_PASS'))).length + grammarStats.failed;
-    const passRate = totalTests > 0 ? Math.round((passedTests / totalTests) * 100) : 0;
-
-    const typeOrder = { 'PRACTICE': 1, 'TEXT_MEMORIZE': 2, 'REGULAR': 3, 'VOCAB': 4 };
-    const upcomingTests = tests
-      .filter(t => t.date >= todayStr && (t.type === 'GRAMMAR' ? t.grammarStage !== 'done' : t.status === 'SCHEDULED'))
-      .sort((a, b) => {
-        const dateDiff = new Date(a.date) - new Date(b.date);
-        if (dateDiff !== 0) return dateDiff;
-        const ordA = typeOrder[a.type] || 5;
-        const ordB = typeOrder[b.type] || 5;
-        return ordA - ordB;
-      });
-    const nextTest = upcomingTests[0];
-    const nextDDay = nextTest ? this.calculateDDay(nextTest.date) : '-';
-
-    const statsGrid = document.getElementById('studentStatsGrid');
-    statsGrid.innerHTML = `
-      <div ${nextTest ? `onclick="App.openTestDetailModal('${nextTest.id}')" role="button" class="glass-card rounded-xl p-3 flex flex-col justify-between cursor-pointer hover:border-indigo-400 hover:shadow-md transition"` : `class="glass-card rounded-xl p-3 flex flex-col justify-between"`}>
-        <div class="flex items-center justify-between text-slate-400 text-[11px]">
-          <span>다음 시험</span>
-          <i class="fa-solid fa-hourglass-half text-indigo-500 text-[11px]"></i>
-        </div>
-        <div class="mt-1.5">
-          <div class="text-lg font-black text-indigo-600 leading-tight">${nextDDay}</div>
-          <p class="text-[10px] text-slate-500 truncate mt-0.5">${nextTest ? this.escapeHtml(nextTest.title) : '예정 없음'}</p>
-        </div>
-        ${nextTest ? `
-          <div class="mt-1.5 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[10px] font-bold text-indigo-600">
-            <span>열기</span>
-            <i class="fa-solid fa-arrow-right text-[9px]"></i>
-          </div>
-        ` : ''}
-      </div>
-
-      <div class="glass-card rounded-xl p-3 flex flex-col justify-between">
-        <div class="flex items-center justify-between text-slate-400 text-[11px]">
-          <span>통과율</span>
-          <i class="fa-solid fa-chart-pie text-emerald-500 text-[11px]"></i>
-        </div>
-        <div class="mt-1.5">
-          <div class="text-lg font-black text-emerald-600 leading-tight">${passRate}%</div>
-          <p class="text-[10px] text-slate-500 mt-0.5">${passedTests}개 / ${totalTests}개</p>
-        </div>
-      </div>
-
-      <div class="glass-card rounded-xl p-3 flex flex-col justify-between">
-        <div class="flex items-center justify-between text-slate-400 text-[11px]">
-          <span>재시험</span>
-          <i class="fa-solid fa-triangle-exclamation text-amber-500 text-[11px]"></i>
-        </div>
-        <div class="mt-1.5">
-          <div class="text-lg font-black ${retestNeeded > 0 ? 'text-amber-600' : 'text-slate-700'} leading-tight">${retestNeeded}건</div>
-          <p class="text-[10px] text-slate-500 mt-0.5">${retestNeeded > 0 ? '대비 필수' : '재시험 없음'}</p>
-        </div>
-      </div>
-
-      <div class="glass-card rounded-xl p-3 flex flex-col justify-between">
-        <div class="flex items-center justify-between text-slate-400 text-[11px]">
-          <span>시험 수</span>
-          <i class="fa-solid fa-file-lines text-slate-500 text-[11px]"></i>
-        </div>
-        <div class="mt-1.5">
-          <div class="text-lg font-black text-slate-800 leading-tight">${totalTests}회</div>
-          <p class="text-[10px] text-slate-500 mt-0.5">${grammarStats.total ? '문법은 영역별 집계' : '누적 기록'}</p>
-        </div>
-      </div>
-    `;
 
     // 3. 탭 컨테이너 visible 상태 동기화 (계정 전환 시 스테일 목록 버그 방지)
     const calContainer = document.getElementById('studentCalendarContainer');
@@ -1005,7 +780,7 @@ const App = {
   // 캘린더 개별 날짜 셀 생성 헬퍼
   buildCalendarCell(dayNum, dateStr, isOtherMonth, studentTests, todayStr) {
     const isToday = dateStr === todayStr;
-    const cellClass = `calendar-day-cell p-1.5 sm:p-2 bg-white flex flex-col justify-start relative ${isOtherMonth ? 'other-month' : ''} ${isToday ? 'today !bg-indigo-50/70 ring-1 ring-inset ring-indigo-400' : ''}`;
+    const cellClass = `calendar-day-cell p-1.5 sm:p-2 bg-white flex flex-col justify-start relative ${isOtherMonth ? 'other-month' : ''} ${isToday ? 'today' : ''}`;
 
     // 해당 날짜에 있는 시험 필터링 (본시험 날짜이거나 재시험 날짜인 경우)
     const dayTests = studentTests.filter(t => t.date === dateStr || t.retestDate === dateStr);
@@ -1081,14 +856,15 @@ const App = {
       }
       const isRetestDay = test.retestDate === dateStr && test.date !== dateStr;
       const badgeStyle = this.getTestBadgeStyle(test, isRetestDay);
+      const eventLabel = this.escapeHtml(`${test.title || '시험'} · ${badgeStyle.tag}`);
 
       testsHtml += `
-        <div onclick="App.openTestDetailModal('${test.id}')" class="test-event-pill px-1.5 py-1 rounded-md mb-1 font-semibold flex items-center gap-1 shadow-xs ${badgeStyle.class}" title="클릭하여 상세 정보 확인">
+        <button type="button" onclick="App.openTestDetailModal('${test.id}')" class="test-event-pill px-1.5 py-1 rounded-md mb-1 font-semibold flex items-center gap-1 shadow-xs ${badgeStyle.class}" title="${eventLabel}" aria-label="${eventLabel}">
           <div class="truncate flex items-center gap-1">
-            <span>${badgeStyle.icon}</span>
+            <span aria-hidden="true">${badgeStyle.icon || '<i class="fa-solid fa-file-lines"></i>'}</span>
             <span class="truncate">${this.escapeHtml(test.title)}</span>
           </div>
-        </div>
+        </button>
       `;
     });
 
@@ -2054,7 +1830,7 @@ const App = {
   },
 
   // ========================================================
-  // 4-1. 공지사항 특별 테스트 (지구과학 지질 시대 & 화석 빈칸 50제)
+  // 4-1. 지구과학 특별 테스트 (지질 시대 & 화석 빈칸 50제)
   // ========================================================
   getLocalSpecialScienceResults() {
     try {
@@ -2697,7 +2473,7 @@ const App = {
           <h1 ${passage ? 'id="tmResultTitle"' : ''}>${title} 테스트${preview ? ' 미리보기' : '를 마쳤어요.'}</h1>
           <p class="grammar-result-subtitle">${this.escapeHtml(subtitle)}</p>
         </div>
-        <button type="button" class="grammar-result-back">${special ? '공지사항' : '학습공간'}으로 돌아가기 <span aria-hidden="true">→</span></button>
+        <button type="button" class="grammar-result-back">학습공간으로 돌아가기 <span aria-hidden="true">→</span></button>
       </header>
       ${preview ? '' : `<section class="grammar-result-panel grammar-result-practice vocab-single-result ${state}">
         <div class="grammar-result-panel-top"><span class="grammar-result-eyebrow">${detail}</span><span class="grammar-result-tag">채점 완료</span></div>
@@ -2949,7 +2725,6 @@ const App = {
       if (!confirm('시험 진행 중입니다. 지금 나가시면 작성 중인 답안이 저장되지 않습니다.\n정말 나가시겠습니까?')) return;
     }
 
-    const wasSpecialScience = Boolean(pt?.isSpecialScience);
     const studentId = Number(pt?.studentId || this.state.selectedStudentId || this.state.adminSelectedStudentId || 1);
     this.state.practiceTest = {
       testId: null,
@@ -2973,13 +2748,6 @@ const App = {
       } else {
         this.showLanding();
       }
-    }
-
-    // 특별 과학 시험이었을 경우 공지사항 탭으로 복귀
-    if (wasSpecialScience && typeof AcademicManager !== 'undefined' && typeof AcademicManager.switchStudentTab === 'function') {
-      setTimeout(() => {
-        AcademicManager.switchStudentTab('notice');
-      }, 50);
     }
   },
 

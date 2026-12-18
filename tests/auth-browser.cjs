@@ -24,7 +24,7 @@ const server=http.createServer((req,res)=>{
    }
    await assertLoginLocked(true);
   await page.addScriptTag({content:fs.readFileSync(process.env.TAILWIND_SCRIPT_PATH || '/private/tmp/yem-tailwind-test.js','utf8')+'\n'+inline.find(s=>s.includes('tailwind.config'))});
-   for(const file of ['weekly_review_logic.js','grammar_data.js','grammar_paper.js','exam_mode.js','exam_motion.js','data.js','grammar_store.js','weekly_review_store.js','app.js','grammar.js','weekly_review.js','pace.js','auth.js','auth-data.js']) await page.addScriptTag({content:fs.readFileSync(path.join(root,file),'utf8')});
+   for(const file of ['weekly_review_logic.js','grammar_data.js','grammar_paper.js','data.js','grammar_store.js','weekly_review_store.js','app.js','grammar.js','weekly_review.js','pace.js','auth.js','auth-data.js']) await page.addScriptTag({content:fs.readFileSync(path.join(root,file),'utf8')});
     await page.evaluate(async()=>{
       App.init();
       PaceAuth.ready=async function(){this.auth={currentUser:null};this.raw={};this.f={onAuthStateChanged:(auth,listener)=>{window.reportSession=uid=>{auth.currentUser=uid?{uid}:null;return listener(auth.currentUser);};}};};

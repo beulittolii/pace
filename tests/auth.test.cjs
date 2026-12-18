@@ -98,7 +98,7 @@ function profileFixture() {
     goalSettingsMessage:{textContent:''},passwordSettingsMessage:{textContent:''},
     passwordSettingsDialog:{open:false,classList:{toggle(){}},showModal(){this.open=true;},close(){this.open=false;}},
   };
-  for (const name of ['goal','university','password','examMode']) {
+  for (const name of ['goal','university','password']) {
     fields[`${name}SettingsTab`] = {setAttribute(key,value){this[key]=value;},focus(){calls.push(['tab',name]);}};
     fields[`${name}SettingsForm`] = {hidden:false,setAttribute(){},removeAttribute(){},querySelectorAll(){return controls;},reset(){calls.push(['reset',name]);}};
   }
@@ -315,8 +315,7 @@ test('profile labels use password change and student university cards expose no 
   assert.match(profile,/>비밀번호 변경<\/button>/);
   assert.doesNotMatch(profile,/비밀번호 재설정/);
   assert.match(profile,/id="profileUniversityEditor"/);
-  const cards=html.slice(html.indexOf('  renderStudentTargetUnivs()'),html.indexOf('  openTargetUnivModal(studentId'));
-  assert.doesNotMatch(cards,/onclick|수정하기/);
+  assert.doesNotMatch(html,/stuTabTargetUniv|stuContentTargetUniv|renderStudentTargetUnivs/);
 });
 
 function loadingFixture(role = 'student') {

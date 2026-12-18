@@ -213,17 +213,11 @@ Object.assign(App, {
   },
   async startGrammarTest(id) {
     const test = this.grammarTestById(id);
-    if (this._grammarModeSelecting || this.blockGrammarExit() || !this.grammarCanRead(test) || this.state.isAdminLoggedIn) return;
+    if (this.blockGrammarExit() || !this.grammarCanRead(test) || this.state.isAdminLoggedIn) return;
     if (test.grammarStage === 'done') { this.openGrammarTestModal(id); return; }
     const timeStatus = this.getTestTimeStatus(test);
     if (!timeStatus.canStart) { this.toast(timeStatus.message, 'error'); return; }
     const selected = this.state.selectedStudentId, uid = window.PaceAuth?.auth?.currentUser?.uid, generation = window.PaceAuth?.generation;
-    this._grammarModeSelecting = true;
-    let mode;
-    try { mode = await window.ExamPresentation.ensureMode(test.studentId); }
-    catch (error) { this.toast(error.message, 'error'); return; }
-    finally { this._grammarModeSelecting = false; }
-    if (!mode || this.state.selectedStudentId !== selected || window.PaceAuth?.auth?.currentUser?.uid !== uid || window.PaceAuth?.generation !== generation || !this.grammarCanRead(this.grammarTestById(id)) || !this.getTestTimeStatus(this.grammarTestById(id)).canStart) return;
     this._grammarStarting = true;
     this.lockGrammarNavigation();
     try {
@@ -236,7 +230,7 @@ Object.assign(App, {
       // 이전 버전의 임시 답안은 읽거나 복원하지 않는다.
       try { localStorage.removeItem(`yem_grammar_draft_${saved.studentId}_${saved.id}`); } catch (_) {}
       if (!this.state.isStudentLoggedIn || this.state.selectedStudentId !== selected || window.PaceAuth?.generation !== generation || window.PaceAuth?.auth?.currentUser?.uid !== uid) return;
-      this.state.grammarTest = { test: saved, answers: { concept: {}, practice: {} }, index: 0, saving: false, presentationMode: mode };
+      this.state.grammarTest = { test: saved, answers: { concept: {}, practice: {} }, index: 0, saving: false };
       this.showGrammarView();
       this.renderGrammarExam();
       window.scrollTo({ top: 0 });
@@ -275,7 +269,6 @@ Object.assign(App, {
       const percent = !assigned ? 0 : done ? 100 : part === 'concept' ? Math.round(conceptAnswered / conceptTotal * 100) : practiceAnswered * 10;
       return `<div class="grammar-stage-progress ${session.test.grammarStage === part ? 'grammar-stage-active' : ''}" role="progressbar" aria-label="${GrammarLogic.label(part)} 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><div class="grammar-stage-fill" style="width:${percent}%"></div><span>${GrammarLogic.label(part)}${!assigned ? ' · 미배정' : done ? ' · 완료' : ''}</span></div>`;
     }).join('');
-    if (session.presentationMode === 'motion') window.ExamMotionPaper.updateGrammarProgress(session);
   },
   renderGrammarExam() {
     const session = this.state.grammarTest;
@@ -285,12 +278,6 @@ Object.assign(App, {
     const concept = test.grammarStage === 'concept';
     document.getElementById('grammarSubmissionStatus').textContent = '';
     this.renderGrammarProgress();
-    if (session.presentationMode === 'motion') {
-      document.getElementById('grammarTestView').classList.add('hidden');
-      document.getElementById('grammarTestContent').innerHTML = '';
-      window.ExamMotionPaper.renderGrammar(session);
-      return;
-    }
     if (concept) {
       document.getElementById('grammarTestContent').innerHTML = this.renderGrammarConceptPaper(test, answers.concept);
     } else if (test.grammarStage === 'practice') this.renderGrammarPractice();
@@ -313,7 +300,6 @@ Object.assign(App, {
     const session = this.state.grammarTest;
     if (!session || session.saving || session.test.grammarStage !== 'practice') return;
     session.answers.practice[index] = Number(value);
-    if (session.presentationMode === 'motion') { this.renderGrammarProgress(); return; }
     this.renderGrammarPractice();
   },
   async submitGrammarConcept() {
@@ -336,7 +322,6 @@ Object.assign(App, {
     session.saving = true;
     document.getElementById('grammarTestContent').inert = true;
     document.getElementById('grammarSubmissionStatus').textContent = '답안 제출 중…';
-    if (session.presentationMode === 'motion') window.ExamMotionPaper.setBusy(true, '답안 제출 중…');
     try {
       const saved = await AppData.updateGrammarTest(session.test.id, update);
       session.test = saved;
@@ -353,13 +338,11 @@ Object.assign(App, {
       this.toast(error.message || '제출하지 못했습니다. 다시 시도해주세요.', 'error');
     } finally {
       session.saving = false; document.getElementById('grammarTestContent').inert = false;
-      if (session.presentationMode === 'motion') window.ExamMotionPaper.setBusy(false, document.getElementById('grammarSubmissionStatus').textContent);
     }
   },
   renderGrammarPractice(index = null) {
     const session = this.state.grammarTest;
     if (!session || session.test.grammarStage !== 'practice') return;
-    if (session.presentationMode === 'motion') { window.ExamMotionPaper.renderGrammar(session); return; }
     if (index != null) session.index = Math.max(0, Math.min(9, Number(index)));
     this.state.grammarPractice = { isGrammar: true, title: `${session.test.grammarContent.title} · 실전`, questions: session.test.grammarContent.questions, answers: session.answers.practice, cutoffScore: 80, currentIndex: session.index };
     document.getElementById('grammarPracticeTopInfo').classList.remove('hidden');
@@ -385,7 +368,6 @@ Object.assign(App, {
   },
   async exitGrammarTest() {
     if (this.blockGrammarExit()) return;
-    window.ExamMotionPaper?.close();
     this.state.grammarTest = null;
     this.state.grammarPractice = null;
     document.getElementById('grammarPracticeTopInfo').classList.add('hidden');
@@ -555,7 +537,7 @@ window.addEventListener('popstate', () => {
 document.addEventListener('click', event => {
   if (!App.isGrammarExamActive()) return;
   const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-  if (target?.closest('#grammarTestView, #motionExamView')) return;
+  if (target?.closest('#grammarTestView')) return;
   event.preventDefault();
   event.stopImmediatePropagation();
   App.blockGrammarExit();
