@@ -265,12 +265,8 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
 .study-heading {padding:var(--pad) var(--pad) 18px;flex:none}
 .study-heading>div:first-child {min-width:0;flex:1}
 .study-heading h3 {font:700 22px/1.35 Paperlogy,var(--display);max-height:2.7em;overflow:auto;word-break:normal}
-.study-heading p,#vocabStudyDeadline span,.study-meta,.study-footer,.study-result>small {font-size:13px;color:#66666d}
+.study-heading p,.study-meta,.study-footer,.study-result>small {font-size:13px;color:#66666d}
 .study-heading p {margin-top:4px}
-#vocabStudyDeadline {text-align:right;max-width:40%;font-variant-numeric:tabular-nums}
-#vocabStudyDeadline:empty {display:none}
-#vocabStudyDeadline b {display:block;font-size:16px}
-#vocabStudyDeadline sup {color:var(--primary)}
 .study-heading button,.study-audio {flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--pace-paper);font:400 24px/1 var(--font-family)}
 .study-heading button:hover,.study-audio:hover,.study-actions button:not(.study-primary):hover {background:#e9e9ed}
 .study-toolbar {justify-content:space-between;flex:none;padding:0 var(--pad) 18px}
@@ -313,7 +309,6 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
   .study-heading {gap:8px;padding-bottom:14px}
   .study-heading h3 {font-size:17px}
   .study-heading button,.study-audio {width:36px;height:36px}
-  #vocabStudyDeadline b {font-size:14px}
   .study-toolbar {flex-direction:column;align-items:stretch;padding-bottom:14px}
   .study-modes button {flex:1;padding-inline:8px}
   #vocabStudySearchInput {font-size:16px}
@@ -383,12 +378,11 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
 .report-switch button[aria-pressed=true] {background:var(--pace-deep);color:var(--on-dark)}
 .report-switch button[aria-pressed=false]:hover {background:white;color:var(--primary)}
 #stuContentSchoolGrade h3 {font:700 19px/1.35 Paperlogy,var(--display);letter-spacing:-.025em}
-#stuContentSchoolGrade button[onclick='AcademicManager.openSchoolGradeModal()'],#addCalendarAssessment {
+#stuContentSchoolGrade button[onclick='AcademicManager.openSchoolGradeModal()'] {
   background:var(--action);color:var(--action-ink);font-weight:600;font-size:14px;border-radius:var(--pill);min-height:44px;padding:10px 18px
 }
-#addCalendarAssessment:not([hidden]) {display:block;margin-left:auto;margin-top:16px}
 .schedule-legend {margin-left:auto;justify-content:flex-end}
-#addCalendarAssessment:hover,#stuContentSchoolGrade button[onclick='AcademicManager.openSchoolGradeModal()']:hover {background:var(--action-hover)}
+#stuContentSchoolGrade button[onclick='AcademicManager.openSchoolGradeModal()']:hover {background:var(--action-hover)}
 #stuGradeTermPills button {min-height:44px;border-radius:var(--pill)}
 #stuContentSchoolGrade th {white-space:nowrap}
 #stuContentSchoolGrade tbody td:first-child:not([colspan]) {min-width:88px;word-break:keep-all}
@@ -406,23 +400,26 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
   .schedule-legend {gap:6px 10px}
   .schedule-legend>span {white-space:nowrap}
   #stuContentSchedule>div:first-child {gap:10px}
-  #stuContentSchedule :is(#viewTabList,#viewTabCalendar),#addCalendarAssessment {padding:8px 10px;font-size:12px}
+  #stuContentSchedule :is(#viewTabList,#viewTabCalendar) {padding:8px 10px;font-size:12px}
   #stuGradeSummaryGrid {gap:8px}
 }
 @media(max-width:370px) {
   #stuGradeTermPills {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #addCalendarAssessment {width:100%}
 }
 #stuContentSchedule :is(#viewTabList,#viewTabCalendar),#studentCalendarContainer>div:first-child button {border-radius:var(--pill)}
 #studentCalendarContainer>div:first-child button {background:var(--pace-paper);border:0;color:var(--primary)}
 #calendarMonthTitle {font-family:Paperlogy,var(--display);font-weight:700}
-.calendar-day-cell:has(.assessment-date) {position:relative;isolation:isolate}
-/* Keep the blank area clickable throughout the press, underneath existing events. */
-.calendar-day-cell .assessment-date {position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation}
-.calendar-day-cell .assessment-date:focus-visible {outline-offset:-3px}
-.assessment-date:is(:hover,:focus-visible)::after {content:'+';position:absolute;right:6px;bottom:4px;color:var(--primary);font-size:18px}
-.calendar-day-cell:has(.assessment-date)>div:nth-child(2) {position:relative;pointer-events:none}
-.calendar-day-cell:has(.assessment-date)>div:nth-child(2)>* {pointer-events:auto}
+.calendar-day-cell:has(.assessment-date) {position:relative;isolation:isolate;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.calendar-day-cell .assessment-date {
+  position:absolute;right:5px;bottom:5px;z-index:1;width:30px;height:30px;padding:0;
+  border-radius:50%;background:#fae8f3;color:#89345f;font:500 21px/1 var(--font-family);
+  display:grid;place-items:center;opacity:0;pointer-events:none;cursor:pointer;
+}
+@media (any-hover:hover) {
+  .calendar-day-cell:hover .assessment-date {opacity:1;pointer-events:auto}
+  .calendar-day-cell .assessment-date:hover {background:#89345f;color:white}
+}
+.calendar-day-cell .assessment-date:focus-visible {opacity:1;pointer-events:auto}
 .next-day {font-size:.66em;line-height:0;vertical-align:super;position:static;margin:0 .22em 0 .08em;font-weight:700}
 #studentCalendarContainer button[onclick='App.goToToday()'] {background:var(--action);color:var(--action-ink)}
 #studentCalendarContainer>div:first-child button:hover {background:var(--action-hover);color:var(--action-ink)}
@@ -444,14 +441,14 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
 .calendar-day-cell .test-event-pill.bg-emerald-100 {background:#dff4eb;color:#156047;border-color:#b4e6d2}
 .calendar-day-cell .test-event-pill.bg-amber-100 {background:#fff0d5;color:#82510b;border-color:#f4d59f}
 .calendar-day-cell .test-event-pill.bg-rose-100 {background:#fce6e6;color:#9d3c43;border-color:#f4c4c7}
-.calendar-day-cell .calendar-assessment-pill {background:#eee8ff;color:#6243a3;border-color:#d8cafa}
-.calendar-assessment-pill .fa-school {color:#7351b8}
-.calendar-assessment-pill :is(.assessment-period,.assessment-status) {background:#e0d6fa;color:#54378d}
+.calendar-day-cell .calendar-assessment-pill {background:#fae8f3;color:#82345f;border-color:#efc9df}
+.calendar-assessment-pill .fa-school {color:#aa4e83}
+.calendar-assessment-pill :is(.assessment-period,.assessment-status) {background:#f3d3e6;color:#74284f}
 .schedule-legend .bg-blue-500 {background:#5989dc;border:1px solid #5989dc}
 .schedule-legend .bg-emerald-500 {background:#37a780;border:1px solid #37a780}
 .schedule-legend .bg-amber-500 {background:#e5a234}
 .schedule-legend .bg-rose-500 {background:#dc777a}
-.schedule-legend .assessment-dot {background:#9976de}
+.schedule-legend .assessment-dot {background:#c6659d}
 @media(max-width:760px) {
   .home-welcome {padding:0}
   .home-welcome h2 {font-size:clamp(21px,6.6vw,28px)}

@@ -2,7 +2,7 @@
 
 **Goal:** Implement the approved [study and calendar design](../specs/2026-12-20-study-calendar-design.md).
 
-**Architecture:** Share vocabulary deadline markup between the detail and study dialogs. Keep the existing study state machine and the assessment form, replacing the views in place.
+**Architecture:** Show vocabulary deadlines in the schedule and exam details only. Keep the existing study state machine and the assessment form, replacing the views in place.
 
 **Tech Stack:** Browser JS, CSS, Node tests, Ego Lite.
 
@@ -18,3 +18,4 @@ Early dates, next-day cutoff, extended deadlines, multiple rounds, mobile overfl
 ### Task 2: Study
 - [x] Add list, filtering, flip, and repeat assertions; redesign app.js study renderer, index.html toolbar and apple.css using A.
 - [x] Check npm test, Ego Lite with tests/ego-calendar.cjs at desktop and phone sizes, and git diff --check.
+- [x] Verify desktop plus, touch hold, scroll cancellation, pink assessment events, and the removal of the study deadline and list registration button.

@@ -111,15 +111,18 @@ const server = http.createServer((req, res) => {
   assert.equal(await page.locator('#homeGradeCard').count(),0);
   const grades = page.locator('#reportSchool');
   await page.locator('#viewTabList').click();
-  assert.ok(await page.locator('#addCalendarAssessment').isVisible());
+  assert.equal(await page.locator('#addCalendarAssessment').count(),0);
   await page.locator('#viewTabCalendar').click();
   assert.ok(await page.evaluate(()=>Math.abs(document.querySelector('.schedule-legend').getBoundingClientRect().right-document.querySelector('#stuContentSchedule').getBoundingClientRect().right)<2));
   const dateButton = page.locator('.calendar-day-cell:not(.today,.other-month) .assessment-date').first();
+  const dateCell = page.locator('.calendar-day-cell:not(.today,.other-month)').first();
+  await dateCell.hover();
   assert.ok(await dateButton.isVisible());
   const selectedDate = await dateButton.getAttribute('data-date');
   await page.evaluate(()=>{AcademicManager.saveAssessments = items => {window.savedItem=items.at(-1)};});
-  // Click the blank center, not the day number. The target must survive :active.
-  await page.locator('.calendar-day-cell:not(.today,.other-month)').first().click();
+  await dateCell.click();
+  assert.ok(await page.locator('#academicAssessmentModal').isHidden());
+  await dateButton.click();
   assert.ok(await page.locator('#academicAssessmentModal').isVisible());
   assert.equal(await page.locator('#formAssessDate').inputValue(), selectedDate);
   assert.ok(await page.locator('#formAssessPeriod').isVisible());
@@ -128,6 +131,7 @@ const server = http.createServer((req, res) => {
   await page.locator('#academicAssessmentModal button[type=submit]').click();
   assert.deepEqual(await page.evaluate(()=>[savedItem.dueDate,savedItem.title,!!savedItem.subject,savedItem.studentScore]),[selectedDate,'발표',true,null]);
   await page.setViewportSize({width:390,height:850});
+  await dateCell.hover();
   await dateButton.click();
   await page.locator('#formAssessTitle').fill('독서');
   assert.equal(await page.locator('#formAssessDate').inputValue(),selectedDate);
@@ -176,8 +180,8 @@ const server = http.createServer((req, res) => {
   const style = (selector, property) => page.locator(selector).first().evaluate((el, key) => getComputedStyle(el)[key], property);
   const lime = 'rgb(182, 227, 67)', charcoal = 'rgb(39, 39, 41)';
   assert.equal(await style('.calendar-day-cell.today > div:first-child > span', 'backgroundColor'), lime);
-  assert.equal(await style('.calendar-assessment-pill', 'backgroundColor'), 'rgb(238, 232, 255)');
-  assert.equal(await style('.schedule-legend .assessment-dot','backgroundColor'), 'rgb(153, 118, 222)');
+  assert.equal(await style('.calendar-assessment-pill', 'backgroundColor'), 'rgb(250, 232, 243)');
+  assert.equal(await style('.schedule-legend .assessment-dot','backgroundColor'), 'rgb(198, 101, 157)');
   assert.equal(await style('.calendar-day-cell .bg-blue-100.test-event-pill', 'backgroundColor'), 'rgb(228, 239, 255)');
   const calendar = await page.evaluate(() => {
     const date = App.getTodayDateString();

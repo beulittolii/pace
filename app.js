@@ -142,7 +142,48 @@ const App = {
   clearSession() { localStorage.removeItem('yem_auth_session'); },
   restoreSession() { return false; },
 
+  bindCalendarRegistration(grid) {
+    if (!grid) return;
+    let press = null;
+    const cancel = () => {
+      if (press) clearTimeout(press.timer);
+      press = null;
+    };
+    const open = button => {
+      if (button.isConnected && button.getClientRects().length && !this.isCalendarOnlyStudent()) {
+        AcademicManager.openAssessmentModal(null, false, button.dataset.date);
+      }
+    };
+    grid.addEventListener('click', event => {
+      const button = event.target.closest('.assessment-date');
+      // A keyboard activation has no pointer type. A tap must never act as a click.
+      if (button && (!event.pointerType || event.pointerType === 'mouse')) open(button);
+    });
+    grid.addEventListener('pointerdown', event => {
+      cancel();
+      if (!event.isPrimary || event.button !== 0 || !['touch','pen'].includes(event.pointerType)) return;
+      if (event.target.closest('.test-event-pill')) return;
+      const button = event.target.closest('.calendar-day-cell')?.querySelector('.assessment-date');
+      if (!button) return;
+      grid.setPointerCapture(event.pointerId);
+      press = {
+        id: event.pointerId, x: event.clientX, y: event.clientY,
+        timer: setTimeout(() => { press = null; open(button); }, 550)
+      };
+    });
+    grid.addEventListener('pointermove', event => {
+      if (press?.id === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) cancel();
+    });
+    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      grid.addEventListener(name, event => { if (press?.id === event.pointerId) cancel(); });
+    }
+    grid.addEventListener('contextmenu', event => {
+      if (press || event.pointerType === 'touch' || event.pointerType === 'pen') event.preventDefault();
+    });
+  },
+
   bindEvents() {
+    this.bindCalendarRegistration(document.getElementById('calendarDaysGrid'));
     const studyMore = document.getElementById('tmStudyMore');
     document.addEventListener('click', event => {
       if (studyMore?.open && !studyMore.contains(event.target)) studyMore.open = false;
@@ -873,7 +914,7 @@ const App = {
         <div class="flex items-center justify-between mb-1">
           <span class="text-xs sm:text-sm font-bold ${isToday ? 'text-indigo-600' : isOtherMonth ? 'text-slate-300' : 'text-slate-700'}">
             ${dayNum}
-            ${this.isCalendarOnlyStudent() ? '' : `<button type="button" class="assessment-date" data-date="${dateStr}" aria-label="${dateStr} 수행평가 등록" onclick="AcademicManager.openAssessmentModal(null, false, this.dataset.date)"></button>`}
+            ${this.isCalendarOnlyStudent() ? '' : `<button type="button" class="assessment-date" data-date="${dateStr}" aria-label="${dateStr} 수행평가 등록" title="수행평가 등록">+</button>`}
           </span>
           ${isToday ? '<span class="text-[10px] font-black text-indigo-600 uppercase">Today</span>' : ''}
         </div>
@@ -6274,13 +6315,10 @@ const App = {
 
     // UI 헤더 및 검색창 초기화
     const titleEl = document.getElementById('vocabStudyTitle');
-    const deadline = document.getElementById('vocabStudyDeadline');
     const countBadgeEl = document.getElementById('vocabStudyCountBadge');
     const searchInput = document.getElementById('vocabStudySearchInput');
 
     if (titleEl) titleEl.innerText = this.state.vocabStudy.title;
-    const assignment = testId && AppData.getTests().find(test => test.id === testId && test.type === 'VOCAB');
-    if (deadline) deadline.innerHTML = assignment ? `<span>응시 시간</span><b>${this.vocabDeadlineHtml(assignment)}</b>${assignment.allowLate ? '<span>지각 응시 허용</span>' : ''}` : '';
     if (countBadgeEl) countBadgeEl.innerText = `총 ${words.length}단어`;
     if (searchInput) searchInput.value = '';
 

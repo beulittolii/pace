@@ -65,7 +65,7 @@
   </script>
 <link rel="stylesheet" href="auth.css?v=20261219_classic">
 <link rel="stylesheet" href="passage-paper.css?v=20261219_lime">
-<link rel="stylesheet" href="apple.css?v=17">
+<link rel="stylesheet" href="apple.css?v=18">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
@@ -256,7 +256,6 @@
           <div class="space-y-3" id="studentTestsListContent">
             <!-- Populated by JS -->
           </div>
-          <button type="button" id="addCalendarAssessment" hidden onclick="AcademicManager.openAssessmentModal()"><span aria-hidden="true">＋</span> 수행평가 등록</button>
         </div>
       </div>
 
@@ -1065,7 +1064,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v2.1.61</p>
+      <p>v2.1.62</p>
     </div>
   </footer>
 
@@ -1131,7 +1130,6 @@
       <!-- Header -->
       <header class="study-heading">
         <div><h3 id="vocabStudyTitle">단어장</h3><p>단어 암기 · <span id="vocabStudyCountBadge"></span></p></div>
-        <div id="vocabStudyDeadline"></div>
         <button type="button" onclick="App.closeVocabStudyModal()" aria-label="단어장 닫기">×</button>
       </header>
       <div class="study-toolbar">
@@ -3568,7 +3566,7 @@
 <script src="weekly_review_store.js?v=20261109_delete01"></script>
 <script src="writing-progress.js?v=20261217_writing"></script>
 <script src="passage-paper.js?v=20261219_lime"></script>
-<script src="app.js?v=20261220_study"></script>
+<script src="app.js?v=20261220_press"></script>
 <script src="grammar.js?v=20261219_classic"></script>
 
 <script src="weekly_review.js?v=20261219_classic"></script>
@@ -4777,7 +4775,6 @@ const AcademicManager = {
     if (!App.state.selectedStudentId) return;
     if (App.state.view === 'paceReport') return App.renderPaceReport?.();
     if (App.state.view !== 'student') return;
-    document.getElementById('addCalendarAssessment').hidden = App.isCalendarOnlyStudent();
     App.renderPaceHome?.();
   },
 

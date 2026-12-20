@@ -145,8 +145,32 @@ test('the extension dialog and schedule list report the vocabulary deadline inst
 
 test('calendar opens the full assessment editor for the selected date',()=>{
   const html=read('index.html');
-  assert.doesNotMatch(html,/quick-assessment|assessment-expand|expandAssessment/);
+  assert.doesNotMatch(html,/quick-assessment|assessment-expand|expandAssessment|addCalendarAssessment|vocabStudyDeadline/);
   assert.match(html,/getElementById\('formAssessDate'\).value = date \|\| this.getTodayDateString\(\)/);
+});
+
+test('calendar adds only via plus or a stationary long touch, never via taps, scrolls or events',()=>{
+  const {run}=fixture();
+  run(`const handlers={}, opened=[];
+    const grid={addEventListener:(name,fn)=>handlers[name]=fn,setPointerCapture(){}};
+    const add={dataset:{date:'2026-12-21'},isConnected:true,getClientRects:()=>[{}]};
+    const cell={querySelector:()=>add,closest:selector=>selector==='.calendar-day-cell'?cell:null};
+    const pill={closest:selector=>selector==='.test-event-pill'?pill:cell};
+    const plus={closest:selector=>selector==='.assessment-date'?add:cell};
+    const AcademicManager={openAssessmentModal:(id,admin,date)=>opened.push(date)};
+    let delayed=null,delay;
+    setTimeout=(fn,ms)=>{delayed=fn;delay=ms;return 1};clearTimeout=()=>{delayed=null};
+    const send=(name,target=cell,extra={})=>handlers[name]({target,pointerType:'touch',isPrimary:true,button:0,pointerId:1,clientX:20,clientY:30,detail:1,...extra});
+    App.bindCalendarRegistration(grid);`);
+  run(`send('click',cell,{pointerType:'mouse'});send('pointerdown');send('pointerup');send('click');delayed?.()`);
+  assert.equal(run('opened.length'),0);
+  run(`send('pointerdown');send('pointermove',cell,{clientX:40});delayed?.();send('pointerdown');send('pointercancel');delayed?.();send('pointerdown',pill);delayed?.()`);
+  assert.equal(run('opened.length'),0);
+  run(`send('pointerdown');delayed();send('pointerup');send('click',plus)`);
+  assert.equal(run('delay'),550);
+  assert.equal(run('opened.join()'),'2026-12-21');
+  run(`send('click',plus,{pointerType:'mouse'});send('click',plus,{pointerType:'',detail:0})`);
+  assert.equal(run('opened.length'),3);
 });
 
 test('study list hides meanings, filters and repeats only words marked for review',()=>{
@@ -175,7 +199,7 @@ test('study list hides meanings, filters and repeats only words marked for revie
 
 test('calendar uses a separate pastel color for each schedule state',()=>{
   const css=read('apple.css');
-  for(const color of ['#dff4eb','#fff0d5','#fce6e6','#e4efff','#eee8ff']) assert.ok(css.includes(color),color);
+  for(const color of ['#dff4eb','#fff0d5','#fce6e6','#e4efff','#fae8f3']) assert.ok(css.includes(color),color);
 });
 
 test('only vocabulary assignment controls hide times and switching types restores them', () => {
