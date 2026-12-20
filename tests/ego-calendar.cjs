@@ -11,7 +11,19 @@ const fixture = `<script>
     document.getElementById('initialLoadingSkeleton')?.remove();
     FirebaseStore.students = [{id:501,name:'테스트 학생',accessMode:'FULL'}];
     FirebaseStore.studentsLoaded = FirebaseStore.testsLoaded = true;
-    FirebaseStore.tests = [];
+    const words = [
+      {en:'maintain',ko:'유지하다',ipa:'/meɪnˈteɪn/',defEn:'to keep something as it is'},
+      {en:'approach',ko:'접근하다',ipa:'/əˈproʊtʃ/'},
+      {en:'significant',ko:'중요한, 상당한',ipa:'/sɪɡˈnɪfɪkənt/'},
+      {en:'respond',ko:'응답하다',ipa:'/rɪˈspɑːnd/'},
+      {en:'achieve',ko:'이루다, 성취하다'}, {en:'reflect',ko:'반영하다'}
+    ];
+    FirebaseStore.vocabSets = [{id:'set',title:'Day 21',book:'워드마스터',words}];
+    const date = App.getTodayDateString();
+    const future = new Date(date+'T12:00:00');
+    future.setDate(future.getDate()+3);
+    FirebaseStore.tests = [{id:'future',studentId:501,type:'VOCAB',title:'Day 21',date:App.formatDate(future),status:'SCHEDULED',vocabSetId:'set',vocabQuestionCounts:{2:5,3:0,4:0}}];
+    FirebaseStore.vocabTestResults=[];
     AppData.queueWeeklyReviews = () => {};
     let items = [];
     AcademicManager.getAssessments = () => items;

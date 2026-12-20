@@ -259,6 +259,80 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
 @media (max-width:419px) { .pace-intro h1 {font-size:28px} }
 @media (max-width:760px) and (max-height:760px) { .pace-intro img {display:none} }
 
+/* Vocabulary study */
+#vocabStudyModal>.pace-dialog-shell {--pad:clamp(18px,3vw,32px);max-width:820px;max-height:min(880px,calc(100dvh - 40px));color:var(--pace-ink);font-size:15px}
+.study-heading,.study-toolbar,.study-modes,#vocabStudyTools:not([hidden]),.study-meta,.study-footer:not(:empty),.study-actions {display:flex;align-items:center;gap:12px}
+.study-heading {padding:var(--pad) var(--pad) 18px;flex:none}
+.study-heading>div:first-child {min-width:0;flex:1}
+.study-heading h3 {font:700 22px/1.35 Paperlogy,var(--display);max-height:2.7em;overflow:auto;word-break:normal}
+.study-heading p,#vocabStudyDeadline span,.study-meta,.study-footer,.study-result>small {font-size:13px;color:#66666d}
+.study-heading p {margin-top:4px}
+#vocabStudyDeadline {text-align:right;max-width:40%;font-variant-numeric:tabular-nums}
+#vocabStudyDeadline:empty {display:none}
+#vocabStudyDeadline b {display:block;font-size:16px}
+#vocabStudyDeadline sup {color:var(--primary)}
+.study-heading button,.study-audio {flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--pace-paper);font:400 24px/1 var(--font-family)}
+.study-heading button:hover,.study-audio:hover,.study-actions button:not(.study-primary):hover {background:#e9e9ed}
+.study-toolbar {justify-content:space-between;flex:none;padding:0 var(--pad) 18px}
+.study-modes {background:#efeff2;gap:2px;padding:4px;border-radius:var(--pill);flex:none}
+.study-modes button,#vocabStudyMeaningToggleBtn,.study-reveal,.study-footer button {padding:0 16px;font-weight:600;font-size:14px;min-height:40px;border-radius:var(--pill);white-space:nowrap}
+.study-modes button {color:#626269}
+.study-modes [aria-pressed=true] {background:white;color:var(--pace-ink)}
+#vocabStudyTools {min-width:0}
+#vocabStudySearchInput {width:100%;min-width:0;padding:0 15px;height:44px;font-size:15px;background:var(--pace-paper);border-radius:12px}
+#vocabStudyMeaningToggleBtn,.study-reveal {background:var(--tint);color:var(--primary);border-radius:12px}
+.study-body {min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 var(--pad) 18px}
+.study-empty {text-align:center;padding:60px 0;color:var(--muted)}
+.study-word {display:grid;align-items:center;grid-template-columns:32px minmax(0,1fr) minmax(0,1.15fr) 42px;gap:16px;padding:16px 0;border-top:1px solid #ebebef;font-size:16px}
+.study-number {color:#76767d;font:italic 800 19px/1 'Barlow Condensed',var(--display)}
+.study-word strong {font-size:21px;line-height:1.25;letter-spacing:-.035em}
+.study-ipa {display:block;color:#676770;font:400 15px/1.5 Georgia,serif;letter-spacing:.02em;margin-top:3px}
+.study-word small,.study-answer small {display:block;font-size:14px;color:#66666d;font-weight:400;line-height:1.45;letter-spacing:normal;margin-top:4px}
+.study-card,.study-result {background:#fafbfb;border:1px solid #e5e7e7;border-radius:var(--card);padding:18px 24px}
+.study-meta {justify-content:space-between;font-variant-numeric:tabular-nums;font-weight:500}
+.study-card progress {display:block;appearance:none;width:100%;height:4px;overflow:hidden;border:0;border-radius:4px;margin-top:12px;background:#e6e7ea}
+.study-card progress::-webkit-progress-bar {background:transparent}
+.study-card progress::-webkit-progress-value {background:#a8ce45;border-radius:4px}
+.study-card progress::-moz-progress-bar {background:#a8ce45;border-radius:4px}
+.study-flip {display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(220px,34dvh,330px);width:100%;padding:26px 0 14px;overflow-wrap:anywhere;text-align:center}
+.study-flip strong {font:700 clamp(34px,5vw,56px)/1.14 var(--display);letter-spacing:-.055em;max-width:100%}
+.study-flip .study-ipa {font-size:18px;margin-top:8px}
+.study-answer {min-height:74px;display:grid;align-content:center;margin-top:20px;font-size:24px;font-weight:600;max-width:100%}
+.study-actions {margin-top:16px}
+.study-actions button {flex:1;min-height:48px;padding:10px 5px;background:#f3f3f5;font-size:15px;font-weight:600;border-radius:12px;word-break:keep-all}
+.study-actions .study-primary {background:#202122;color:white}
+.study-actions .study-primary:hover {background:#38383b}
+.study-actions kbd {font:12px var(--font-family);margin-left:5px;opacity:.76}
+.study-result {text-align:center;padding:28px 20px}
+.study-result h3 {font-size:22px;margin-top:6px}
+.study-result .study-list {text-align:left;margin-top:20px}
+.study-footer:not(:empty) {justify-content:space-between;flex:none;border-top:1px solid #ebebef;padding:10px var(--pad);font-variant-numeric:tabular-nums}
+.study-footer button {color:var(--primary);padding:0;margin-left:auto}
+@media(max-width:680px) {
+  #vocabStudyModal>.pace-dialog-shell {--pad:16px;max-height:calc(100dvh - 24px)}
+  .study-heading {gap:8px;padding-bottom:14px}
+  .study-heading h3 {font-size:17px}
+  .study-heading button,.study-audio {width:36px;height:36px}
+  #vocabStudyDeadline b {font-size:14px}
+  .study-toolbar {flex-direction:column;align-items:stretch;padding-bottom:14px}
+  .study-modes button {flex:1;padding-inline:8px}
+  #vocabStudySearchInput {font-size:16px}
+  .study-word {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;gap:10px;font-size:14px;padding:14px 0}
+  .study-number,.study-actions kbd {display:none}
+  .study-word strong {font-size:17px}
+  .study-word small,.study-word .study-ipa,.study-footer,.study-footer button {font-size:12px}
+  .study-card {padding:14px}
+  .study-flip {min-height:210px}
+  .study-answer {font-size:21px}
+  .study-actions,.study-footer:not(:empty) {gap:6px}
+  .study-actions button,.study-reveal {font-size:13px;padding-inline:4px}
+  .study-reveal {width:100%}
+}
+@media(max-height:530px) {
+  #vocabStudyModal>.pace-dialog-shell {overflow-y:auto}
+  .study-body {flex:none;overflow:visible}
+}
+
 /* Student home */
 .home-welcome {padding:8px 0;overflow-wrap:anywhere;min-width:0}
 .home-welcome h2 {margin-top:6px;font:700 clamp(24px,3vw,34px)/1.3 Paperlogy,var(--display);letter-spacing:-.045em}
@@ -349,16 +423,7 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
 .assessment-date:is(:hover,:focus-visible)::after {content:'+';position:absolute;right:6px;bottom:4px;color:var(--primary);font-size:18px}
 .calendar-day-cell:has(.assessment-date)>div:nth-child(2) {position:relative;pointer-events:none}
 .calendar-day-cell:has(.assessment-date)>div:nth-child(2)>* {pointer-events:auto}
-#academicAssessmentModal .assessment-expand {display:none}
-#academicAssessmentModal.quick-assessment>.pace-dialog-shell {max-width:470px}
-#academicAssessmentModal.quick-assessment .test-heading {display:flex;justify-content:space-between;align-items:center;background:white;padding:18px 20px 0}
-#academicAssessmentModal.quick-assessment .test-heading h3 {padding:0;color:var(--pace-ink);font-size:18px}
-#academicAssessmentModal.quick-assessment .test-heading button {margin:0}
-#academicAssessmentModal.quick-assessment .test-split,#academicAssessmentModal.quick-assessment div.quick-fields {display:block;overflow:auto}
-#academicAssessmentModal.quick-assessment .test-work {padding:18px 20px}
-#academicAssessmentModal.quick-assessment :is(.test-rail,.test-work>:not(.quick-fields),.quick-fields>div+div,#formAssessSubjectNotice) {display:none!important}
-#academicAssessmentModal.quick-assessment .assessment-expand {display:flex;width:100%;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;min-height:44px;font-size:14px;color:var(--primary);font-weight:600}
-.assessment-expand span {font-size:12px;color:var(--muted);font-weight:400}
+.next-day {font-size:.66em;line-height:0;vertical-align:super;position:static;margin:0 .22em 0 .08em;font-weight:700}
 #studentCalendarContainer button[onclick='App.goToToday()'] {background:var(--action);color:var(--action-ink)}
 #studentCalendarContainer>div:first-child button:hover {background:var(--action-hover);color:var(--action-ink)}
 #studentCalendarContainer .calendar-day-cell.today {background:var(--tint);box-shadow:inset 0 0 0 2px var(--action);opacity:1}
@@ -375,19 +440,18 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
   #studentCalendarContainer button[onclick='App.goToToday()'] {padding-inline:9px}
 }
 /* Pair each event color with its legend, including the compact phone icons. */
-#stuContentSchedule {--cal-pass:#deedc4;--cal-retry:#ffebbd;--cal-fail:#fce0db}
-.calendar-day-cell .test-event-pill:is(.bg-blue-100,.bg-indigo-100,.bg-violet-100) {background:var(--action);color:var(--action-ink);border-color:var(--action-hover)}
-.calendar-day-cell .test-event-pill.bg-emerald-100 {background:var(--cal-pass);color:#314811;border-color:#b1d07b}
-.calendar-day-cell .test-event-pill.bg-amber-100 {background:var(--cal-retry);color:#704309;border-color:#edbc62}
-.calendar-day-cell .test-event-pill.bg-rose-100 {background:var(--cal-fail);color:#8a3026;border-color:#e7a29a}
-.calendar-day-cell .calendar-assessment-pill {background:#efebff;color:#493675;border-color:#cbbef0}
-.calendar-assessment-pill .fa-school {color:#6845a6}
-.calendar-assessment-pill :is(.assessment-period,.assessment-status) {background:#dfd6fa;color:#493675}
-.schedule-legend .bg-blue-500 {background:var(--action);border:1px solid #87ad29}
-.schedule-legend .bg-emerald-500 {background:var(--cal-pass);border:1px solid #93b35f}
-.schedule-legend .bg-amber-500 {background:#edbc62}
-.schedule-legend .bg-rose-500 {background:#df897d}
-.schedule-legend .assessment-dot {background:#a692e2}
+.calendar-day-cell .test-event-pill:is(.bg-blue-100,.bg-indigo-100,.bg-violet-100) {background:#e4efff;color:#234e96;border-color:#bfd7fa}
+.calendar-day-cell .test-event-pill.bg-emerald-100 {background:#dff4eb;color:#156047;border-color:#b4e6d2}
+.calendar-day-cell .test-event-pill.bg-amber-100 {background:#fff0d5;color:#82510b;border-color:#f4d59f}
+.calendar-day-cell .test-event-pill.bg-rose-100 {background:#fce6e6;color:#9d3c43;border-color:#f4c4c7}
+.calendar-day-cell .calendar-assessment-pill {background:#eee8ff;color:#6243a3;border-color:#d8cafa}
+.calendar-assessment-pill .fa-school {color:#7351b8}
+.calendar-assessment-pill :is(.assessment-period,.assessment-status) {background:#e0d6fa;color:#54378d}
+.schedule-legend .bg-blue-500 {background:#5989dc;border:1px solid #5989dc}
+.schedule-legend .bg-emerald-500 {background:#37a780;border:1px solid #37a780}
+.schedule-legend .bg-amber-500 {background:#e5a234}
+.schedule-legend .bg-rose-500 {background:#dc777a}
+.schedule-legend .assessment-dot {background:#9976de}
 @media(max-width:760px) {
   .home-welcome {padding:0}
   .home-welcome h2 {font-size:clamp(21px,6.6vw,28px)}

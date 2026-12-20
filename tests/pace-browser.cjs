@@ -122,14 +122,15 @@ const server = http.createServer((req, res) => {
   await page.locator('.calendar-day-cell:not(.today,.other-month)').first().click();
   assert.ok(await page.locator('#academicAssessmentModal').isVisible());
   assert.equal(await page.locator('#formAssessDate').inputValue(), selectedDate);
-  assert.ok(await page.locator('#formAssessPeriod').isHidden());
+  assert.ok(await page.locator('#formAssessPeriod').isVisible());
+  assert.ok(await page.locator('#formAssessRatio').isVisible());
   await page.locator('#formAssessTitle').fill('발표');
   await page.locator('#academicAssessmentModal button[type=submit]').click();
   assert.deepEqual(await page.evaluate(()=>[savedItem.dueDate,savedItem.title,!!savedItem.subject,savedItem.studentScore]),[selectedDate,'발표',true,null]);
   await page.setViewportSize({width:390,height:850});
   await dateButton.click();
   await page.locator('#formAssessTitle').fill('독서');
-  await page.getByRole('button',{name:'상세 설정',exact:true}).click();
+  assert.equal(await page.locator('#formAssessDate').inputValue(),selectedDate);
   assert.ok(await page.locator('#formAssessPeriod').isVisible());
   assert.equal(await page.locator('#formAssessTitle').inputValue(),'독서');
   await page.evaluate(() => AcademicManager.closeAssessmentModal());
@@ -175,9 +176,9 @@ const server = http.createServer((req, res) => {
   const style = (selector, property) => page.locator(selector).first().evaluate((el, key) => getComputedStyle(el)[key], property);
   const lime = 'rgb(182, 227, 67)', charcoal = 'rgb(39, 39, 41)';
   assert.equal(await style('.calendar-day-cell.today > div:first-child > span', 'backgroundColor'), lime);
-  assert.equal(await style('.calendar-assessment-pill', 'backgroundColor'), 'rgb(239, 235, 255)');
-  assert.equal(await style('.schedule-legend .assessment-dot','backgroundColor'), 'rgb(166, 146, 226)');
-  assert.equal(await style('.calendar-day-cell .bg-blue-100.test-event-pill', 'backgroundColor'), lime);
+  assert.equal(await style('.calendar-assessment-pill', 'backgroundColor'), 'rgb(238, 232, 255)');
+  assert.equal(await style('.schedule-legend .assessment-dot','backgroundColor'), 'rgb(153, 118, 222)');
+  assert.equal(await style('.calendar-day-cell .bg-blue-100.test-event-pill', 'backgroundColor'), 'rgb(228, 239, 255)');
   const calendar = await page.evaluate(() => {
     const date = App.getTodayDateString();
     const host = document.createElement('div');

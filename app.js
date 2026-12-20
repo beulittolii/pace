@@ -990,7 +990,7 @@ const App = {
                 ${badge.icon} ${badge.tag}
               </span>
               <span class="text-xs font-semibold text-slate-500 flex items-center gap-1">
-                <i class="fa-regular fa-calendar"></i> ${test.date} ${(test.time && test.time !== '00:00' && test.time !== '18:00') ? `(${test.time})` : '(하루종일)'}
+                <i class="fa-regular fa-calendar"></i> ${test.date} ${test.type === 'VOCAB' ? `<span>${this.vocabDeadlineHtml(test)}</span>` : (test.time && test.time !== '00:00' && test.time !== '18:00') ? `(${test.time})` : '(하루종일)'}
               </span>
               <span class="text-xs font-bold px-2 py-0.5 rounded ${dDayBadge.class}">${dDayBadge.text}</span>
             </div>
@@ -1084,16 +1084,33 @@ const App = {
     this.showModal('testDetailModal');
   },
 
+  defaultVocabEnd(date) {
+    const end = new Date(`${date}T05:00:00`);
+    end.setDate(end.getDate() + 1);
+    return end;
+  },
+
+  originalDeadlineText(test) {
+    if (test.type === 'VOCAB') return `${this.formatDate(this.defaultVocabEnd(test.date))} 05:00`;
+    return `${test.date} ${test.endTime || '23:59'}`;
+  },
+
+  vocabDeadlineHtml(test) {
+    if (!test.extendedDate && !test.extendedEndTime) {
+      return '05:00<sup class="next-day" title="시험일 다음 날">(+1)</sup>까지';
+    }
+    const end = [test.extendedDate, test.extendedEndTime || '23:59'].filter(Boolean).join(' ');
+    return `${this.escapeHtml(end)}까지`;
+  },
+
   testRail(test, category, title, subtitle, link = '') {
-    const vocab = test.type === 'VOCAB';
-    const start = vocab ? '05:00' : (test.time || '00:00');
-    const end = vocab && !test.extendedDate && !test.extendedEndTime ? '다음 날 05:00'
-      : [test.extendedDate, test.extendedEndTime || (vocab ? '23:59' : test.endTime) || '23:59'].filter(Boolean).join(' ');
-    const period = test.type === 'PRACTICE' ? `${end}까지` : `${start} – ${end}`;
+    const end = [test.extendedDate, test.extendedEndTime || test.endTime || '23:59'].filter(Boolean).join(' ');
+    const period = test.type === 'VOCAB' ? this.vocabDeadlineHtml(test)
+      : this.escapeHtml(test.type === 'PRACTICE' ? `${end}까지` : `${test.time || '00:00'} – ${end}`);
     return `<aside class="test-rail"><small>${category}</small><h3>${this.escapeHtml(title || '')}</h3>
       <p>${this.escapeHtml(subtitle || '')}</p>${link}
       <dl><div><dt>시험일</dt><dd>${this.escapeHtml(test.date || '미정')}</dd></div>
-      <div><dt>응시 시간</dt><dd>${this.escapeHtml(period)}${test.allowLate ? '<br>지각 응시 허용' : ''}</dd></div></dl></aside>`;
+      <div><dt>응시 시간</dt><dd>${period}${test.allowLate ? '<br>지각 응시 허용' : ''}</dd></div></dl></aside>`;
   },
 
   closeTestDetailModal() {
@@ -1254,7 +1271,7 @@ const App = {
       ? '상시 응시 허용 (마감 없음)'
       : (test.extendedDate
           ? `시험일: ${test.date} (연장 마감: ${test.extendedDate} ${test.extendedEndTime || '23:59'})`
-          : `${test.date} ${test.endTime || '23:59'}`);
+          : test.extendedEndTime ? `${test.date} ${test.extendedEndTime}` : this.originalDeadlineText(test));
     document.getElementById('extendCurrentDeadline').innerText = deadlineText;
 
     const badge = document.getElementById('extendCurrentStatusBadge');
@@ -1430,7 +1447,7 @@ const App = {
       return;
     }
 
-    if (!confirm(`'${test.title || '시험'}'의 연장을 취소하고 원래 마감(${test.date} ${test.endTime || '23:59'})으로 되돌릴까요?`)) {
+    if (!confirm(`'${test.title || '시험'}'의 연장을 취소하고 원래 마감(${this.originalDeadlineText(test)})으로 되돌릴까요?`)) {
       return;
     }
 
@@ -1443,7 +1460,7 @@ const App = {
       });
       await AppData.loadCollection('tests');
 
-      this.toast(`'${test.title || '시험'}'의 연장이 취소되어 원래 마감(${test.date} ${test.endTime || '23:59'})이 적용되었습니다.`, 'success');
+      this.toast(`'${test.title || '시험'}'의 연장이 취소되어 원래 마감(${this.originalDeadlineText(test)})이 적용되었습니다.`, 'success');
       this.closeExtendTestModal();
 
       if (this.state.isAdminLoggedIn) {
@@ -1595,19 +1612,15 @@ const App = {
     const testDate = String(test.date).trim();
     const isVocab = test.type === 'VOCAB';
 
-    // 시작 시간
-    const startDateTime = this.parseDateTime(testDate, isVocab ? '05:00' : test.time, false) || new Date(`${testDate}T00:00:00`);
-
     // 종료 시간 (연장일시가 있으면 연장일시 우선, 없으면 기본 마감일시)
     const extendedDate = test.extendedDate ? String(test.extendedDate).trim() : '';
     const extendedEndTime = test.extendedEndTime ? String(test.extendedEndTime).trim() : '';
-    const isVocabDayWindow = isVocab && !extendedDate && !extendedEndTime;
+    const defaultVocabDeadline = isVocab && !extendedDate && !extendedEndTime;
     let effectiveEndDate = extendedDate || testDate;
     const effectiveEndTime = extendedEndTime || (isVocab ? '23:59:59' : (test.endTime || '23:59:59'));
     let endDateTime = this.parseDateTime(effectiveEndDate, effectiveEndTime, true) || new Date(`${effectiveEndDate}T23:59:59`);
-    if (isVocabDayWindow) {
-      endDateTime = new Date(startDateTime);
-      endDateTime.setDate(endDateTime.getDate() + 1);
+    if (defaultVocabDeadline) {
+      endDateTime = this.defaultVocabEnd(testDate);
       effectiveEndDate = this.formatDate(endDateTime);
     }
 
@@ -1617,7 +1630,7 @@ const App = {
     }
 
     // 2. 마감이 지난 경우 (미통과 상태에서 종료 시간 초과) - 단어 테스트 포함 모든 시험에 철저히 적용
-    if (isVocabDayWindow ? now >= endDateTime : now > endDateTime) {
+    if (defaultVocabDeadline ? now >= endDateTime : now > endDateTime) {
       if (test.allowLate) {
         return { status: 'IN_PROGRESS', label: '지각 응시 허용', canStart: true, message: '' };
       }
@@ -1629,8 +1642,8 @@ const App = {
       };
     }
 
-    // 3. 문제풀이 시험(PRACTICE)은 마감 전 상시/사전 응시 가능
-    if (test.type === 'PRACTICE') {
+    // 단어와 문제풀이는 배정 직후부터 마감 전까지 응시 가능
+    if (isVocab || test.type === 'PRACTICE') {
       return {
         status: 'IN_PROGRESS',
         label: test.type === 'PRACTICE' ? '응시 가능 (하루종일 / 상시 응시)' : '응시 가능',
@@ -1640,8 +1653,9 @@ const App = {
     }
 
     // 4. 하루종일 시험은 당일 00:00부터 23:59까지 자유롭게 응시 가능
-    const isAllDayExam = !isVocab && (test.time === '00:00' || test.time === '18:00');
+    const isAllDayExam = test.time === '00:00' || test.time === '18:00';
     const dayStartDateTime = new Date(`${testDate}T00:00:00`);
+    const startDateTime = this.parseDateTime(testDate, test.time, false) || dayStartDateTime;
     if (isAllDayExam && now >= dayStartDateTime && now <= endDateTime) {
       return {
         status: 'IN_PROGRESS',
@@ -1654,7 +1668,7 @@ const App = {
     // 5. 시험 시작 전 여부 체크 (지정 날짜 이전인 경우)
     const effectiveStartDateTime = isAllDayExam ? dayStartDateTime : startDateTime;
     if (now < effectiveStartDateTime) {
-      const timeStr = isAllDayExam || isVocab ? '시험 당일' : (test.time ? `${test.time}` : '시험 당일');
+      const timeStr = isAllDayExam || !test.time ? '시험 당일' : test.time;
       return {
         status: 'NOT_STARTED',
         label: `시작 전 (${timeStr}부터 가능)`,
@@ -2827,7 +2841,7 @@ const App = {
     return `<tr class="hover:bg-slate-50/80 transition">
       <td class="py-3.5 px-4 font-semibold text-slate-800 whitespace-nowrap">
         <div class="flex items-center gap-1.5"><span>${e(test.date || '-')}</span>${!review && test.allowLate ? this.renderAdminExamBadge('상시', 'emerald') : timeStatus?.status === 'EXPIRED' ? this.renderAdminExamBadge('마감', 'rose') : ''}</div>
-        <div class="text-[11px] font-normal text-slate-400 mt-0.5">${e(time)}</div>
+        <div class="text-[11px] font-normal text-slate-400 mt-0.5">${test.type === 'VOCAB' && !test.extendedDate ? this.vocabDeadlineHtml(test) : e(time)}</div>
         ${!review && test.extendedDate ? `<div class="text-[11px] text-amber-700 mt-0.5">~${e(test.extendedDate)} ${e(test.extendedEndTime || '23:59')} (연장)</div>` : ''}
       </td>
       <td class="py-3.5 px-4 max-w-xs">
@@ -6260,12 +6274,13 @@ const App = {
 
     // UI 헤더 및 검색창 초기화
     const titleEl = document.getElementById('vocabStudyTitle');
-    const badgeEl = document.getElementById('vocabStudyBadge');
+    const deadline = document.getElementById('vocabStudyDeadline');
     const countBadgeEl = document.getElementById('vocabStudyCountBadge');
     const searchInput = document.getElementById('vocabStudySearchInput');
 
     if (titleEl) titleEl.innerText = this.state.vocabStudy.title;
-    if (badgeEl) badgeEl.innerText = bookName || '단어장 학습';
+    const assignment = testId && AppData.getTests().find(test => test.id === testId && test.type === 'VOCAB');
+    if (deadline) deadline.innerHTML = assignment ? `<span>응시 시간</span><b>${this.vocabDeadlineHtml(assignment)}</b>${assignment.allowLate ? '<span>지각 응시 허용</span>' : ''}` : '';
     if (countBadgeEl) countBadgeEl.innerText = `총 ${words.length}단어`;
     if (searchInput) searchInput.value = '';
 
@@ -6301,19 +6316,8 @@ const App = {
   updateVocabStudyMeaningToggleBtn() {
     const vs = this.state.vocabStudy;
     const btn = document.getElementById('vocabStudyMeaningToggleBtn');
-    const icon = document.getElementById('vocabStudyMeaningToggleIcon');
-    const text = document.getElementById('vocabStudyMeaningToggleText');
     if (!btn || !vs) return;
-
-    if (vs.meaningHidden) {
-      btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-indigo-600 border border-indigo-600 text-white shadow-xs cursor-pointer';
-      if (icon) icon.className = 'fa-solid fa-eye text-indigo-100';
-      if (text) text.innerText = '뜻 보기';
-    } else {
-      btn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-2xs cursor-pointer';
-      if (icon) icon.className = 'fa-solid fa-eye-slash text-indigo-600';
-      if (text) text.innerText = '뜻 가리기';
-    }
+    btn.textContent = vs.meaningHidden ? '뜻 모두 보기' : '뜻 가리기';
   },
 
   setVocabStudyViewMode(mode) {
@@ -6333,24 +6337,13 @@ const App = {
     const vs = this.state.vocabStudy;
     const listBtn = document.getElementById('vocabStudyModeListBtn');
     const cardBtn = document.getElementById('vocabStudyModeCardBtn');
-    const searchWrap = document.getElementById('vocabStudySearchInput')?.parentElement;
-    const meaningToggleBtn = document.getElementById('vocabStudyMeaningToggleBtn');
+    const tools = document.getElementById('vocabStudyTools');
     if (!vs) return;
-
-    const activeCls = 'px-2.5 py-1 rounded-lg transition bg-white text-indigo-700 shadow-xs flex items-center gap-1 cursor-pointer';
-    const inactiveCls = 'px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer';
-
-    if (listBtn) listBtn.className = vs.viewMode === 'list' ? activeCls : inactiveCls;
-    if (cardBtn) cardBtn.className = vs.viewMode === 'card' ? activeCls : inactiveCls;
-
-    if (searchWrap) {
-      if (vs.viewMode === 'card') searchWrap.classList.add('hidden');
-      else searchWrap.classList.remove('hidden');
-    }
-    if (meaningToggleBtn) {
-      if (vs.viewMode === 'card') meaningToggleBtn.classList.add('hidden');
-      else meaningToggleBtn.classList.remove('hidden');
-    }
+    const cards = vs.viewMode === 'card';
+    listBtn?.setAttribute('aria-pressed', String(!cards));
+    cardBtn?.setAttribute('aria-pressed', String(cards));
+    if (tools) tools.hidden = cards;
+    document.getElementById('vocabStudyModalBody').scrollTop = 0;
   },
 
   vocabStudyFlipCard() {
@@ -6432,6 +6425,7 @@ const App = {
     if (!this.state.vocabStudy) return;
     const q = (query || '').trim().toLowerCase();
     this.state.vocabStudy.searchQuery = q;
+    this.state.vocabStudy.revealedIndices.clear();
 
     if (!q) {
       this.state.vocabStudy.words = [...this.state.vocabStudy.allWords];
@@ -6457,342 +6451,85 @@ const App = {
     this.renderVocabStudyContent();
   },
 
+  studyAudioButton(word) {
+    const en = this.escapeHtml(word.en);
+    return `<button type="button" class="study-audio" data-word="${en}" aria-label="${en} 발음 듣기" onclick="App.playDictionaryAudio(this.dataset.word)">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>
+    </button>`;
+  },
+
+  studyWordList(words, study = null) {
+    const e = value => this.escapeHtml(value || '');
+    return `<ol class="study-list">${words.map((word, index) => {
+      const hidden = study?.meaningHidden && !study.revealedIndices.has(index);
+      const meaning = study ? word.ko : word.mockKo || word.ko;
+      return `<li class="study-word">
+        <span class="study-number">${String(index + 1).padStart(2, '0')}</span>
+        <div><strong lang="en">${e(word.en)}</strong>${word.ipa ? `<span class="study-ipa">${e(word.ipa)}</span>` : ''}</div>
+        <div>${hidden ? `<button type="button" class="study-reveal" onclick="App.toggleVocabStudyWordReveal(${index})" aria-label="${e(word.en)} 뜻 보기">뜻 보기</button>`
+          : `${e(meaning)}${word.defEn ? `<small lang="en">${e(word.defEn)}</small>` : ''}`}</div>
+        ${this.studyAudioButton(word)}
+      </li>`;
+    }).join('')}</ol>`;
+  },
+
   renderVocabStudyContent() {
     const vs = this.state.vocabStudy;
     const container = document.getElementById('vocabStudyModalBody');
     if (!container || !vs) return;
-
-    if (vs.words.length === 0) {
-      container.innerHTML = `
-        <div class="p-12 text-center text-slate-400 space-y-2">
-          <i class="fa-solid fa-magnifying-glass text-3xl mb-1 text-slate-300"></i>
-          <p class="text-sm font-bold text-slate-600">검색 조건과 일치하는 단어가 없습니다.</p>
-          <p class="text-xs text-slate-400">검색어를 지우거나 다른 검색어를 입력해보세요.</p>
-        </div>`;
+    const count = document.getElementById('vocabStudyCountBadge');
+    if (vs.viewMode === 'list') {
+      if (count) count.innerText = vs.searchQuery ? `${vs.words.length} / ${vs.allWords.length}단어` : `총 ${vs.allWords.length}단어`;
+      container.innerHTML = vs.words.length ? this.studyWordList(vs.words, vs)
+        : '<p class="study-empty" role="status">검색 결과가 없어요. 다른 단어나 뜻을 입력해 보세요.</p>';
       return;
     }
 
-    // ── 뷰 모드 1: 목록형 크게 보기 ────────────────────────
-    if (vs.viewMode === 'list') {
-      container.innerHTML = `
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-          ${vs.words.map((word, index) => {
-            const isRevealed = vs.revealedIndices.has(index);
-            const isHidden = vs.meaningHidden && !isRevealed;
-
-
-            return `
-              <div class="p-4 sm:p-5 rounded-2xl border border-slate-200/90 bg-white hover:border-indigo-300 hover:shadow-md transition flex flex-col justify-between gap-3 group">
-                <div class="space-y-2">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="flex items-baseline gap-2.5 flex-wrap min-w-0">
-                      <span class="text-xs font-black text-indigo-500 font-mono">#${String(index + 1).padStart(2, '0')}</span>
-                      <strong class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight break-words select-text">${this.escapeHtml(word.en)}</strong>
-                      ${word.ipa ? `<span class="text-xs font-mono text-slate-400 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200/60">${this.escapeHtml(word.ipa)}</span>` : ''}
-                    </div>
-                    <button type="button" onclick="App.playDictionaryAudio('${this.escapeHtml(word.en)}'); event.stopPropagation();" class="w-9 h-9 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition flex-shrink-0 cursor-pointer shadow-2xs" title="발음 듣기">
-                      <i class="fa-solid fa-volume-high text-sm"></i>
-                    </button>
-                  </div>
-
-                  ${`
-                    <!-- 일반 단어 한국어 뜻 (단어만 보기 모드 지원) -->
-                    <div class="pt-1 space-y-1.5">
-                      ${isHidden ? `
-                        <div onclick="App.toggleVocabStudyWordReveal(${index})" class="py-2 px-3 rounded-xl bg-slate-100/90 hover:bg-indigo-50 text-slate-400 hover:text-indigo-700 border border-dashed border-slate-300 text-xs font-bold transition flex items-center justify-between cursor-pointer select-none">
-                          <span class="flex items-center gap-1.5">
-                            <i class="fa-solid fa-eye-slash text-[11px]"></i>
-                            <span>클릭하여 한국어 뜻 확인</span>
-                          </span>
-                          <span class="text-[10px] text-slate-400 font-normal">터치 시 열림</span>
-                        </div>
-                      ` : `
-                        <p class="text-base sm:text-lg font-bold text-violet-950 break-words">${this.escapeHtml(word.ko)}</p>
-                      `}
-                      ${word.defEn ? `
-                        <div class="p-2.5 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs space-y-1 mt-1">
-                          <div class="flex items-center gap-1.5">
-                            <span class="px-1.5 py-0.5 rounded bg-teal-600 text-white text-[10px] font-bold">영영풀이</span>
-                          </div>
-                          <p class="text-slate-700 font-medium leading-relaxed">${this.escapeHtml(word.defEn)}</p>
-                        </div>
-                      ` : ''}
-                    </div>
-                  `}
-                </div>
-              </div>`;
-          }).join('')}
-        </div>`;
-    } else if (vs.viewMode === 'card') {
-      // ── 뷰 모드 2: 플래시카드 암기학습 (모르는 단어 없을 때까지 반복 루프) ──
-      if (!vs.flashcardDeck || vs.flashcardDeck.length === 0) {
-        this.vocabStudyRestartMastery();
-      }
-
-      // 1) 모든 단어 완벽 마스터 (모르는 단어 0개 달성)
-      if (vs.isMasteryFinished) {
-        container.innerHTML = `
-          <div class="max-w-xl mx-auto py-8 space-y-6 text-center animate-fade-in">
-            <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-tr from-emerald-400 to-teal-500 text-white flex items-center justify-center text-5xl shadow-lg shadow-emerald-200">
-              🎉
-            </div>
-            <div class="space-y-2">
-              <span class="px-3.5 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-800 border border-emerald-300">
-                완벽 암기 마스터 달성!
-              </span>
-              <h2 class="text-3xl font-black text-slate-900 tracking-tight">모든 단어를 완벽하게 암기했습니다!</h2>
-              <p class="text-sm font-semibold text-slate-600">
-                총 <strong>${vs.allWords.length}개</strong> 단어 · 모르는 단어 <strong>0개</strong> 완료 (${vs.round}회차 반복 학습)
-              </p>
-            </div>
-            <div class="p-5 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-center space-y-2">
-              <p class="text-xs font-bold text-emerald-900">
-                <i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>
-                모르는 단어가 없어질 때까지 반복하여 단어의 기억을 완벽히 마스터했습니다.
-              </p>
-              <p class="text-[11px] text-emerald-700">이제 단어 시험에 응시하거나 다른 단어장을 학습할 준비가 완료되었습니다.</p>
-            </div>
-            <div class="flex items-center justify-center gap-3 pt-2 flex-wrap">
-              <button type="button" onclick="App.vocabStudyRestartMastery()" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-xs cursor-pointer">
-                <i class="fa-solid fa-rotate-right"></i>
-                <span>처음부터 다시 학습하기</span>
-              </button>
-              <button type="button" onclick="App.setVocabStudyViewMode('list')" class="px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer">
-                <i class="fa-solid fa-list"></i>
-                <span>목록으로 돌아가기</span>
-              </button>
-              ${vs.originTestId ? `
-                <button type="button" onclick="App.closeVocabStudyModal()" class="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-emerald-200 shadow-md cursor-pointer">
-                  <i class="fa-solid fa-graduation-cap"></i>
-                  <span>시험 응시하러 가기</span>
-                </button>
-              ` : ''}
-            </div>
-          </div>`;
-        return;
-      }
-
-      // 2) 회차 종료 화면 (모르는 단어가 남아 다음 회차 반복 필요)
-      if (vs.isRoundFinished) {
-        container.innerHTML = `
-          <div class="max-w-xl mx-auto py-8 space-y-6 text-center animate-fade-in">
-            <div class="w-20 h-20 mx-auto rounded-3xl bg-amber-100 text-amber-600 flex items-center justify-center text-4xl shadow-sm">
-              <i class="fa-solid fa-repeat"></i>
-            </div>
-            <div class="space-y-2">
-              <span class="px-3.5 py-1 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-300">
-                ${vs.round}회차 학습 완료
-              </span>
-              <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                모르는 단어 ${vs.unknownWords.length}개가 남았습니다
-              </h2>
-              <p class="text-xs sm:text-sm text-slate-600">
-                아는 단어 <strong class="text-emerald-600">${vs.knownWords.length}개</strong>는 통과! 모르는 단어가 0개가 될 때까지 반복 학습합니다.
-              </p>
-            </div>
-
-            <!-- 모르는 단어 미리보기 리스트 -->
-            <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200 text-left space-y-2.5">
-              <div class="flex items-center justify-between">
-                <h4 class="text-xs font-black text-rose-900 flex items-center gap-1.5">
-                  <i class="fa-solid fa-circle-question text-rose-500"></i>
-                  ${vs.round + 1}회차에 다시 반복할 단어 (${vs.unknownWords.length}개)
-                </h4>
-                <span class="text-[11px] font-mono text-rose-600">클릭 시 발음 청취</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto">
-                ${vs.unknownWords.map(w => `
-                  <div onclick="App.playDictionaryAudio('${this.escapeHtml(w.en)}')" class="p-2.5 rounded-xl bg-white border border-rose-200/80 hover:border-rose-300 transition cursor-pointer flex items-center justify-between gap-2 shadow-2xs">
-                    <div class="min-w-0">
-                      <p class="font-black text-xs text-slate-900 truncate">${this.escapeHtml(w.en)}</p>
-                      <p class="text-[11px] text-rose-700 font-medium truncate">${this.escapeHtml(w.mockKo || w.ko)}</p>
-                    </div>
-                    <i class="fa-solid fa-volume-high text-xs text-rose-400 hover:text-rose-600"></i>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-
-            <div class="flex items-center justify-center gap-3 pt-2 flex-wrap">
-              <button type="button" onclick="App.vocabStudyStartNextRound()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-700 hover:to-amber-700 text-white text-xs sm:text-sm font-black transition flex items-center justify-center gap-2 shadow-md cursor-pointer">
-                <i class="fa-solid fa-play"></i>
-                <span>${vs.round + 1}회차 시작하기 (모르는 단어 ${vs.unknownWords.length}개 반복)</span>
-                <kbd class="hidden sm:inline px-1.5 py-0.5 rounded bg-black/20 text-white/90 text-[10px] font-mono">Enter</kbd>
-              </button>
-              <button type="button" onclick="App.setVocabStudyViewMode('list')" class="w-full sm:w-auto px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 cursor-pointer">
-                <i class="fa-solid fa-list"></i>
-                <span>목록으로 돌아가기</span>
-              </button>
-            </div>
-          </div>`;
-        return;
-      }
-
-      // 3) 학습 진행 중 카드
-      const currentWord = vs.flashcardDeck[vs.cardIndex] || vs.flashcardDeck[0];
-
-
-      container.innerHTML = `
-        <div class="max-w-xl mx-auto py-2 space-y-4">
-          <!-- 상단 진행도 및 회차/아는단어/모르는단어 카운터 -->
-          <div class="p-3 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
-            <div class="flex items-center justify-between gap-2 flex-wrap text-xs">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-black text-xs shadow-2xs">
-                  ${vs.round}회차
-                </span>
-                <span class="font-bold text-slate-700">
-                  단어 <strong>${vs.cardIndex + 1}</strong> / ${vs.flashcardDeck.length}
-                </span>
-              </div>
-              <div class="flex items-center gap-3 font-bold">
-                <span class="text-rose-600 flex items-center gap-1">
-                  <i class="fa-solid fa-circle-xmark text-xs"></i>
-                  <span>모르는 단어</span>
-                  <strong class="px-1.5 py-0.2 rounded-md bg-rose-100 text-rose-700 text-xs">${vs.unknownWords.length}</strong>
-                </span>
-                <span class="text-emerald-600 flex items-center gap-1">
-                  <i class="fa-solid fa-circle-check text-xs"></i>
-                  <span>아는 단어</span>
-                  <strong class="px-1.5 py-0.2 rounded-md bg-emerald-100 text-emerald-700 text-xs">${vs.knownWords.length}</strong>
-                </span>
-              </div>
-            </div>
-
-            <!-- 프로그레스 바 -->
-            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-              <div class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: ${((vs.cardIndex + 1) / vs.flashcardDeck.length) * 100}%"></div>
-            </div>
-          </div>
-
-          <!-- 대형 플래시카드 본체 -->
-          <div onclick="App.vocabStudyFlipCard()" class="min-h-[190px] sm:min-h-[230px] p-5 sm:p-6 rounded-3xl border-2 ${vs.isCardFlipped ? 'border-indigo-400 bg-gradient-to-b from-indigo-50/50 to-white' : 'border-slate-200 bg-white'} shadow-lg hover:shadow-xl transition-all cursor-pointer flex flex-col items-center justify-center text-center space-y-3 group select-none">
-            <span class="text-xs font-black text-indigo-500 font-mono bg-indigo-50 px-3 py-1 rounded-full">#${String(vs.cardIndex + 1).padStart(2, '0')}</span>
-
-            <!-- 영어 단어 -->
-            <div class="space-y-1">
-              <h2 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight">${this.escapeHtml(currentWord.en)}</h2>
-              ${currentWord.ipa ? `<p class="text-sm sm:text-base font-mono text-slate-400 font-bold">${this.escapeHtml(currentWord.ipa)}</p>` : ''}
-            </div>
-
-            <!-- 발음 버튼 -->
-            <button type="button" onclick="App.playDictionaryAudio('${this.escapeHtml(currentWord.en)}'); event.stopPropagation();" class="w-10 h-10 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center transition shadow-md cursor-pointer" title="발음 듣기">
-              <i class="fa-solid fa-volume-high text-sm"></i>
-            </button>
-
-            <!-- 한국어 뜻 영역 -->
-            <div class="w-full pt-2.5 border-t border-slate-100 min-h-[60px] flex items-center justify-center">
-              ${vs.isCardFlipped ? `
-                ${`
-                  <div class="space-y-2 text-center animate-fade-in">
-                    <p class="text-2xl sm:text-3xl font-black text-indigo-950">${this.escapeHtml(currentWord.ko)}</p>
-                    ${currentWord.defEn ? `
-                      <div class="p-3 rounded-xl bg-teal-50 border border-teal-200 text-xs text-left max-w-md mx-auto space-y-1">
-                        <span class="px-1.5 py-0.5 rounded bg-teal-600 text-white text-[10px] font-bold inline-block">영영풀이</span>
-                        <p class="text-slate-700 font-medium leading-relaxed">${this.escapeHtml(currentWord.defEn)}</p>
-                      </div>
-                    ` : ''}
-                  </div>
-                `}
-              ` : `
-                <div class="text-xs font-bold text-slate-400 group-hover:text-indigo-600 transition flex items-center gap-1.5">
-                  <i class="fa-solid fa-hand-pointer text-sm animate-bounce"></i>
-                  <span>카드를 클릭하거나 Space를 누르면 뜻이 나타납니다</span>
-                </div>
-              `}
-            </div>
-          </div>
-
-          <!-- 아는단어 / 뒤집기 / 모르는단어 액션 버튼 -->
-          <div class="grid grid-cols-3 gap-2 sm:gap-3">
-            <button
-              type="button"
-              onclick="App.vocabStudyMarkWord(false)"
-              class="py-3.5 px-3 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 text-rose-700 font-black text-xs sm:text-sm transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 shadow-xs cursor-pointer group"
-            >
-              <i class="fa-solid fa-circle-xmark text-rose-500 text-base group-hover:scale-110 transition-transform"></i>
-              <span>모르는 단어</span>
-              <kbd class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-rose-200/80 text-rose-800 text-[10px] font-mono">← / 1</kbd>
-            </button>
-
-            <button
-              type="button"
-              onclick="App.vocabStudyFlipCard()"
-              class="py-3.5 px-3 rounded-2xl ${vs.isCardFlipped ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' : 'bg-indigo-600 text-white hover:bg-indigo-700 shadow-indigo-200 shadow-md'} font-black text-xs sm:text-sm transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 cursor-pointer"
-            >
-              <i class="fa-solid fa-rotate text-sm"></i>
-              <span>${vs.isCardFlipped ? '뜻 가리기' : '뜻 보기'}</span>
-              <kbd class="hidden sm:inline-block px-1.5 py-0.5 rounded ${vs.isCardFlipped ? 'bg-slate-300 text-slate-800' : 'bg-indigo-700 text-white/90'} text-[10px] font-mono">Space</kbd>
-            </button>
-
-            <button
-              type="button"
-              onclick="App.vocabStudyMarkWord(true)"
-              class="py-3.5 px-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-700 font-black text-xs sm:text-sm transition flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 shadow-xs cursor-pointer group"
-            >
-              <i class="fa-solid fa-circle-check text-emerald-500 text-base group-hover:scale-110 transition-transform"></i>
-              <span>아는 단어</span>
-              <kbd class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-emerald-200/80 text-emerald-800 text-[10px] font-mono">→ / 2</kbd>
-            </button>
-          </div>
-        </div>`;
+    if (count) count.innerText = `총 ${vs.allWords.length}단어`;
+    if (vs.isMasteryFinished || vs.isRoundFinished) {
+      const finished = vs.isMasteryFinished;
+      container.innerHTML = `<section class="study-result">
+        <small>${vs.round}회차 완료</small>
+        <h3>${finished ? '모든 단어를 익혔어요.' : `다시 볼 단어가 ${vs.unknownWords.length}개 남았어요.`}</h3>
+        <div class="study-actions">
+          <button type="button" onclick="App.setVocabStudyViewMode('list')">목록으로 돌아가기</button>
+          ${finished ? '<button type="button" class="study-primary" onclick="App.vocabStudyRestartMastery()">처음부터 다시 학습</button>'
+            : `<button type="button" class="study-primary" onclick="App.vocabStudyStartNextRound()">${vs.round + 1}회차 시작하기</button>`}
+        </div>
+        ${finished ? '' : this.studyWordList(vs.unknownWords)}
+      </section>`;
+      container.scrollTop = 0;
+      return;
     }
+
+    const word = vs.flashcardDeck[vs.cardIndex];
+    const position = vs.cardIndex + 1;
+    const total = vs.flashcardDeck.length;
+    container.innerHTML = `<section class="study-card">
+      <div class="study-meta"><span>${vs.round}회차　·　${position} / ${total}</span>${this.studyAudioButton(word)}</div>
+      <progress value="${position}" max="${total}" aria-label="이번 회차 진도"></progress>
+      <button type="button" class="study-flip" onclick="App.vocabStudyFlipCard()" aria-expanded="${vs.isCardFlipped}">
+        <strong lang="en">${this.escapeHtml(word.en)}</strong>
+        ${word.ipa ? `<span class="study-ipa">${this.escapeHtml(word.ipa)}</span>` : ''}
+        <span class="study-answer">${vs.isCardFlipped ? `${this.escapeHtml(word.ko)}${word.defEn ? `<small lang="en">${this.escapeHtml(word.defEn)}</small>` : ''}` : '<small>카드를 눌러 뜻 확인</small>'}</span>
+      </button>
+    </section>
+    <div class="study-actions">
+      <button type="button" onclick="App.vocabStudyMarkWord(false)">다시 볼게요 <kbd>←</kbd></button>
+      <button type="button" class="study-primary" onclick="App.vocabStudyFlipCard()">${vs.isCardFlipped ? '뜻 가리기' : '뜻 보기'} <kbd>Space</kbd></button>
+      <button type="button" onclick="App.vocabStudyMarkWord(true)">알아요 <kbd>→</kbd></button>
+    </div>`;
   },
 
   renderVocabStudyFooter() {
     const vs = this.state.vocabStudy;
     const footer = document.getElementById('vocabStudyModalFooter');
     if (!footer || !vs) return;
-
-    if (vs.viewMode === 'card') {
-      if (vs.isMasteryFinished || vs.isRoundFinished) {
-        footer.innerHTML = `
-          <div class="text-xs text-slate-500 font-bold flex items-center gap-1.5">
-            <i class="fa-solid fa-repeat text-indigo-500"></i>
-            <span>${vs.isMasteryFinished ? '완벽 암기 마스터 완료' : `${vs.round}회차 완료 (다음 ${vs.round + 1}회차 대기)`}</span>
-          </div>
-          <button type="button" onclick="App.closeVocabStudyModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition cursor-pointer shadow-xs">
-            닫기
-          </button>`;
-      } else {
-        footer.innerHTML = `
-          <div class="flex items-center gap-2 text-xs flex-wrap min-w-0">
-            <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-black text-xs shadow-2xs flex-shrink-0">${vs.round}회차 학습</span>
-            <span class="text-slate-600 font-bold hidden sm:inline">단어 ${vs.cardIndex + 1} / ${vs.flashcardDeck.length}</span>
-            <span class="text-rose-600 font-black text-xs flex items-center gap-1">
-              <i class="fa-solid fa-circle-xmark"></i>
-              <span>모르는 단어</span>
-              <strong class="px-1.5 py-0.2 rounded-md bg-rose-100 text-rose-700">${vs.unknownWords.length}</strong>
-            </span>
-            <span class="text-emerald-600 font-black text-xs flex items-center gap-1">
-              <i class="fa-solid fa-circle-check"></i>
-              <span>아는 단어</span>
-              <strong class="px-1.5 py-0.2 rounded-md bg-emerald-100 text-emerald-700">${vs.knownWords.length}</strong>
-            </span>
-          </div>
-          <div class="flex items-center gap-2 flex-shrink-0">
-            <button type="button" onclick="App.setVocabStudyViewMode('list')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer flex items-center gap-1.5">
-              <i class="fa-solid fa-list text-[11px]"></i>
-              <span class="hidden sm:inline">목록 보기</span>
-            </button>
-            <button type="button" onclick="App.closeVocabStudyModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer shadow-xs">
-              닫기
-            </button>
-          </div>`;
-      }
-      return;
-    }
-
-    if (vs.originTestId) {
-      footer.innerHTML = `
-        <button type="button" onclick="App.closeVocabStudyModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-xs cursor-pointer">
-          <i class="fa-solid fa-arrow-left"></i>
-          <span>시험으로 돌아가기</span>
-        </button>`;
-    } else {
-      footer.replaceChildren();
-    }
+    const stats = vs.viewMode === 'card' ? `<span>다시 볼 단어 ${vs.unknownWords.length}　·　아는 단어 ${vs.knownWords.length}</span>` : '';
+    const back = vs.originTestId ? '<button type="button" onclick="App.closeVocabStudyModal()">시험으로 돌아가기</button>' : '';
+    footer.innerHTML = stats + back;
   },
+
 
   // ── 단어 테스트 10분 재응시 대기시간 즉시 해제 (관리자 권한 일회성 허용) ──
   async resetVocabRetryCooldown(studentId, setId, direction, testId = null) {

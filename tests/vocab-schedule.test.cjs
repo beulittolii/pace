@@ -18,7 +18,7 @@ function fixture(now = '2026-11-11T12:00:00') {
   run(read('data.js'));
   run(`const window = {}; const elements = {}; let formType = 'VOCAB';
     const element = id => elements[id] || (elements[id] = {
-      value: '', checked: false, innerHTML: '', innerText: '',
+      value: '', checked: false, innerHTML: '', innerText: '',setAttribute(name,value){this[name]=value},replaceChildren(){this.innerHTML=''},
       classList: { values: new Set(), add(c) { this.values.add(c); },
         remove(c) { this.values.delete(c); }, contains(c) { return this.values.has(c); },
         toggle(c, force) { const on = force ?? !this.contains(c); on ? this.add(c) : this.remove(c); return on; } }
@@ -52,11 +52,11 @@ function fixture(now = '2026-11-11T12:00:00') {
   return { run, at: value => { instant = new Date(value).getTime(); } };
 }
 
-test('vocabulary opens at assigned-day 05:00 and closes at next-day 05:00 ignoring legacy times', () => {
+test('vocabulary opens on assignment and closes at next-day 05:00 ignoring legacy times', () => {
   const f = fixture();
   for (const [time, expected] of [
-    ['2026-11-10T12:00:00', 'NOT_STARTED'],
-    ['2026-11-11T04:59:59.999', 'NOT_STARTED'],
+    ['2026-10-10T12:00:00', 'IN_PROGRESS'],
+    ['2026-11-11T04:59:59.999', 'IN_PROGRESS'],
     ['2026-11-11T05:00:00', 'IN_PROGRESS'],
     ['2026-11-11T23:59:59.999', 'IN_PROGRESS'],
     ['2026-11-12T00:00:00', 'IN_PROGRESS'],
@@ -92,7 +92,7 @@ test('administrator extensions, late permission and completed states keep their 
   f.run('exam.allowLate = true');
   assert.equal(f.run('status().canStart'), true);
   f.at('2026-11-11T04:59:59');
-  assert.equal(f.run('status().status'), 'NOT_STARTED');
+  assert.equal(f.run('status().status'), 'IN_PROGRESS');
   for (const update of ["exam.status = 'PASS'", "exam.status = 'SCHEDULED'; exam.retestStatus = 'RETEST_PASS'"]) {
     f.run(update);
     assert.equal(f.run('status().status'), 'COMPLETED');
@@ -112,17 +112,70 @@ test('regular and practice tests keep their configured deadline and existing ear
   assert.equal(f.run('status().status'), 'EXPIRED');
 });
 
-test('vocabulary buttons and direct starts cannot bypass the date window', () => {
+test('vocabulary buttons are available early, direct starts are blocked from the cutoff', () => {
   const f = fixture();
-  for (const [time, label] of [['2026-11-11T04:59:59', '응시 시작 전'], ['2026-11-12T05:00:00', '응시 기한 종료']]) {
-    f.at(time);
-    assert.match(f.run("App.renderVocabTestButton(set, 1, 2, '객관식', '', 'exam')"), new RegExp(label));
-    f.run("App.startVocabTest('set', 1, 2, 'exam')");
-    assert.equal(f.run('App.state.vocabTest'), null);
-    assert.equal(f.run('notices.length > 0'), true);
-  }
+  f.at('2026-11-01T00:00:00');
+  assert.match(f.run("App.renderVocabTestButton(set, 1, 2, '객관식', '', 'exam')"), /테스트 시작/);
+  f.at('2026-11-12T05:00:00');
+  assert.match(f.run("App.renderVocabTestButton(set, 1, 2, '객관식', '', 'exam')"), /응시 기한 종료/);
+  f.run("App.startVocabTest('set', 1, 2, 'exam')");
+  assert.equal(f.run('App.state.vocabTest'), null);
+  assert.equal(f.run('notices.length > 0'), true);
   f.at('2026-11-12T04:59:59.999');
   assert.match(f.run("App.renderVocabTestButton(set, 1, 2, '객관식', '', 'exam')"), /테스트 시작/);
+});
+
+test('vocabulary deadline has a superscript only on the default next-day cutoff',()=>{
+  const {run}=fixture();
+  const rail="App.testRail(exam,'VOCABULARY','Day 1','단어')";
+  assert.match(run(rail), /05:00<sup[^>]*>\(\+1\)<\/sup>까지/);
+  assert.doesNotMatch(run(rail), /05:00 –/);
+  run("exam.extendedDate='2026-11-15';exam.extendedEndTime='13:30'");
+  assert.match(run(rail), /2026-11-15 13:30까지/);
+  assert.doesNotMatch(run(rail), /<sup/);
+});
+
+test('the extension dialog and schedule list report the vocabulary deadline instead of a legacy time',()=>{
+  const {run}=fixture();
+  run(`exam.date='2026-12-31';App.openExtendTestModal('exam')`);
+  assert.equal(run("element('extendCurrentDeadline').innerText"),'2027-01-01 05:00');
+  run(`App.state.selectedStudentId=1;App.state.studentListFilter='ALL';App.renderStudentTestsList()`);
+  assert.match(run("element('studentTestsListContent').innerHTML"),/05:00<sup[^>]*>\(\+1\)<\/sup>까지/);
+});
+
+test('calendar opens the full assessment editor for the selected date',()=>{
+  const html=read('index.html');
+  assert.doesNotMatch(html,/quick-assessment|assessment-expand|expandAssessment/);
+  assert.match(html,/getElementById\('formAssessDate'\).value = date \|\| this.getTodayDateString\(\)/);
+});
+
+test('study list hides meanings, filters and repeats only words marked for review',()=>{
+  const {run}=fixture();
+  run(`set.words=[{en:"it's",ko:'그것은',ipa:'ɪts',defEn:'it is'},{en:'apple',ko:'사과'}];App.openVocabStudyModal('set','exam')`);
+  const body=()=>run("element('vocabStudyModalBody').innerHTML");
+  assert.match(body(),/<li class="study-word"/);
+  assert.match(body(),/ɪts/);
+  run('App.toggleVocabStudyMeaningHidden()');
+  assert.doesNotMatch(body(),/그것은|it is/);
+  run('App.toggleVocabStudyWordReveal(0)');
+  assert.match(body(),/그것은/);
+  run("App.filterVocabStudyWords('apple')");
+  assert.doesNotMatch(body(),/사과|ɪts/);
+  run("App.filterVocabStudyWords('');App.setVocabStudyViewMode('card')");
+  assert.doesNotMatch(body(),/그것은/);
+  run('App.vocabStudyFlipCard()');
+  assert.match(body(),/그것은/);
+  assert.match(body(),/다시 볼게요/);
+  run('App.vocabStudyMarkWord(false);App.vocabStudyMarkWord(true);App.vocabStudyStartNextRound()');
+  assert.equal(run('App.state.vocabStudy.flashcardDeck.length'),1);
+  assert.match(body(),/2회차/);
+  run('App.vocabStudyMarkWord(true)');
+  assert.equal(run('App.state.vocabStudy.isMasteryFinished'),true);
+});
+
+test('calendar uses a separate pastel color for each schedule state',()=>{
+  const css=read('apple.css');
+  for(const color of ['#dff4eb','#fff0d5','#fce6e6','#e4efff','#eee8ff']) assert.ok(css.includes(color),color);
 });
 
 test('only vocabulary assignment controls hide times and switching types restores them', () => {
@@ -156,7 +209,7 @@ test('rescheduling vocabulary uses only the new date while other exam time contr
   await f.run('App.confirmRescheduleTest()');
   assert.equal(f.run('saved[0].time'), '');
   assert.equal(f.run('saved[0].endTime'), '');
-  assert.equal(f.run('status().status'), 'NOT_STARTED');
+  assert.equal(f.run('status().status'), 'IN_PROGRESS');
   f.at('2026-11-13T04:59:59.999');
   assert.equal(f.run('status().canStart'), true);
   f.run("exam.type = 'REGULAR'; App.openRescheduleModal('exam')");

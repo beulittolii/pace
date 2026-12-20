@@ -65,7 +65,7 @@
   </script>
 <link rel="stylesheet" href="auth.css?v=20261219_classic">
 <link rel="stylesheet" href="passage-paper.css?v=20261219_lime">
-<link rel="stylesheet" href="apple.css?v=16">
+<link rel="stylesheet" href="apple.css?v=17">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
@@ -1065,7 +1065,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v2.1.60</p>
+      <p>v2.1.61</p>
     </div>
   </footer>
 
@@ -1126,72 +1126,32 @@
   </div>
 
   <!-- 1-1. Vocab Study Modal (단어장 크게 보기 모달) -->
-  <div id="vocabStudyModal" class="pace-dialog fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm modal-overlay">
+  <div id="vocabStudyModal" role="dialog" aria-modal="true" aria-labelledby="vocabStudyTitle" class="pace-dialog fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm modal-overlay">
     <div class="pace-dialog-shell bg-white rounded-3xl max-w-4xl w-full shadow-2xl modal-content transform scale-95 opacity-0 border border-slate-100 overflow-hidden flex flex-col max-h-[90vh]">
       <!-- Header -->
-      <header class="test-heading"><div><h3 id="vocabStudyTitle">단어장</h3><p><span id="vocabStudyBadge"></span> · <span id="vocabStudyCountBadge"></span></p></div>
-        <button type="button" onclick="App.closeVocabStudyModal()" aria-label="닫기">×</button>
+      <header class="study-heading">
+        <div><h3 id="vocabStudyTitle">단어장</h3><p>단어 암기 · <span id="vocabStudyCountBadge"></span></p></div>
+        <div id="vocabStudyDeadline"></div>
+        <button type="button" onclick="App.closeVocabStudyModal()" aria-label="단어장 닫기">×</button>
       </header>
-
-      <!-- Controls Toolbar -->
-      <div class="pace-dialog-footer p-3 sm:p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-start gap-2.5 flex-shrink-0">
-        <!-- Search Input -->
-        <div class="relative flex-1 min-w-[180px] max-w-xs order-last ml-auto">
-          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-          <input
-            type="text"
-            id="vocabStudySearchInput"
-            oninput="App.filterVocabStudyWords(this.value)"
-            placeholder="단어 또는 뜻 검색..."
-            class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
-          />
+      <div class="study-toolbar">
+        <div class="study-modes" role="group" aria-label="학습 방식">
+          <button type="button" id="vocabStudyModeListBtn" onclick="App.setVocabStudyViewMode('list')">단어 목록</button>
+          <button type="button" id="vocabStudyModeCardBtn" onclick="App.setVocabStudyViewMode('card')">플래시카드</button>
         </div>
-
-        <!-- Action Buttons -->
-        <div class="flex items-center gap-2 flex-wrap">
-          <!-- Meaning Toggle (단어만 보기) -->
-          <button
-            type="button"
-            id="vocabStudyMeaningToggleBtn"
-            onclick="App.toggleVocabStudyMeaningHidden()"
-            class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 shadow-2xs cursor-pointer"
-            title="한글 뜻을 가리고 영어 단어만 보며 암기합니다"
-          >
-            <i class="fa-solid fa-eye-slash text-indigo-600" id="vocabStudyMeaningToggleIcon"></i>
-            <span id="vocabStudyMeaningToggleText">뜻 가리기</span>
-          </button>
-
-          <!-- View Mode Toggle (목록 / 플래시카드 암기학습) -->
-          <div class="inline-flex rounded-xl bg-slate-200/80 p-0.5 text-xs font-bold">
-            <button
-              type="button"
-              id="vocabStudyModeListBtn"
-              onclick="App.setVocabStudyViewMode('list')"
-              class="px-2.5 py-1 rounded-lg transition bg-white text-indigo-700 shadow-xs flex items-center gap-1 cursor-pointer"
-            >
-              <i class="fa-solid fa-list text-[11px]"></i>
-              <span>목록</span>
-            </button>
-            <button
-              type="button"
-              id="vocabStudyModeCardBtn"
-              onclick="App.setVocabStudyViewMode('card')"
-              class="px-2.5 py-1 rounded-lg transition text-slate-600 hover:text-slate-900 flex items-center gap-1 cursor-pointer"
-            >
-              <i class="fa-solid fa-clone text-[11px]"></i>
-              <span>플래시카드</span>
-            </button>
-          </div>
+        <div id="vocabStudyTools">
+          <input type="search" id="vocabStudySearchInput" oninput="App.filterVocabStudyWords(this.value)" placeholder="단어 또는 뜻 검색" aria-label="단어 또는 뜻 검색" />
+          <button type="button" id="vocabStudyMeaningToggleBtn" onclick="App.toggleVocabStudyMeaningHidden()">뜻 가리기</button>
         </div>
       </div>
 
       <!-- Modal Body -->
-      <div class="pace-dialog-body p-4 sm:p-6 overflow-y-auto flex-1 space-y-3" id="vocabStudyModalBody">
+      <div class="study-body" id="vocabStudyModalBody">
         <!-- Injected by JS -->
       </div>
 
       <!-- Modal Footer -->
-      <div class="pace-dialog-footer p-3 sm:p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-shrink-0" id="vocabStudyModalFooter">
+      <div class="study-footer" id="vocabStudyModalFooter">
         <!-- Injected by JS -->
       </div>
     </div>
@@ -2028,7 +1988,7 @@
 
         <div id="formAssessStudentSelfNotice" class="hidden">학생　<strong id="formAssessStudentSelfName"></strong></div>
 
-        <div class="quick-fields grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <div class="flex items-center justify-between mb-1">
               <label for="formAssessSubject" class="block text-xs font-bold text-slate-700">과목 <span class="text-rose-500">*</span></label>
@@ -2058,7 +2018,7 @@
           </div>
         </div>
 
-        <div class="quick-fields grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-2">
             <label for="formAssessTitle" class="block text-xs font-bold text-slate-700 mb-1">평가명 <span class="text-rose-500">*</span></label>
             <input type="text" id="formAssessTitle" placeholder="예: 현대시 심층 비평문 작성 및 구술 평가" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 font-medium" required />
@@ -2073,7 +2033,6 @@
           </div>
         </div>
 
-        <button class="quick-fields assessment-expand" type="button" aria-label="상세 설정" onclick="AcademicManager.expandAssessment()">상세 설정 <span>1교시 · 100점 만점 · 반영 20%　›</span></button>
         <!-- 진행 상태 (사용자 피드백 3단계 반영: 준비 전, 준비 후, 응시 후) -->
         <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-2">
           <label class="block text-xs font-bold text-emerald-950">진행 상태 선택 <span class="text-rose-500">*</span></label>
@@ -3609,7 +3568,7 @@
 <script src="weekly_review_store.js?v=20261109_delete01"></script>
 <script src="writing-progress.js?v=20261217_writing"></script>
 <script src="passage-paper.js?v=20261219_lime"></script>
-<script src="app.js?v=20261220_hitarea"></script>
+<script src="app.js?v=20261220_study"></script>
 <script src="grammar.js?v=20261219_classic"></script>
 
 <script src="weekly_review.js?v=20261219_classic"></script>
@@ -6810,17 +6769,9 @@ const AcademicManager = {
     this.notify(`[${subject}] 지필고사 시험범위(${this.draftScopeSections.reduce((acc, s) => acc + (s.items || []).length, 0)}개 문항)가 안전하게 저장되었습니다.`, 'success');
   },
 
-  expandAssessment() {
-    document.getElementById('academicAssessmentModal').classList.remove('quick-assessment');
-    document.getElementById('assessModalTitle').textContent = '수행평가 등록';
-    document.getElementById('formAssessDate').focus();
-  },
-
   openAssessmentModal(id = null, isAdmin = false, date = null) {
     const modal = document.getElementById('academicAssessmentModal');
     if (!modal || App.isCalendarOnlyStudent()) return;
-    const quick = Boolean(date && !id && !isAdmin);
-    modal.classList.toggle('quick-assessment', quick);
 
     const currentStudentId = isAdmin 
       ? (App.state.adminSelectedStudentId || (typeof AppData !== 'undefined' && AppData.getStudents()[0] ? AppData.getStudents()[0].id : 1))
@@ -6898,7 +6849,7 @@ const AcademicManager = {
         }
       }
     } else {
-      document.getElementById('assessModalTitle').textContent = quick ? `${date.replaceAll('-', '. ')} · 수행평가` : '수행평가 등록';
+      document.getElementById('assessModalTitle').textContent = '수행평가 등록';
       this.populateAssessmentSubjects(currentStudentId, null, activeTerm);
       document.getElementById('formAssessTitle').value = '';
       const teacherEl = document.getElementById('formAssessTeacher');
@@ -6913,7 +6864,7 @@ const AcademicManager = {
       document.getElementById('formAssessNote').value = '';
 
       const linkSelect = document.getElementById('formAssessLinkType');
-      if (linkSelect && !quick) linkSelect.value = 'assess1';
+      if (linkSelect && !date) linkSelect.value = 'assess1';
 
       const radios = document.getElementsByName('formAssessStatus');
       radios.forEach(r => { r.checked = (r.value === '준비 전'); });
@@ -6926,7 +6877,7 @@ const AcademicManager = {
 
     modal.classList.remove('hidden');
     modal.querySelectorAll('.test-split, .test-rail, .test-work').forEach(panel => { panel.scrollTop = 0; });
-    if (quick) document.getElementById('formAssessSubject').focus();
+    if (date) document.getElementById('formAssessDate').focus({preventScroll:true});
     const content = modal.querySelector('.modal-content');
     if (content) {
       content.classList.remove('opacity-0', 'scale-95');
