@@ -89,6 +89,14 @@ test('a direct login attempt cannot submit credentials while the saved session i
   assert.deepEqual(calls, []);
 });
 
+test('manual Firestore deployment page mirrors the complete production rules',()=>{
+  const fs=require('node:fs');
+  const html=fs.readFileSync(require.resolve('../firestore-rules.html'),'utf8');
+  const source=html.match(/<textarea id="rules"[^>]*>([\s\S]*?)<\/textarea>/)[1];
+  assert.equal(source.replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&').trim(),fs.readFileSync(require.resolve('../firestore.rules'),'utf8').trim());
+  assert.doesNotMatch(html,/목표·시험 모드/);
+});
+
 function profileFixture() {
   const vm = require('node:vm'), fs = require('node:fs');
   const calls = [], controls = [{disabled:false},{disabled:false}];

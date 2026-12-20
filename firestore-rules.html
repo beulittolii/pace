@@ -33,7 +33,7 @@
       <li><strong>전체 규칙 복사</strong> 버튼을 누르세요.</li>
       <li>Firebase 콘솔에서 <strong>Firestore Database → 규칙(Rules)</strong> 탭을 여세요.</li>
       <li>현재 규칙을 별도로 백업한 뒤, 편집기 내용을 <strong>전체 선택하여 복사한 규칙으로 교체</strong>하세요.</li>
-      <li><strong>게시(Publish)</strong>를 누르고, PACE에서 목표·시험 모드 저장을 다시 시도하세요.</li>
+      <li><strong>게시(Publish)</strong>를 누르고, PACE에서 회원가입과 프로필 설정을 확인하세요.</li>
     </ol>
     <div class="actions">
       <button id="copyButton" type="button">전체 규칙 복사</button>
@@ -46,46 +46,46 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function admin() {
-      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true;
+      return signedIn() &amp;&amp; exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        &amp;&amp; get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true;
     }
-    function member() { return signedIn() && exists(/databases/$(database)/documents/members/$(request.auth.uid)); }
+    function member() { return signedIn() &amp;&amp; exists(/databases/$(database)/documents/members/$(request.auth.uid)); }
     function studentId() { return get(/databases/$(database)/documents/members/$(request.auth.uid)).data.studentId; }
-    function own(id) { return member() && studentId() == id
-      && exists(/databases/$(database)/documents/students/$(string(id)))
-      && get(/databases/$(database)/documents/students/$(string(id))).data.get('accountUid', '') == request.auth.uid; }
+    function own(id) { return member() &amp;&amp; studentId() == id
+      &amp;&amp; exists(/databases/$(database)/documents/students/$(string(id)))
+      &amp;&amp; get(/databases/$(database)/documents/students/$(string(id))).data.get('accountUid', '') == request.auth.uid; }
     function linkedWritable(id) {
-      return own(id) && exists(/databases/$(database)/documents/students/$(string(id)))
-        && get(/databases/$(database)/documents/students/$(string(id))).data.get('linking', false) == false;
+      return own(id) &amp;&amp; exists(/databases/$(database)/documents/students/$(string(id)))
+        &amp;&amp; get(/databases/$(database)/documents/students/$(string(id))).data.get('linking', false) == false;
     }
     function writable(id) {
       return linkedWritable(id)
-        && get(/databases/$(database)/documents/students/$(string(id))).data.get('accessMode', 'FULL') == 'FULL';
+        &amp;&amp; get(/databases/$(database)/documents/students/$(string(id))).data.get('accessMode', 'FULL') == 'FULL';
     }
     function calendarWritable(id) {
       return linkedWritable(id)
-        && get(/databases/$(database)/documents/students/$(string(id))).data.get('accessMode', 'FULL') == 'CALENDAR_ONLY';
+        &amp;&amp; get(/databases/$(database)/documents/students/$(string(id))).data.get('accessMode', 'FULL') == 'CALENDAR_ONLY';
     }
     function calendarResult(data, type) {
       let testId = data.get('testId', '');
-      return calendarWritable(data.studentId) && testId is string && testId != ''
-        && exists(/databases/$(database)/documents/tests/$(testId))
-        && get(/databases/$(database)/documents/tests/$(testId)).data.studentId == data.studentId
-        && get(/databases/$(database)/documents/tests/$(testId)).data.type == type;
+      return calendarWritable(data.studentId) &amp;&amp; testId is string &amp;&amp; testId != ''
+        &amp;&amp; exists(/databases/$(database)/documents/tests/$(testId))
+        &amp;&amp; get(/databases/$(database)/documents/tests/$(testId)).data.studentId == data.studentId
+        &amp;&amp; get(/databases/$(database)/documents/tests/$(testId)).data.type == type;
     }
     function calendarTestUpdate() {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
-      return calendarWritable(resource.data.studentId) && (
-        (resource.data.type == 'VOCAB' && changed.hasOnly(['status','score','retestStatus']))
-        || (resource.data.type == 'GRAMMAR' && changed.hasOnly([
+      return calendarWritable(resource.data.studentId) &amp;&amp; (
+        (resource.data.type == 'VOCAB' &amp;&amp; changed.hasOnly(['status','score','retestStatus']))
+        || (resource.data.type == 'GRAMMAR' &amp;&amp; changed.hasOnly([
           'status','grammarStage','grammarResults','grammarUpdatedAt','grammarStartedAt','grammarDraft','grammarDraftSavedAt'
         ]))
         || (resource.data.type in ['PRACTICE','TEXT_MEMORIZE']
-          && (request.resource.data.get('allowRetest', false) == resource.data.get('allowRetest', false)
+          &amp;&amp; (request.resource.data.get('allowRetest', false) == resource.data.get('allowRetest', false)
             || request.resource.data.get('allowRetest', false) == false)
-          && ((resource.data.type == 'PRACTICE' && changed.hasOnly(['status','score','retestStatus','practiceResult','allowRetest']))
-            || (resource.data.type == 'TEXT_MEMORIZE' && changed.hasOnly(['status','score','retestStatus','textMemorizeResult','allowRetest']))))
-        || (resource.data.type == 'VOCAB_REVIEW' && changed.hasOnly([
+          &amp;&amp; ((resource.data.type == 'PRACTICE' &amp;&amp; changed.hasOnly(['status','score','retestStatus','practiceResult','allowRetest']))
+            || (resource.data.type == 'TEXT_MEMORIZE' &amp;&amp; changed.hasOnly(['status','score','retestStatus','textMemorizeResult','allowRetest']))))
+        || (resource.data.type == 'VOCAB_REVIEW' &amp;&amp; changed.hasOnly([
           'status','score','weeklyReviewResult','reviewStage','reviewRevision','questions','sourceRefs','sourceSignature','unlockedAt','updatedAt',
           'missingDays','completedDays','requiredDays','dataIssues','reviewMessage','initialWrongCount',
           'sourceTestIds','assignedDays','weekdayCompletion','unresolvedCount','blockedReason','reviewVersion'
@@ -94,65 +94,65 @@ service cloud.firestore {
     }
     function accountAfter() { return getAfter(/databases/$(database)/documents/members/$(request.auth.uid)).data; }
     function validRedemption(code) {
-      return signedIn() && !member()
-        && get(/databases/$(database)/documents/invites/$(code)).data.status == 'unused'
-        && getAfter(/databases/$(database)/documents/invites/$(code)).data.status == 'used'
-        && getAfter(/databases/$(database)/documents/invites/$(code)).data.usedBy == request.auth.uid;
+      return signedIn() &amp;&amp; !member()
+        &amp;&amp; get(/databases/$(database)/documents/invites/$(code)).data.status == 'unused'
+        &amp;&amp; getAfter(/databases/$(database)/documents/invites/$(code)).data.status == 'used'
+        &amp;&amp; getAfter(/databases/$(database)/documents/invites/$(code)).data.usedBy == request.auth.uid;
     }
     match /admins/{uid} {
-      allow get: if signedIn() && (uid == request.auth.uid || admin());
+      allow get: if signedIn() &amp;&amp; (uid == request.auth.uid || admin());
       allow list: if admin();
       allow write: if false; // Bootstrap/revoke with the privileged operator tool only.
     }
     match /members/{uid} {
-      allow get: if signedIn() && (uid == request.auth.uid || admin());
+      allow get: if signedIn() &amp;&amp; (uid == request.auth.uid || admin());
       allow list: if admin();
-      allow create: if signedIn() && uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid','name','loginId','studentId','inviteCode','createdAt'])
-        && request.resource.data.uid == uid
-        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
-        && request.resource.data.loginId.matches('^[a-z0-9_]{4,20}$')
-        && request.auth.token.email == request.resource.data.loginId + '@accounts.pace.invalid'
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.studentId is int
-        && validRedemption(request.resource.data.inviteCode)
-        && !exists(/databases/$(database)/documents/students/$(string(request.resource.data.studentId)))
-        && getAfter(/databases/$(database)/documents/students/$(string(request.resource.data.studentId))).data.accountUid == uid;
+      allow create: if signedIn() &amp;&amp; uid == request.auth.uid
+        &amp;&amp; request.resource.data.keys().hasOnly(['uid','name','loginId','studentId','inviteCode','createdAt'])
+        &amp;&amp; request.resource.data.uid == uid
+        &amp;&amp; request.resource.data.name is string &amp;&amp; request.resource.data.name.size() &gt; 0 &amp;&amp; request.resource.data.name.size() &lt;= 40
+        &amp;&amp; request.resource.data.loginId.matches('^[a-z0-9_]{4,20}$')
+        &amp;&amp; request.auth.token.email == request.resource.data.loginId + '@accounts.pace.invalid'
+        &amp;&amp; request.resource.data.createdAt == request.time
+        &amp;&amp; request.resource.data.studentId is int
+        &amp;&amp; validRedemption(request.resource.data.inviteCode)
+        &amp;&amp; !exists(/databases/$(database)/documents/students/$(string(request.resource.data.studentId)))
+        &amp;&amp; getAfter(/databases/$(database)/documents/students/$(string(request.resource.data.studentId))).data.accountUid == uid;
       allow update: if admin();
       allow delete: if admin();
     }
     match /invites/{code} {
       allow get: if signedIn();
       allow list: if admin();
-      allow create: if admin() && code.matches('^[A-Z0-9]{6}$') && code.matches('.*[A-Z].*') && code.matches('.*[0-9].*')
-        && request.resource.data.keys().hasOnly(['code','status','createdAt','createdBy'])
-        && request.resource.data.code == code && request.resource.data.status == 'unused'
-        && request.resource.data.createdBy == request.auth.uid && request.resource.data.createdAt == request.time;
-      allow update: if (admin() && resource.data.status == 'unused' && request.resource.data.status == 'cancelled'
-          && (request.resource.data.get('allowRetest', false) == resource.data.get('allowRetest', false) || request.resource.data.get('allowRetest', false) == false)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']))
-        || (signedIn() && validRedemption(code)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','usedBy','usedAt'])
-          && request.resource.data.usedAt == request.time && accountAfter().inviteCode == code
-          && accountAfter().uid == request.auth.uid);
+      allow create: if admin() &amp;&amp; code.matches('^[A-Z0-9]{6}$') &amp;&amp; code.matches('.*[A-Z].*') &amp;&amp; code.matches('.*[0-9].*')
+        &amp;&amp; request.resource.data.keys().hasOnly(['code','status','createdAt','createdBy'])
+        &amp;&amp; request.resource.data.code == code &amp;&amp; request.resource.data.status == 'unused'
+        &amp;&amp; request.resource.data.createdBy == request.auth.uid &amp;&amp; request.resource.data.createdAt == request.time;
+      allow update: if (admin() &amp;&amp; resource.data.status == 'unused' &amp;&amp; request.resource.data.status == 'cancelled'
+          &amp;&amp; (request.resource.data.get('allowRetest', false) == resource.data.get('allowRetest', false) || request.resource.data.get('allowRetest', false) == false)
+        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']))
+        || (signedIn() &amp;&amp; validRedemption(code)
+          &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','usedBy','usedAt'])
+          &amp;&amp; request.resource.data.usedAt == request.time &amp;&amp; accountAfter().inviteCode == code
+          &amp;&amp; accountAfter().uid == request.auth.uid);
       allow delete: if false;
     }
     match /students/{id} {
-      allow get: if admin() || (signedIn() && !exists(/databases/$(database)/documents/students/$(id))) || own(resource.data.id);
+      allow get: if admin() || (signedIn() &amp;&amp; !exists(/databases/$(database)/documents/students/$(id))) || own(resource.data.id);
       allow list: if admin() || own(resource.data.id);
-      allow create: if (admin() && !('target' in request.resource.data)) || (signedIn() && !member()
-        && request.resource.data.keys().hasOnly(['id','name','target','accessMode','accountUid','newAccount'])
-        && request.resource.data.get('target', '') == ''
-        && request.resource.data.id is int && string(request.resource.data.id) == id
-        && request.resource.data.id >= 1000000000000
-        && request.resource.data.accountUid == request.auth.uid
-        && request.resource.data.newAccount == true && request.resource.data.accessMode == 'FULL'
-        && request.resource.data.name == accountAfter().name && accountAfter().studentId == request.resource.data.id
-        && validRedemption(accountAfter().inviteCode));
-      allow update: if (admin() && (!('target' in request.resource.data)
+      allow create: if (admin() &amp;&amp; !('target' in request.resource.data)) || (signedIn() &amp;&amp; !member()
+        &amp;&amp; request.resource.data.keys().hasOnly(['id','name','target','accessMode','accountUid','newAccount'])
+        &amp;&amp; request.resource.data.get('target', '') == ''
+        &amp;&amp; request.resource.data.id is int &amp;&amp; string(request.resource.data.id) == id
+        &amp;&amp; request.resource.data.id &gt;= 1000000000000
+        &amp;&amp; request.resource.data.accountUid == request.auth.uid
+        &amp;&amp; request.resource.data.newAccount == true &amp;&amp; request.resource.data.accessMode == 'FULL'
+        &amp;&amp; request.resource.data.name == accountAfter().name &amp;&amp; accountAfter().studentId == request.resource.data.id
+        &amp;&amp; validRedemption(accountAfter().inviteCode));
+      allow update: if (admin() &amp;&amp; (!('target' in request.resource.data)
           || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['target']))) || (linkedWritable(resource.data.id)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['examMode'])
-        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['examMode'])
+        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['examMode'])
+        &amp;&amp; (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['examMode'])
           || request.resource.data.examMode in ['classic','motion']));
       allow delete: if admin();
     }
@@ -161,44 +161,88 @@ service cloud.firestore {
       allow read: if admin() || member();
       allow write: if admin();
     }
+    function writingReady(testId, t) {
+      let scope = t.get('writingScope', null);
+      let path = /databases/$(database)/documents/tests/$(testId)/writingProgress/$(string(t.studentId));
+      return t.type != 'TEXT_MEMORIZE' || scope == null || (exists(path)
+        &amp;&amp; get(path).data.scope == scope &amp;&amp; get(path).data.second.size() == scope.size());
+    }
+    function writingResultReady(data) {
+      let id = data.get('testId', '');
+      let path = /databases/$(database)/documents/tests/$(id);
+      return id == '' || !exists(path) || writingReady(id, get(path).data);
+    }
     match /tests/{id} {
+      match /writingProgress/{owner} {
+        function assignment() {
+          return get(/databases/$(database)/documents/tests/$(id)).data;
+        }
+        function ownWriting() {
+          let t = assignment();
+          return t.type == 'TEXT_MEMORIZE' &amp;&amp; owner == string(t.studentId)
+            &amp;&amp; linkedWritable(t.studentId) &amp;&amp; t.get('writingScope', null) is list
+            &amp;&amp; t.writingScope.size() &gt; 0;
+        }
+        function nextStep(previous) {
+          let progress = request.resource.data;
+          let scope = assignment().writingScope;
+          let first = progress.first.toSet();
+          let second = progress.second.toSet();
+          let oldFirst = previous.get('first', []);
+          let oldSecond = previous.get('second', []);
+          return progress.keys().hasOnly(['scope','first','second']) &amp;&amp; progress.scope == scope
+            &amp;&amp; first.size() == progress.first.size() &amp;&amp; second.size() == progress.second.size()
+            &amp;&amp; first.hasOnly(scope) &amp;&amp; second.hasOnly(scope)
+            &amp;&amp; first.hasAll(oldFirst) &amp;&amp; second.hasAll(oldSecond)
+            &amp;&amp; first.size() + second.size() == oldFirst.size() + oldSecond.size() + 1
+            &amp;&amp; (second.size() == 0 || oldFirst.size() == scope.size());
+        }
+        allow get: if admin() || ownWriting();
+        allow create: if ownWriting() &amp;&amp; nextStep({});
+        allow update: if ownWriting() &amp;&amp; nextStep(resource.data.scope == assignment().writingScope ? resource.data : {});
+        allow delete: if admin();
+      }
       allow read: if admin() || own(resource.data.studentId);
       // Transactions must be able to read their not-yet-created weekly document.
       allow get: if !exists(/databases/$(database)/documents/tests/$(id))
-        && (writable(studentId()) || calendarWritable(studentId()))
-        && id.matches('^weekly_review_' + string(studentId()) + '_[0-9]{4}-[0-9]{2}-[0-9]{2}$');
-      allow create: if admin() || ((writable(request.resource.data.studentId) || calendarWritable(request.resource.data.studentId)) && request.resource.data.type == 'VOCAB_REVIEW'
-        && id == 'weekly_review_' + string(request.resource.data.studentId) + '_' + request.resource.data.weekStart);
-      allow update: if admin() || (writable(resource.data.studentId)
-        && request.resource.data.studentId == resource.data.studentId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        &amp;&amp; (writable(studentId()) || calendarWritable(studentId()))
+        &amp;&amp; id.matches('^weekly_review_' + string(studentId()) + '_[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+      allow create: if admin() || ((writable(request.resource.data.studentId) || calendarWritable(request.resource.data.studentId)) &amp;&amp; request.resource.data.type == 'VOCAB_REVIEW'
+        &amp;&amp; id == 'weekly_review_' + string(request.resource.data.studentId) + '_' + request.resource.data.weekStart);
+      allow update: if admin() || (writingReady(id, resource.data) &amp;&amp; ((writable(resource.data.studentId)
+        &amp;&amp; request.resource.data.studentId == resource.data.studentId
+        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'status','score','retestStatus','retestDate','allowRetest','practiceResult','vocabResult','textMemorizeResult',
           'grammarStage','grammarResults','grammarUpdatedAt','grammarStartedAt','grammarDraft','grammarDraftSavedAt','weeklyReviewResult',
           'reviewStage','reviewRevision','questions','sourceRefs','sourceSignature','unlockedAt','updatedAt',
           'missingDays','completedDays','requiredDays','dataIssues','reviewMessage','initialWrongCount',
           'sourceTestIds','assignedDays','weekdayCompletion','unresolvedCount','blockedReason','reviewVersion'
-        ])) || calendarTestUpdate();
+        ])) || calendarTestUpdate()));
       allow delete: if admin();
     }
     match /{collection}/{id} {
-      allow read: if collection in ['vocabTestResults','textMemorizeResults'] && (admin() || own(resource.data.studentId));
-      allow create: if collection in ['vocabTestResults','textMemorizeResults'] && (admin() || writable(request.resource.data.studentId)
-        || (collection == 'vocabTestResults' && calendarResult(request.resource.data, 'VOCAB'))
-        || (collection == 'textMemorizeResults' && calendarResult(request.resource.data, 'TEXT_MEMORIZE')));
-      allow update: if collection in ['vocabTestResults','textMemorizeResults'] && (admin()
-        || (request.resource.data.studentId == resource.data.studentId && (writable(resource.data.studentId)
-          || (((collection == 'vocabTestResults' && calendarResult(request.resource.data, 'VOCAB'))
-              || (collection == 'textMemorizeResults' && calendarResult(request.resource.data, 'TEXT_MEMORIZE')))
-            && (resource.data.get('testId', '') == '' || request.resource.data.testId == resource.data.testId)))));
-      allow delete: if collection in ['vocabTestResults','textMemorizeResults'] && admin();
+      allow read: if collection in ['vocabTestResults','textMemorizeResults'] &amp;&amp; (admin() || own(resource.data.studentId));
+      allow create: if collection in ['vocabTestResults','textMemorizeResults']
+        &amp;&amp; (collection != 'textMemorizeResults' || admin() || writingResultReady(request.resource.data))
+        &amp;&amp; (admin() || writable(request.resource.data.studentId)
+        || (collection == 'vocabTestResults' &amp;&amp; calendarResult(request.resource.data, 'VOCAB'))
+        || (collection == 'textMemorizeResults' &amp;&amp; calendarResult(request.resource.data, 'TEXT_MEMORIZE')));
+      allow update: if collection in ['vocabTestResults','textMemorizeResults']
+        &amp;&amp; (collection != 'textMemorizeResults' || admin() || writingResultReady(request.resource.data))
+        &amp;&amp; (admin()
+        || (request.resource.data.studentId == resource.data.studentId &amp;&amp; (writable(resource.data.studentId)
+          || (((collection == 'vocabTestResults' &amp;&amp; calendarResult(request.resource.data, 'VOCAB'))
+              || (collection == 'textMemorizeResults' &amp;&amp; calendarResult(request.resource.data, 'TEXT_MEMORIZE')))
+            &amp;&amp; (resource.data.get('testId', '') == '' || request.resource.data.testId == resource.data.testId)))));
+      allow delete: if collection in ['vocabTestResults','textMemorizeResults'] &amp;&amp; admin();
     }
     match /academicRecords/{id} {
       allow read: if admin() || own(resource.data.studentId);
       allow create: if admin() || (writable(request.resource.data.studentId)
-        && request.resource.data.keys().hasOnly(['kind','studentId','items','updatedAt'])
-        && id == request.resource.data.kind + '_' + string(request.resource.data.studentId));
+        &amp;&amp; request.resource.data.keys().hasOnly(['kind','studentId','items','updatedAt'])
+        &amp;&amp; id == request.resource.data.kind + '_' + string(request.resource.data.studentId));
       allow update: if admin() || (writable(resource.data.studentId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items','updatedAt']));
+        &amp;&amp; request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items','updatedAt']));
       allow delete: if admin();
     }
     match /academicData/{id} { allow read, write: if admin(); }
