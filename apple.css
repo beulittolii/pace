@@ -449,6 +449,7 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
 .schedule-legend .bg-amber-500 {background:#e5a234}
 .schedule-legend .bg-rose-500 {background:#dc777a}
 .schedule-legend .assessment-dot {background:#c6659d}
+@media (min-width:641px) {#mobileHome,#mobileNav,#mobileAgenda,.mobile-day {display:none}}
 @media(max-width:760px) {
   .home-welcome {padding:0}
   .home-welcome h2 {font-size:clamp(21px,6.6vw,28px)}

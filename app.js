@@ -163,9 +163,13 @@ const App = {
       cancel();
       if (!event.isPrimary || event.button !== 0 || !['touch','pen'].includes(event.pointerType)) return;
       if (event.target.closest('.test-event-pill')) return;
-      const button = event.target.closest('.calendar-day-cell')?.querySelector('.assessment-date');
-      if (!button) return;
-      grid.setPointerCapture(event.pointerId);
+      const cell = event.target.closest('.calendar-day-cell');
+      const add = cell?.querySelector('.assessment-date');
+      if (!add) return;
+      // Keep a short tap targeted at the mobile date button.
+      const day = cell.querySelector('button.mobile-day');
+      const button = day || add;
+      (day || grid).setPointerCapture(event.pointerId);
       press = {
         id: event.pointerId, x: event.clientX, y: event.clientY,
         timer: setTimeout(() => { press = null; open(button); }, 550)
@@ -545,6 +549,7 @@ const App = {
     }
     this.clearVocabQuestionTimer();
     this.state.selectedStudentId = normalizedStudentId;
+    this.state.mobileTab = 'home';
     this.state.view = 'student';
     this.state.calendarDate = new Date(); // 오늘 기준으로 캘린더 초기화
     this.state.studentViewTab = 'calendar';
@@ -752,12 +757,12 @@ const App = {
 
   // 캘린더 네비게이션
   prevMonth() {
-    this.state.calendarDate.setMonth(this.state.calendarDate.getMonth() - 1);
+    this.state.calendarDate.setMonth(this.state.calendarDate.getMonth() - 1, 1);
     this.renderCalendar();
   },
 
   nextMonth() {
-    this.state.calendarDate.setMonth(this.state.calendarDate.getMonth() + 1);
+    this.state.calendarDate.setMonth(this.state.calendarDate.getMonth() + 1, 1);
     this.renderCalendar();
   },
 
@@ -810,6 +815,7 @@ const App = {
     }
 
     calGrid.innerHTML = gridHtml;
+    this.renderMobileSchedule?.();
   },
 
   renderCalendarLearningTest(test, label, icon, handler) {
@@ -910,7 +916,7 @@ const App = {
     });
 
     return `
-      <div class="${cellClass}">
+      <div class="${cellClass}" data-day="${dateStr}">
         <div class="flex items-center justify-between mb-1">
           <span class="text-xs sm:text-sm font-bold ${isToday ? 'text-indigo-600' : isOtherMonth ? 'text-slate-300' : 'text-slate-700'}">
             ${dayNum}

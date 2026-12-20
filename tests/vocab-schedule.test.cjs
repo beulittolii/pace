@@ -143,6 +143,28 @@ test('the extension dialog and schedule list report the vocabulary deadline inst
   assert.match(run("element('studentTestsListContent').innerHTML"),/05:00<sup[^>]*>\(\+1\)<\/sup>까지/);
 });
 
+test('mobile week spans years and only includes the selected student’s sessions',()=>{
+  const {run}=fixture();
+  run(read('mobile.js'));
+  assert.equal(run(`App.mobileWeek('2027-01-01').join()`),'2026-12-27,2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-01-01,2027-01-02');
+  run(`const items = [{id:'x',studentId:1,isMultiSchedule:true,dueDate:'2027-01-01',sessions:[{date:'2026-12-31',title:'초안'},{date:'2027-01-01',title:'발표'}]}, {id:'y',studentId:2,dueDate:'2027-01-01'}];
+    const events=App.mobileEvents(1,[exam],items)`);
+  assert.equal(run(`events.get('2027-01-01').length`),1);
+  assert.equal(run(`events.get('2026-12-31')[0].session.title`),'초안');
+  assert.equal(run(`App.mobileEvents(2,[],items).get('2027-01-01')[0].item.id`),'y');
+  assert.equal(run(`events.get(exam.date)[0].item.id`),'exam');
+});
+
+test('mobile day add respects calendar-only access',()=>{
+  const {run}=fixture();
+  run(read('mobile.js'));
+  run(`let added;const AcademicManager={openAssessmentModal:(_,admin,date)=>added=date};
+    Object.assign(App.state,{view:'student',isStudentLoggedIn:true,selectedStudentId:1,mobileDate:'2026-12-21'});
+    FirebaseStore.students[0].accessMode='CALENDAR_ONLY';App.addMobileAssessment()`);
+  assert.equal(run('added'),undefined);
+  assert.equal(run(`FirebaseStore.students[0].accessMode='FULL';App.addMobileAssessment();added`),'2026-12-21');
+});
+
 test('calendar opens the full assessment editor for the selected date',()=>{
   const html=read('index.html');
   assert.doesNotMatch(html,/quick-assessment|assessment-expand|expandAssessment|addCalendarAssessment|vocabStudyDeadline/);
@@ -154,7 +176,7 @@ test('calendar adds only via plus or a stationary long touch, never via taps, sc
   run(`const handlers={}, opened=[];
     const grid={addEventListener:(name,fn)=>handlers[name]=fn,setPointerCapture(){}};
     const add={dataset:{date:'2026-12-21'},isConnected:true,getClientRects:()=>[{}]};
-    const cell={querySelector:()=>add,closest:selector=>selector==='.calendar-day-cell'?cell:null};
+    const cell={querySelector:selector=>selector==='.assessment-date'?add:null,closest:selector=>selector==='.calendar-day-cell'?cell:null};
     const pill={closest:selector=>selector==='.test-event-pill'?pill:cell};
     const plus={closest:selector=>selector==='.assessment-date'?add:cell};
     const AcademicManager={openAssessmentModal:(id,admin,date)=>opened.push(date)};

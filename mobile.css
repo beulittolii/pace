@@ -1,0 +1,164 @@
+/* Loaded only up to 640px. Keep the desktop dashboard usable if JS is unavailable. */
+#studentDashboardView[data-mobile-tab] {padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+#studentDashboardView[data-mobile-tab] > * {margin-top:0}
+#studentDashboardView[data-mobile-tab=home] :is(#stuContentSchedule,.home-agenda,.home-review),
+#studentDashboardView[data-mobile-tab=schedule] #studentBanner,
+#stuContentSchedule:has(#studentCalendarContainer:not(.hidden)) > div:first-child,
+#studentCalendarContainer.hidden + #mobileAgenda {display:none}
+#studentDashboardView .home-grid {margin:0 0 16px}
+.home-welcome h2 {font-size:24px}
+.home-welcome .home-stats h3 {font:600 14px/1.4 var(--font-family)}
+.home-welcome .home-stats b {font-size:24px}
+#mobileNav:not([hidden]) {
+  position:fixed;inset:auto 0 0;z-index:35;display:grid;grid-template-columns:repeat(4,1fr);
+  padding:9px 14px calc(10px + env(safe-area-inset-bottom));gap:4px;
+  border-top:1px solid var(--pace-line);background:rgb(255 255 255 / 96%);
+}
+#mobileNav button {min-height:44px;font-size:15px;font-weight:600;color:#616169;border-radius:var(--pill)}
+#mobileNav button[aria-pressed=true] {background:#eff8da;color:var(--primary)}
+#mobileNav button:disabled {color:#949499}
+.phone-card {display:block;width:100%;padding:16px;background:white;border-radius:var(--card);margin:0 0 12px}
+.phone-heading {display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:16px;font-weight:600}
+.phone-heading h3 {font:700 20px/1.4 var(--study-title,Paperlogy),var(--display)}
+.phone-heading>span {font-size:13px;padding:6px 10px;border-radius:var(--pill);background:#e2eff1;color:#245663}
+button.phone-heading>span {font-size:22px;color:var(--muted);background:none;padding:0}
+.phone-heading>button {min-height:44px;color:var(--primary);font-size:14px}
+.phone-heading .phone-add {padding:0 14px;background:var(--action);color:var(--action-ink);border-radius:var(--pill)}
+.phone-card p,.phone-card small,.phone-tip {color:var(--muted);font-size:14px;font-weight:400}
+.phone-tip {text-align:center;font-size:13px;margin:0 0 14px}
+.phone-card p {margin-top:10px}
+.mobile-event {display:grid;grid-template-columns:auto minmax(0,1fr) 12px;align-items:center;gap:12px;width:100%;min-height:62px;padding:12px 0;text-align:left;border-top:1px solid #ebebed}
+.mobile-event:last-child {padding-bottom:0}
+.mobile-event:first-of-type {margin-top:10px}
+.mobile-event strong {font-size:16px;overflow-wrap:anywhere;font-weight:600}
+.mobile-event small {display:block;font-size:13px;margin-top:3px}
+.mobile-event span:first-child {padding:10px 6px;min-width:54px;max-width:80px;text-align:center;overflow-wrap:anywhere;border-radius:11px;font-size:13px;font-weight:600}
+.mobile-event .period {color:#245663;background:#e2eff1}
+.mobile-event .exam {color:#234e96;background:#e4efff}
+.mobile-event span:last-child {font-size:22px;color:var(--muted)}
+.phone-week {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:4px -10px;text-align:center}
+.phone-week>span {color:var(--muted);font-size:13px;padding:4px 0}
+.mobile-day {display:grid;place-items:center;align-content:center;width:100%;height:48px;font-size:16px;font-weight:500;gap:2px;touch-action:manipulation}
+.mobile-day span {display:grid;place-items:center;width:34px;height:34px;border-radius:50%}
+.mobile-day[aria-current=date] span {box-shadow:inset 0 0 0 1px var(--primary)}
+.mobile-day[aria-pressed=true] span {color:var(--action-ink);background:var(--action);box-shadow:none;font-weight:700}
+.mobile-day small {display:flex;height:6px;gap:3px}
+.mobile-day i {width:6px;height:6px;border-radius:50%;background:#448592}
+.mobile-day i.dot-test {background:#5989dc}
+#studentCalendarContainer {padding:12px 8px 16px!important;border:0;margin-top:0}
+#studentCalendarContainer>div:first-child {margin:0 4px 10px;gap:2px;flex-wrap:nowrap}
+#studentCalendarContainer>div:first-child button {height:44px;min-width:44px}
+#studentCalendarContainer>div:first-child button i {display:none}
+#studentCalendarContainer>div:first-child button[aria-label]::before {content:'‹';font:24px/1 var(--display)}
+#studentCalendarContainer>div:first-child button[aria-label='다음 달']::before {content:'›'}
+#calendarMonthTitle {white-space:nowrap}
+#calendarDaysGrid {background:none;border:none;gap:0}
+#studentCalendarContainer #calendarDaysGrid .calendar-day-cell {background:transparent;box-shadow:none;min-height:0;padding:0!important;min-width:0}
+#calendarDaysGrid .calendar-day-cell>div {display:none}
+#calendarDaysGrid .other-month .mobile-day {color:#919199}
+#mobileAgenda {margin-top:12px}
+#stuContentSchedule .schedule-legend {display:none}
+
+/* Navigation and account forms */
+html {scroll-padding-block:68px calc(78px + env(safe-area-inset-bottom))}
+body>header.glass-nav>div {height:56px;padding-inline:16px}
+#headerNavActions button {width:auto;height:44px;min-width:44px;padding:0 10px;font-size:13px;gap:0;white-space:normal}
+#headerNavActions button span {display:inline}
+#headerNavActions button i {display:none}
+body>main {min-width:0;width:100%}
+body>footer {padding-block:12px max(16px,env(safe-area-inset-bottom))!important}
+body:has(#studentDashboardView:not(.hidden))>footer {display:none}
+body :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden],[type=file]),select,textarea) {
+  min-width:0;max-width:100%;font-size:16px!important;scroll-margin-block:16px;
+}
+:is(#landingView,#signupView,.pace-password-dialog,.assignment-form,#adminDashboardView,.pace-dialog-body) :is(input:not([type=checkbox],[type=radio],[type=hidden]),select) {min-height:46px}
+#landingView>.glass-card,.signup-card {padding:clamp(16px,5vw,24px)}
+#landingView .pace-remember {display:flex;align-items:center;min-height:44px;margin-block:6px 12px}
+#landingView .pace-signup-link {margin-top:8px;min-height:44px}
+.signup-card :is(.signup-top button,.signup-back-button),.pace-profile-tabs button,.pace-password-dialog button {min-height:44px}
+.pace-profile-tabs {scroll-padding-inline:8px;overscroll-behavior-x:contain}
+.pace-password-dialog {max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+
+/* Schedule list, reports and review */
+#stuContentSchedule>div:first-child>div:first-child {width:100%;max-width:none;padding:4px}
+#stuContentSchedule :is(#viewTabList,#viewTabCalendar) {flex:1;justify-content:center;min-height:44px;font-size:14px;padding-inline:3px;white-space:nowrap}
+#studentListContainer>div:first-child button {min-height:44px;flex:none;font-size:14px}
+#studentTestsListContent .glass-card {padding:14px;overflow-wrap:anywhere}
+#studentTestsListContent button {min-height:44px}
+.grammar-result-page .grammar-result-heading {gap:12px;margin-bottom:16px}
+.grammar-result-heading h1 {font-size:clamp(26px,7vw,34px);line-height:1.22}
+.grammar-result-heading .grammar-result-back {min-height:44px;padding:10px 16px;font-size:14px}
+.grammar-result-panels {grid-template-columns:minmax(0,1fr);gap:12px}
+.grammar-result-panel {min-width:0;min-height:340px;padding:18px;overflow-wrap:anywhere}
+.grammar-result-panel :is(.grammar-result-panel-top,.grammar-result-panel-bottom) {flex-wrap:wrap;gap:8px}
+#paceReportView .report-switch button {font-size:14px}
+#paceReportView :is(.pace-panel-top,.grammar-result-eyebrow) {font-size:11px}
+#weeklyReviewView {padding:0}
+.weekly-review-question {padding:16px;border-radius:var(--card)}
+.weekly-review-question h2 {margin:12px 0 18px;line-height:1.35}
+.weekly-review-choice {min-height:48px;padding:12px;gap:10px;overflow-wrap:anywhere}
+.weekly-review-exclusion-options label {min-height:44px}
+
+/* Exams and study tools */
+:is(#vocabTestView,#practiceTestView,#textMemorizePaperView)>div:first-child>button span {display:inline}
+:is(#vocabTestView,#practiceTestView)>div:first-child {padding:12px;gap:10px}
+:is(#vocabTestView,#practiceTestView,#grammarTestView,#weeklyReviewView) button,
+:is(.pp-top,.pp-tabs,.pp-board-head,.study-modes,.study-footer,.study-actions) button,.study-reveal {min-height:44px}
+:is(#vocabTestView,#practiceTestView,#grammarTestView)>div+div,#vocabTestContent .space-y-6>*+* {margin-top:14px}
+#vocabTestContent .glass-card,#practiceTestContent .glass-card,.grammar-paper {padding:16px;min-width:0;overflow-wrap:anywhere}
+#vocabTestContent .glass-card>.inline-flex {min-width:0;max-width:100%;padding:12px;gap:8px}
+#vocabTestContent .glass-card .text-3xl {min-width:0;font-size:clamp(22px,6.5vw,30px)}
+#vocabTestContent .vocab-choice-btn {padding:10px 12px;min-height:50px;font-size:16px;line-height:1.45}
+#vocabTestContent .grid:has(.vocab-choice-btn) {gap:8px;grid-template-columns:minmax(0,1fr)}
+.grammar-paper h1 {font-size:26px;line-height:1.35}
+.grammar-paper .grammar-blank {min-height:40px;max-width:100%}
+.study-word {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;overflow-wrap:anywhere}
+.study-heading button,.study-audio {width:44px;height:44px;flex-shrink:0}
+.study-flip {min-height:clamp(150px,30dvh,250px);overflow-wrap:anywhere}
+.study-actions {flex-wrap:wrap}
+.study-actions button {font-size:14px;min-width:0}
+
+/* Dialogs: keep headers and actions accessible while the body scrolls. */
+body>div.fixed[id$='Modal'] {padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
+body>div.fixed[id$='Modal']>:is(.modal-content,.glass-card,.pace-dialog-shell) {
+  max-height:calc(100dvh - 8px - max(8px,env(safe-area-inset-bottom)))!important;min-width:0;
+}
+.test-split,.pace-dialog-body,.assignment-form {min-height:0;overscroll-behavior:contain;scroll-padding:14px}
+.test-split :is(.test-rail,.test-work) {padding-inline:16px}
+.test-split .test-rail h3 {font-size:23px;overflow-wrap:anywhere}
+.test-heading>button,.pace-dialog-heading>button {width:44px;min-height:44px;flex-shrink:0}
+.pace-dialog .pace-dialog-footer {padding:12px 16px!important;gap:8px;flex-wrap:wrap}
+.pace-dialog-footer button,.test-work button,.test-rail button,.assessment-detail button,.grammar-button {min-height:44px}
+.pace-dialog-footer button {max-width:100%;white-space:normal}
+#assessmentPdfArea {padding:12px}
+.assessment-pdf-actions {gap:6px;max-width:100%}
+#assessmentPdfArea button {padding-inline:12px;font-size:14px}
+.assessment-detail .pace-assess-steps button {padding-inline:4px;font-size:14px;word-break:keep-all}
+.assessment-detail #detailMultiSessionsList>div {grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:6px}
+.test-row,.grammar-result-row {overflow-wrap:anywhere}
+
+/* Administration */
+#adminDashboardView {min-width:0;margin-top:0}
+#adminDashboardView>*+*,#adminDashboardView [id^=adminTabContent]>*+* {margin-top:14px}
+#adminDashboardView .admin-banner {padding:16px;gap:10px}
+.admin-banner>div:first-child>div:first-child,.admin-banner>div:last-child {display:none}
+#adminDashboardView .admin-banner p {line-height:1.55;margin-top:8px}
+#adminDashboardView .admin-tabs button {font-size:14px;line-height:1.35;gap:4px}
+#adminDashboardView button,#adminDashboardView #adminTestsTableBody button {min-height:44px}
+#adminDashboardView .glass-card {min-width:0;overflow-wrap:anywhere}
+#adminStudentPills {max-width:100%;padding-bottom:2px;scroll-snap-type:x proximity}
+#adminStudentPills button {scroll-snap-align:start}
+#adminDashboardView .admin-exam-actions {gap:6px}
+:is(#adminDashboardView,#paceReportView,.modal-content) .overflow-x-auto {max-width:100%;overscroll-behavior-inline:contain;scroll-padding-inline:12px}
+:is(#adminDashboardView,#paceReportView) table {font-size:13px;line-height:1.5}
+@media(max-width:360px) {
+  body>main {padding:12px!important}
+  #headerNavActions button {padding-inline:8px;font-size:12px}
+  #adminDashboardView .admin-tabs button {font-size:13px}
+  .phone-card {padding:14px}
+  .phone-heading h3 {font-size:18px}
+  .phone-heading .phone-add {padding-inline:10px}
+  .phone-card small {font-size:13px}
+  .test-row,.grammar-result-row {column-gap:6px}
+  #wrapAssessScheduleSingle {grid-template-columns:minmax(0,1fr)}
+}

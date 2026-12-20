@@ -11,7 +11,7 @@ let browser;
 const server = http.createServer((req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
   if (pathname === '/') { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')); }
-  else if (['/style.css', '/pace.css', '/apple.css', '/auth.css', '/passage-paper.css', '/pace-study.svg', '/pace-symbol.svg', '/pace-wordmark.svg'].includes(pathname)) {
+  else if (['/style.css', '/pace.css', '/apple.css', '/mobile.css', '/auth.css', '/passage-paper.css', '/pace-study.svg', '/pace-symbol.svg', '/pace-wordmark.svg'].includes(pathname)) {
     res.setHeader('Content-Type', pathname.endsWith('.css') ? 'text/css' : 'image/svg+xml');
     res.end(fs.readFileSync(path.join(root, pathname.slice(1))));
   } else if (['/paperlogy-7-bold.woff2', '/paperlogy-9-black.woff2', '/barlow-condensed-800-italic.woff2'].includes(pathname)) {
@@ -38,6 +38,7 @@ const server = http.createServer((req, res) => {
   for (const file of ['weekly_review_logic.js', 'grammar_data.js', 'grammar_paper.js', 'data.js', 'grammar_store.js', 'weekly_review_store.js', 'app.js', 'grammar.js', 'weekly_review.js']) await page.addScriptTag({ content: fs.readFileSync(path.join(root, file), 'utf8') });
   await page.addScriptTag({ content: inline.find(code => code.includes('const AcademicManager =')) });
   await page.addScriptTag({ content: fs.readFileSync(path.join(root, 'pace.js'), 'utf8') });
+  await page.addScriptTag({ content: fs.readFileSync(path.join(root, 'mobile.js'), 'utf8') });
   await page.addScriptTag({ content: fs.readFileSync(path.join(root, 'passage-paper.js'), 'utf8') });
   await page.evaluate(() => {
     AppData.queueWeeklyReviews = () => {};
@@ -241,9 +242,16 @@ const server = http.createServer((req, res) => {
     await page.locator('.pace-home-panels').waitFor();
     assert.equal(await page.locator('#paceReportView').isVisible(), false);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    if (width <= 760) {
+    if (width <= 640) {
       const summary = await page.locator('.home-welcome').boundingBox();
-      assert.ok((await page.locator('.home-agenda').boundingBox()).y >= summary.y + summary.height);
+      assert.ok((await page.locator('#mobileHome').boundingBox()).y >= summary.y + summary.height);
+      assert.equal(await page.locator('#mobileNav button').count(),4);
+      await page.locator('#mobileNav').getByText('일정',{exact:true}).click();
+      await page.locator('#calendarDaysGrid .mobile-day[aria-current=date]').click();
+      assert.ok(await page.locator('#mobileAgenda .phone-add').isVisible());
+      assert.ok(await page.locator('#academicAssessmentModal').isHidden());
+      await page.locator('#mobileNav').getByText('홈',{exact:true}).click();
+      assert.equal(await page.locator('#mobileAgenda .mobile-event').count(),0);
     }
     await page.screenshot({ path: `/private/tmp/pace-production-home-${width}.png`, fullPage: true });
     await page.getByRole('button', { name: '나의 성적 살펴보기' }).click();

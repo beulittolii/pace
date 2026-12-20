@@ -65,7 +65,8 @@
   </script>
 <link rel="stylesheet" href="auth.css?v=20261219_classic">
 <link rel="stylesheet" href="passage-paper.css?v=20261219_lime">
-<link rel="stylesheet" href="apple.css?v=18">
+<link rel="stylesheet" href="apple.css?v=20">
+<link rel="stylesheet" href="mobile.css?v=1" media="(max-width: 640px)">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
@@ -171,6 +172,13 @@
           <!-- Rendered by JS -->
         </div>
 
+      <div id="mobileHome" hidden></div>
+      <nav id="mobileNav" aria-label="학생 메뉴" hidden>
+        <button type="button" onclick="App.mobileTab('home')">홈</button>
+        <button type="button" onclick="App.mobileTab('schedule')">일정</button>
+        <button type="button" onclick="App.openPaceReview()">복습</button>
+        <button type="button" aria-label="나의 성적 살펴보기" onclick="App.showPaceLearningReport()">성적</button>
+      </nav>
       <!-- 학습 일정 -->
       <div id="stuContentSchedule" class="space-y-6">
         <!-- View Selector (Calendar vs List) -->
@@ -199,11 +207,11 @@
           <!-- Calendar Header (Month Nav) -->
           <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
             <div class="flex items-center space-x-2">
-              <button onclick="App.prevMonth()" class="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600 transition">
+              <button aria-label="이전 달" onclick="App.prevMonth()" class="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600 transition">
                 <i class="fa-solid fa-chevron-left text-xs"></i>
               </button>
               <h3 class="text-lg sm:text-xl font-bold text-slate-900 px-2" id="calendarMonthTitle">2026년 8월</h3>
-              <button onclick="App.nextMonth()" class="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600 transition">
+              <button aria-label="다음 달" onclick="App.nextMonth()" class="w-9 h-9 rounded-xl border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600 transition">
                 <i class="fa-solid fa-chevron-right text-xs"></i>
               </button>
             </div>
@@ -234,6 +242,7 @@
 
         </div>
 
+        <div id="mobileAgenda" hidden></div>
         <!-- Tab Content 2: List View -->
         <div id="studentListContainer" class="hidden space-y-4">
           <!-- List Filter Buttons -->
@@ -1064,7 +1073,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v3.0.0</p>
+      <p>v3.0.1</p>
     </div>
   </footer>
 
@@ -3566,7 +3575,7 @@
 <script src="weekly_review_store.js?v=20261109_delete01"></script>
 <script src="writing-progress.js?v=20261217_writing"></script>
 <script src="passage-paper.js?v=20261219_lime"></script>
-<script src="app.js?v=20261220_press"></script>
+<script src="app.js?v=20261221_mobile"></script>
 <script src="grammar.js?v=20261219_classic"></script>
 
 <script src="weekly_review.js?v=20261219_classic"></script>
@@ -9738,7 +9747,8 @@ document.addEventListener('DOMContentLoaded', () => {
   AcademicManager.hookIntoApp(); // Auth starts private data synchronization after sign-in.
 });
 </script>
-<script src="pace.js?v=20261220_profile"></script>
+<script src="pace.js?v=20261221_mobile"></script>
+<script src="mobile.js?v=1"></script>
 <script src="assessment-pdf-config.js?v=20261122_01"></script>
 <script src="assessment-pdf.js?v=20261122_01"></script>
 <script src="auth.js?v=20261220_profile"></script>

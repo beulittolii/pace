@@ -11,6 +11,11 @@ Object.assign(App, {
     return (current.length ? current : reviews.filter(test => test.date <= this.getTodayDateString()))
       .sort((a, b) => Number(Boolean(a.isPreview)) - Number(Boolean(b.isPreview)) || String(b.date).localeCompare(String(a.date)))[0] || null;
   },
+  paceReviewLabel(review) {
+    if (!review) return '아직 배정된 복습이 없어요';
+    if (AppData.getWeeklyReviewResult(review.id)?.completed || ['NO_ERRORS', 'EXCLUDED'].includes(review.reviewStage)) return '복습 결과 확인하기';
+    return review.reviewStage === 'LOCKED' ? '복습 준비 현황 보기' : '주간 복습 시작하기';
+  },
   renderPaceHome() {
     const student = this.paceStudent(), banner = document.getElementById('studentBanner');
     if (!student || !banner) return;
@@ -20,8 +25,7 @@ Object.assign(App, {
     const regular = tests.filter(test => test.type !== 'GRAMMAR');
     const total = regular.length + grammar.total;
     const done = regular.filter(test => test.status === 'PASS' || test.retestStatus === 'RETEST_PASS' || (test.type === 'PRACTICE' && test.practiceResult)).length + grammar.passed;
-    const finished = review && (AppData.getWeeklyReviewResult(review.id)?.completed || ['NO_ERRORS', 'EXCLUDED'].includes(review.reviewStage));
-    const reviewLabel = !review ? '아직 배정된 복습이 없어요' : finished ? '복습 결과 확인하기' : review.reviewStage === 'LOCKED' ? '복습 준비 현황 보기' : '주간 복습 시작하기';
+    const reviewLabel = this.paceReviewLabel(review);
     const university = (AcademicManager.getTargetUnivs()[student.id] || []).find(item => item.rank === 1);
     const universityGoal = university?.name ? `${university.name}${university.major ? ' · ' + university.major : ''}` : '';
     const today = this.getTodayDateString();
@@ -59,6 +63,7 @@ Object.assign(App, {
       const button = event.target.closest('[data-task]');
       if (button) this.openTestDetailModal(agenda[button.dataset.task].id);
     };
+    this.renderMobileSchedule?.();
   },
   openPaceReview() {
     const student = this.paceStudent();
