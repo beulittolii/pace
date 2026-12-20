@@ -118,7 +118,9 @@ const server = http.createServer((req, res) => {
   assert.ok(await dateButton.isVisible());
   const selectedDate = await dateButton.getAttribute('data-date');
   await page.evaluate(()=>{AcademicManager.saveAssessments = items => {window.savedItem=items.at(-1)};});
-  await dateButton.click();
+  // Click the blank center, not the day number. The target must survive :active.
+  await page.locator('.calendar-day-cell:not(.today,.other-month)').first().click();
+  assert.ok(await page.locator('#academicAssessmentModal').isVisible());
   assert.equal(await page.locator('#formAssessDate').inputValue(), selectedDate);
   assert.ok(await page.locator('#formAssessPeriod').isHidden());
   await page.locator('#formAssessTitle').fill('발표');

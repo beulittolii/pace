@@ -872,7 +872,8 @@ const App = {
       <div class="${cellClass}">
         <div class="flex items-center justify-between mb-1">
           <span class="text-xs sm:text-sm font-bold ${isToday ? 'text-indigo-600' : isOtherMonth ? 'text-slate-300' : 'text-slate-700'}">
-            ${this.isCalendarOnlyStudent() ? dayNum : `<button type="button" class="assessment-date" data-date="${dateStr}" aria-label="${dateStr} 수행평가 등록" onclick="AcademicManager.openAssessmentModal(null, false, this.dataset.date)">${dayNum}</button>`}
+            ${dayNum}
+            ${this.isCalendarOnlyStudent() ? '' : `<button type="button" class="assessment-date" data-date="${dateStr}" aria-label="${dateStr} 수행평가 등록" onclick="AcademicManager.openAssessmentModal(null, false, this.dataset.date)"></button>`}
           </span>
           ${isToday ? '<span class="text-[10px] font-black text-indigo-600 uppercase">Today</span>' : ''}
         </div>

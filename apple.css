@@ -239,7 +239,7 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
 }
 #academicAssessmentModal .pace-dialog-footer button[type=submit],.pace-assess-score button,.pace-assess-steps [aria-pressed=true],body button.bg-indigo-600,body button.bg-brand-600 {background:var(--action)!important;color:var(--action-ink)!important;border-radius:var(--pill)}
 @media (prefers-reduced-motion:no-preference) {
-  button:not(:disabled):active {scale:.95}
+  button:not(:disabled,.assessment-date):active {scale:.95}
   #landingView button,.signup-card button {transition:scale .15s,background-color .2s}
 }
 @media (max-width:760px) {
@@ -343,8 +343,9 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
 #studentCalendarContainer>div:first-child button {background:var(--pace-paper);border:0;color:var(--primary)}
 #calendarMonthTitle {font-family:Paperlogy,var(--display);font-weight:700}
 .calendar-day-cell:has(.assessment-date) {position:relative;isolation:isolate}
-.calendar-day-cell .assessment-date {font:inherit;color:inherit;border:0;background:none;padding:0;min-height:0}
-.assessment-date::before {content:'';position:absolute;inset:0;cursor:pointer}
+/* Keep the blank area clickable throughout the press, underneath existing events. */
+.calendar-day-cell .assessment-date {position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation}
+.calendar-day-cell .assessment-date:focus-visible {outline-offset:-3px}
 .assessment-date:is(:hover,:focus-visible)::after {content:'+';position:absolute;right:6px;bottom:4px;color:var(--primary);font-size:18px}
 .calendar-day-cell:has(.assessment-date)>div:nth-child(2) {position:relative;pointer-events:none}
 .calendar-day-cell:has(.assessment-date)>div:nth-child(2)>* {pointer-events:auto}
