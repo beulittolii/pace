@@ -111,21 +111,35 @@ const server = http.createServer((req, res) => {
   assert.equal(await page.evaluate(() => typeof AcademicManager.getNotices), 'undefined');
   assert.equal(await page.locator('#homeGradeCard').count(),0);
   const grades = page.locator('#reportSchool');
-  for (const [tab,content] of [['#viewTabList','#studentListContainer'],['#viewTabCalendar','#studentCalendarContainer']]) {
-    await page.locator(tab).click();
-    assert.ok(await page.evaluate(id => document.querySelector('#addCalendarAssessment').getBoundingClientRect().top >= document.querySelector(id).getBoundingClientRect().bottom,content));
-  }
-  assert.ok(await page.evaluate(()=>Math.abs(document.querySelector('.schedule-legend').getBoundingClientRect().right-document.querySelector('#stuContentSchedule').getBoundingClientRect().right)<2));
+  await page.locator('#viewTabList').click();
   assert.ok(await page.locator('#addCalendarAssessment').isVisible());
-  await page.locator('#addCalendarAssessment').click();
-  assert.ok(await page.locator('#academicAssessmentModal').isVisible());
+  await page.locator('#viewTabCalendar').click();
+  assert.ok(await page.evaluate(()=>Math.abs(document.querySelector('.schedule-legend').getBoundingClientRect().right-document.querySelector('#stuContentSchedule').getBoundingClientRect().right)<2));
+  const dateButton = page.locator('.calendar-day-cell:not(.today,.other-month) .assessment-date').first();
+  assert.ok(await dateButton.isVisible());
+  const selectedDate = await dateButton.getAttribute('data-date');
+  await page.evaluate(()=>{AcademicManager.saveAssessments = items => {window.savedItem=items.at(-1)};});
+  await dateButton.click();
+  assert.equal(await page.locator('#formAssessDate').inputValue(), selectedDate);
+  assert.ok(await page.locator('#formAssessPeriod').isHidden());
+  await page.locator('#formAssessTitle').fill('발표');
+  await page.locator('#academicAssessmentModal button[type=submit]').click();
+  assert.deepEqual(await page.evaluate(()=>[savedItem.dueDate,savedItem.title,!!savedItem.subject,savedItem.studentScore]),[selectedDate,'발표',true,null]);
+  await page.setViewportSize({width:390,height:850});
+  await dateButton.click();
+  await page.locator('#formAssessTitle').fill('독서');
+  await page.getByRole('button',{name:'상세 설정',exact:true}).click();
+  assert.ok(await page.locator('#formAssessPeriod').isVisible());
+  assert.equal(await page.locator('#formAssessTitle').inputValue(),'독서');
   await page.evaluate(() => AcademicManager.closeAssessmentModal());
+  await page.setViewportSize({width:1440,height:1050});
   await page.evaluate(() => {
     AcademicManager.getAssessments = () => [{id:'calendar-assessment',studentId:501,subject:'국어',title:'독서 토론',status:'준비 전',dueDate:App.getTodayDateString(),ratio:20,maxScore:100}];
     App.renderCalendar();
   });
   await page.locator('#studentCalendarContainer .calendar-assessment-pill').first().click({timeout:3000});
   assert.equal(await page.locator('#detailAssessTitle').innerText(), '독서 토론');
+  assert.ok(await page.locator('#academicAssessmentModal').isHidden());
   await page.getByRole('button',{name:'수행평가 상세 닫기'}).click();
   await page.evaluate(() => {
     AcademicManager.getSchoolGrades = () => [{studentId:501,term:'1-2',subjects:[
@@ -235,6 +249,7 @@ const server = http.createServer((req, res) => {
   assert.equal(await page.locator('.pace-home-panels').isVisible(), true, 'English-only students see review and scores');
   assert.ok(await grades.isHidden());
   assert.ok(await page.locator('#addCalendarAssessment').isHidden());
+  assert.equal(await page.locator('.assessment-date').count(),0);
   assert.equal(await page.locator('#studentSidebar').isVisible(), false);
   await page.getByRole('button', { name: '나의 성적 살펴보기' }).click();
   assert.equal(await page.locator('#paceReportView').isVisible(), true);

@@ -344,6 +344,22 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
 #stuContentSchedule :is(#viewTabList,#viewTabCalendar),#studentCalendarContainer>div:first-child button {border-radius:var(--pill)}
 #studentCalendarContainer>div:first-child button {background:var(--pace-paper);border:0;color:var(--primary)}
 #calendarMonthTitle {font-family:Paperlogy,var(--display);font-weight:700}
+.calendar-day-cell:has(.assessment-date) {position:relative;isolation:isolate}
+.calendar-day-cell .assessment-date {font:inherit;color:inherit;border:0;background:none;padding:0;min-height:0}
+.assessment-date::before {content:'';position:absolute;inset:0;cursor:pointer}
+.assessment-date:is(:hover,:focus-visible)::after {content:'+';position:absolute;right:6px;bottom:4px;color:var(--primary);font-size:18px}
+.calendar-day-cell:has(.assessment-date)>div:nth-child(2) {position:relative;pointer-events:none}
+.calendar-day-cell:has(.assessment-date)>div:nth-child(2)>* {pointer-events:auto}
+#academicAssessmentModal .assessment-expand {display:none}
+#academicAssessmentModal.quick-assessment>.pace-dialog-shell {max-width:470px}
+#academicAssessmentModal.quick-assessment .test-heading {display:flex;justify-content:space-between;align-items:center;background:white;padding:18px 20px 0}
+#academicAssessmentModal.quick-assessment .test-heading h3 {padding:0;color:var(--pace-ink);font-size:18px}
+#academicAssessmentModal.quick-assessment .test-heading button {margin:0}
+#academicAssessmentModal.quick-assessment .test-split,#academicAssessmentModal.quick-assessment div.quick-fields {display:block;overflow:auto}
+#academicAssessmentModal.quick-assessment .test-work {padding:18px 20px}
+#academicAssessmentModal.quick-assessment :is(.test-rail,.test-work>:not(.quick-fields),.quick-fields>div+div,#formAssessSubjectNotice) {display:none!important}
+#academicAssessmentModal.quick-assessment .assessment-expand {display:flex;width:100%;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;min-height:44px;font-size:14px;color:var(--primary);font-weight:600}
+.assessment-expand span {font-size:12px;color:var(--muted);font-weight:400}
 #studentCalendarContainer button[onclick='App.goToToday()'] {background:var(--action);color:var(--action-ink)}
 #studentCalendarContainer>div:first-child button:hover {background:var(--action-hover);color:var(--action-ink)}
 #studentCalendarContainer .calendar-day-cell.today {background:var(--tint);box-shadow:inset 0 0 0 2px var(--action);opacity:1}

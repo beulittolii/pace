@@ -65,7 +65,7 @@
   </script>
 <link rel="stylesheet" href="auth.css?v=20261219_classic">
 <link rel="stylesheet" href="passage-paper.css?v=20261219_lime">
-<link rel="stylesheet" href="apple.css?v=13">
+<link rel="stylesheet" href="apple.css?v=14">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
@@ -256,8 +256,8 @@
           <div class="space-y-3" id="studentTestsListContent">
             <!-- Populated by JS -->
           </div>
+          <button type="button" id="addCalendarAssessment" hidden onclick="AcademicManager.openAssessmentModal()"><span aria-hidden="true">＋</span> 수행평가 등록</button>
         </div>
-        <button type="button" id="addCalendarAssessment" hidden onclick="AcademicManager.openAssessmentModal()"><span aria-hidden="true">＋</span> 수행평가 등록</button>
       </div>
 
       <!-- ================= 2. TAB: 지필고사 시험범위 & 공부현황 ================= -->
@@ -1065,7 +1065,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v2.1.55</p>
+      <p>v2.1.56</p>
     </div>
   </footer>
 
@@ -2028,11 +2028,10 @@
 
         <div id="formAssessStudentSelfNotice" class="hidden">학생　<strong id="formAssessStudentSelfName"></strong></div>
 
-        <!-- 과목 & 내신 연계 -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="quick-fields grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="block text-xs font-bold text-slate-700">과목 <span class="text-rose-500">*</span></label>
+              <label for="formAssessSubject" class="block text-xs font-bold text-slate-700">과목 <span class="text-rose-500">*</span></label>
               <span id="formAssessSubjectNotice" class="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 hidden">[1학년 2학기] 내신 과목 연동</span>
             </div>
             <select id="formAssessSubject" onchange="AcademicManager.onAssessSubjectChange(this.value)" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 focus:ring-2 focus:ring-emerald-500" required>
@@ -2059,9 +2058,9 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="quick-fields grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-2">
-            <label class="block text-xs font-bold text-slate-700 mb-1">과제명 <span class="text-rose-500">*</span></label>
+            <label for="formAssessTitle" class="block text-xs font-bold text-slate-700 mb-1">평가명 <span class="text-rose-500">*</span></label>
             <input type="text" id="formAssessTitle" placeholder="예: 현대시 심층 비평문 작성 및 구술 평가" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 font-medium" required />
           </div>
           <div>
@@ -2074,6 +2073,7 @@
           </div>
         </div>
 
+        <button class="quick-fields assessment-expand" type="button" aria-label="상세 설정" onclick="AcademicManager.expandAssessment()">상세 설정 <span>1교시 · 100점 만점 · 반영 20%　›</span></button>
         <!-- 진행 상태 (사용자 피드백 3단계 반영: 준비 전, 준비 후, 응시 후) -->
         <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-2">
           <label class="block text-xs font-bold text-emerald-950">진행 상태 선택 <span class="text-rose-500">*</span></label>
@@ -3618,7 +3618,7 @@
 <script src="weekly_review_store.js?v=20261109_delete01"></script>
 <script src="writing-progress.js?v=20261217_writing"></script>
 <script src="passage-paper.js?v=20261219_lime"></script>
-<script src="app.js?v=20261219_report"></script>
+<script src="app.js?v=20261220_calendar"></script>
 <script src="grammar.js?v=20261219_classic"></script>
 
 <script src="weekly_review.js?v=20261219_classic"></script>
@@ -6819,9 +6819,17 @@ const AcademicManager = {
     this.notify(`[${subject}] 지필고사 시험범위(${this.draftScopeSections.reduce((acc, s) => acc + (s.items || []).length, 0)}개 문항)가 안전하게 저장되었습니다.`, 'success');
   },
 
-  openAssessmentModal(id = null, isAdmin = false) {
+  expandAssessment() {
+    document.getElementById('academicAssessmentModal').classList.remove('quick-assessment');
+    document.getElementById('assessModalTitle').textContent = '수행평가 등록';
+    document.getElementById('formAssessDate').focus();
+  },
+
+  openAssessmentModal(id = null, isAdmin = false, date = null) {
     const modal = document.getElementById('academicAssessmentModal');
-    if (!modal) return;
+    if (!modal || App.isCalendarOnlyStudent()) return;
+    const quick = Boolean(date && !id && !isAdmin);
+    modal.classList.toggle('quick-assessment', quick);
 
     const currentStudentId = isAdmin 
       ? (App.state.adminSelectedStudentId || (typeof AppData !== 'undefined' && AppData.getStudents()[0] ? AppData.getStudents()[0].id : 1))
@@ -6899,12 +6907,12 @@ const AcademicManager = {
         }
       }
     } else {
-      document.getElementById('assessModalTitle').textContent = '수행평가 등록';
+      document.getElementById('assessModalTitle').textContent = quick ? `${date.replaceAll('-', '. ')} · 수행평가` : '수행평가 등록';
       this.populateAssessmentSubjects(currentStudentId, null, activeTerm);
       document.getElementById('formAssessTitle').value = '';
       const teacherEl = document.getElementById('formAssessTeacher');
       if (teacherEl) teacherEl.value = '';
-      document.getElementById('formAssessDate').value = this.getTodayDateString();
+      document.getElementById('formAssessDate').value = date || this.getTodayDateString();
       document.getElementById('formAssessTime').value = '23:59';
       this.setFormPeriodValue('1교시');
       document.getElementById('formAssessMaxScore').value = 100;
@@ -6914,7 +6922,7 @@ const AcademicManager = {
       document.getElementById('formAssessNote').value = '';
 
       const linkSelect = document.getElementById('formAssessLinkType');
-      if (linkSelect) linkSelect.value = 'assess1';
+      if (linkSelect && !quick) linkSelect.value = 'assess1';
 
       const radios = document.getElementsByName('formAssessStatus');
       radios.forEach(r => { r.checked = (r.value === '준비 전'); });
@@ -6927,6 +6935,7 @@ const AcademicManager = {
 
     modal.classList.remove('hidden');
     modal.querySelectorAll('.test-split, .test-rail, .test-work').forEach(panel => { panel.scrollTop = 0; });
+    if (quick) document.getElementById('formAssessSubject').focus();
     const content = modal.querySelector('.modal-content');
     if (content) {
       content.classList.remove('opacity-0', 'scale-95');
@@ -6941,6 +6950,7 @@ const AcademicManager = {
 
   handleSaveAssessment(event) {
     if (event) event.preventDefault();
+    if (App.isCalendarOnlyStudent()) return;
 
     const id = document.getElementById('formAssessId').value;
     let studentId = Number(document.getElementById('formAssessStudentId').value);
