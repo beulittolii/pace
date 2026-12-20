@@ -97,18 +97,18 @@ service cloud.firestore {
     match /students/{id} {
       allow get: if admin() || (signedIn() && !exists(/databases/$(database)/documents/students/$(id))) || own(resource.data.id);
       allow list: if admin() || own(resource.data.id);
-      allow create: if admin() || (signedIn() && !member()
+      allow create: if (admin() && !('target' in request.resource.data)) || (signedIn() && !member()
         && request.resource.data.keys().hasOnly(['id','name','target','accessMode','accountUid','newAccount'])
+        && request.resource.data.get('target', '') == ''
         && request.resource.data.id is int && string(request.resource.data.id) == id
         && request.resource.data.id >= 1000000000000
         && request.resource.data.accountUid == request.auth.uid
-        && request.resource.data.newAccount == true && request.resource.data.target == '' && request.resource.data.accessMode == 'FULL'
+        && request.resource.data.newAccount == true && request.resource.data.accessMode == 'FULL'
         && request.resource.data.name == accountAfter().name && accountAfter().studentId == request.resource.data.id
         && validRedemption(accountAfter().inviteCode));
-      allow update: if admin() || (linkedWritable(resource.data.id)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['target','examMode'])
-        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['target'])
-          || (request.resource.data.target is string && request.resource.data.target.size() <= 200))
+      allow update: if (admin() && (!('target' in request.resource.data)
+          || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['target']))) || (linkedWritable(resource.data.id)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['examMode'])
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['examMode'])
           || request.resource.data.examMode in ['classic','motion']));
       allow delete: if admin();

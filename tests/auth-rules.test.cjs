@@ -65,10 +65,27 @@ test('writing transactions combine devices, honor descriptive scope and reset on
  await f.updateDoc(f.doc(teacher,'students',String(id)),{accessMode:'CALENDAR_ONLY'});
  assert.equal((await store.sync(updated,{id:scope[0],round:0})).done.length,1);
 });
+test('older signup can send an empty target but cannot populate it or restore it later',async()=>{
+ const {auth,db}=engine('legacy');
+ let target='old';
+ auth.raw={...f,runTransaction:(database,fn)=>f.runTransaction(database,tx=>fn({
+   get:ref=>tx.get(ref),update:(ref,data)=>tx.update(ref,data),
+   set:(ref,data)=>tx.set(ref,ref.parent.id==='students'?{...data,target}:data)
+ }))};
+ await assertFails(auth.redeem('AB12CD'));
+ target='';
+ await assertSucceeds(auth.redeem('AB12CD'));
+ const id=(await f.getDoc(f.doc(db,'members','legacy'))).data().studentId;
+ const admin=f.doc(engine('teacher').db,'students',String(id));
+ await assertSucceeds(f.updateDoc(admin,{target:f.deleteField()}));
+ await assertFails(f.updateDoc(admin,{target:'new'}));
+ await assertFails(f.updateDoc(f.doc(db,'students',String(id)),{target:'new'}));
+});
 test('actual redemption writes one member/profile and consumes the invitation',async()=>{
  const {auth,db}=engine('student1');await auth.redeem('AB12CD');
  const member=(await f.getDoc(f.doc(db,'members','student1'))).data();
  assert.equal(member.inviteCode,'AB12CD');assert.equal((await f.getDoc(f.doc(db,'students',String(member.studentId)))).data().accountUid,'student1');
+ assert.equal('target' in (await f.getDoc(f.doc(db,'students',String(member.studentId)))).data(),false);
  assert.equal((await f.getDoc(f.doc(db,'invites','AB12CD'))).data().status,'used');
  await auth.redeem('AB12CD'); // retry after response loss
  assert.equal((await f.getDoc(f.doc(db,'members','student1'))).data().studentId,member.studentId);
@@ -154,11 +171,11 @@ async function calendarStudent() {
   return {auth,db,id,schedule};
 }
 
-test('students can edit only their own bounded learning goal, including calendar-only accounts',async()=>{
+test('students cannot restore learning goals, including calendar-only accounts',async()=>{
  const {db,id}=await calendarStudent(),ref=f.doc(db,'students',String(id));
- await assertSucceeds(f.updateDoc(ref,{target:'매일 단어 30개 외우기'}));
- await assertSucceeds(f.updateDoc(ref,{target:'a'.repeat(200)}));
- await assertSucceeds(f.updateDoc(ref,{target:''}));
+ await assertFails(f.updateDoc(ref,{target:'매일 단어 30개 외우기'}));
+ await assertFails(f.updateDoc(ref,{target:''}));
+ await env.withSecurityRulesDisabled(c=>f.updateDoc(f.doc(c.firestore(),'students',String(id)),{target:'legacy'}));
  for(const patch of [{target:'a'.repeat(201)},{target:42},{target:null},{target:f.deleteField()},{target:'목표',name:'변경'},{accountUid:'other'},{id:42},{accessMode:'FULL'}]) await assertFails(f.updateDoc(ref,patch));
  await env.withSecurityRulesDisabled(c=>f.setDoc(f.doc(c.firestore(),'students','42'),{id:42,target:'다른 학생',accountUid:'other'}));
  await assertFails(f.updateDoc(f.doc(db,'students','42'),{target:'수정'}));
@@ -173,7 +190,7 @@ test('linked students may save only supported shared exam modes on their own pro
  const {db,id}=await calendarStudent(),ref=f.doc(db,'students',String(id));
  await assertSucceeds(f.updateDoc(ref,{examMode:'classic'}));
  await assertSucceeds(f.updateDoc(ref,{examMode:'motion'}));
- await assertSucceeds(f.updateDoc(ref,{target:'유지되는 목표'}));
+ await assertFails(f.updateDoc(ref,{target:'유지되는 목표'}));
  for(const patch of [{examMode:'other'},{examMode:null},{examMode:3},{examMode:f.deleteField()},{examMode:'classic',accessMode:'FULL'},{examMode:'motion',accountUid:'other'},{examMode:'motion',score:100}]) await assertFails(f.updateDoc(ref,patch));
  await env.withSecurityRulesDisabled(c=>f.setDoc(f.doc(c.firestore(),'students','42'),{id:42,accountUid:'other',target:''}));
  await assertFails(f.updateDoc(f.doc(db,'students','42'),{examMode:'motion'}));

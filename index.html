@@ -65,7 +65,7 @@
   </script>
 <link rel="stylesheet" href="auth.css?v=20261219_classic">
 <link rel="stylesheet" href="passage-paper.css?v=20261219_lime">
-<link rel="stylesheet" href="apple.css?v=14">
+<link rel="stylesheet" href="apple.css?v=15">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
@@ -487,7 +487,7 @@
         <div class="glass-card rounded-2xl p-6">
           <div class="mb-4">
             <h3 class="text-base font-bold text-slate-900">학생 계정 및 프로필 관리</h3>
-            <p class="text-xs text-slate-500 mt-1">초대 코드 발급, 가입 회원 연결, 학생 이름과 학습 목표를 관리합니다.</p>
+            <p class="text-xs text-slate-500 mt-1">초대 코드 발급, 가입 회원 연결, 학생 이름과 사용 권한을 관리합니다.</p>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="adminStudentsEditGrid">
             <!-- Populated by JS -->
@@ -1065,7 +1065,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v2.1.56</p>
+      <p>v2.1.57</p>
     </div>
   </footer>
 
@@ -3031,22 +3031,13 @@
     </div>
   </div>
 
-  <dialog id="passwordSettingsDialog" class="pace-password-dialog" aria-labelledby="passwordSettingsTitle" oncancel="if(PaceAuth.passwordBusy || PaceAuth.goalBusy || PaceAuth.universityBusy) event.preventDefault()" onclose="document.getElementById('passwordSettingsForm').reset(); document.getElementById('goalSettingsForm').reset()">
+  <dialog id="passwordSettingsDialog" class="pace-password-dialog" aria-labelledby="passwordSettingsTitle" oncancel="if(PaceAuth.passwordBusy || PaceAuth.universityBusy) event.preventDefault()" onclose="document.getElementById('passwordSettingsForm').reset()">
     <div class="pace-password-heading"><div><span class="pace-kicker">PROFILE SETTINGS</span><h2 id="passwordSettingsTitle">프로필 설정</h2></div><button type="button" onclick="PaceAuth.closePasswordSettings()" aria-label="닫기">✕</button></div>
     <div class="pace-profile-tabs" role="tablist" aria-label="프로필 설정 메뉴">
-      <button id="goalSettingsTab" type="button" role="tab" aria-controls="goalSettingsForm" aria-selected="true" onclick="PaceAuth.switchProfileTab('goal')" onkeydown="PaceAuth.profileTabKeydown(event, 'goal')">목표 설정</button>
-      <button id="universitySettingsTab" type="button" role="tab" aria-controls="universitySettingsForm" aria-selected="false" tabindex="-1" onclick="PaceAuth.switchProfileTab('university')" onkeydown="PaceAuth.profileTabKeydown(event, 'university')">목표 대학</button>
+      <button id="universitySettingsTab" type="button" role="tab" aria-controls="universitySettingsForm" aria-selected="true" onclick="PaceAuth.switchProfileTab('university')" onkeydown="PaceAuth.profileTabKeydown(event, 'university')">목표 대학</button>
       <button id="passwordSettingsTab" type="button" role="tab" aria-controls="passwordSettingsForm" aria-selected="false" tabindex="-1" onclick="PaceAuth.switchProfileTab('password')" onkeydown="PaceAuth.profileTabKeydown(event, 'password')">비밀번호 변경</button>
     </div>
-    <form id="goalSettingsForm" role="tabpanel" aria-labelledby="goalSettingsTab" onsubmit="PaceAuth.saveGoal(event)">
-      <p class="signup-description">이루고 싶은 학습 목표를 적어보세요. 저장한 목표는 홈 화면에 표시돼요.</p>
-      <label for="learningGoal">나의 학습 목표</label>
-      <textarea id="learningGoal" name="target" rows="3" maxlength="200" placeholder="예: 매일 단어 30개 외우기" aria-describedby="goalSettingsHint"></textarea>
-      <p id="goalSettingsHint" class="pace-profile-hint">최대 200자 · 비워서 저장하면 목표를 지울 수 있어요.</p>
-      <p id="goalSettingsMessage" class="signup-error" role="status" aria-live="polite"></p>
-      <button class="signup-primary" type="submit">목표 저장하기 <span aria-hidden="true">→</span></button>
-    </form>
-    <section id="universitySettingsForm" role="tabpanel" aria-labelledby="universitySettingsTab" hidden>
+    <section id="universitySettingsForm" role="tabpanel" aria-labelledby="universitySettingsTab">
       <p class="signup-description">가고 싶은 대학과 학과를 차근차근 정해보세요.<br>1지망은 필수, 2·3지망과 전형별 목표는 선택이에요.</p>
       <div id="profileUniversityEditor"></div>
     </section>
@@ -3613,12 +3604,12 @@
 <script src="weekly_review_logic.js?v=20261110_zero01"></script>
 <script src="grammar_data.js?v=20261113_relative01"></script>
 <script src="grammar_paper.js?v=20261113_relative01"></script>
-<script src="data.js?v=20261112_student_delete01"></script>
+<script src="data.js?v=20261220_profile"></script>
 <script src="grammar_store.js?v=20261113_relative01"></script>
 <script src="weekly_review_store.js?v=20261109_delete01"></script>
 <script src="writing-progress.js?v=20261217_writing"></script>
 <script src="passage-paper.js?v=20261219_lime"></script>
-<script src="app.js?v=20261220_calendar"></script>
+<script src="app.js?v=20261220_profile"></script>
 <script src="grammar.js?v=20261219_classic"></script>
 
 <script src="weekly_review.js?v=20261219_classic"></script>
@@ -9053,7 +9044,7 @@ const AcademicManager = {
 
   async handleSaveTargetUniv(event) {
     if (event) event.preventDefault();
-    if (PaceAuth.universityBusy || PaceAuth.goalBusy || PaceAuth.passwordBusy) return;
+    if (PaceAuth.universityBusy || PaceAuth.passwordBusy) return;
     const message = document.getElementById('targetUnivSettingsMessage');
     message.textContent = '';
 
@@ -9799,10 +9790,10 @@ document.addEventListener('DOMContentLoaded', () => {
   AcademicManager.hookIntoApp(); // Auth starts private data synchronization after sign-in.
 });
 </script>
-<script src="pace.js?v=20261220_home"></script>
+<script src="pace.js?v=20261220_profile"></script>
 <script src="assessment-pdf-config.js?v=20261122_01"></script>
 <script src="assessment-pdf.js?v=20261122_01"></script>
-<script src="auth.js?v=20261219_classic"></script>
+<script src="auth.js?v=20261220_profile"></script>
 <script src="vocab-sync.js?v=20261109_calendar01"></script>
 <script src="auth-data.js?v=20261124_auto_login01"></script>
 </body>

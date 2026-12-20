@@ -34,6 +34,7 @@ const server=http.createServer((req,res)=>{
     await page.waitForFunction(()=>document.getElementById('initialLoadingSkeleton').hidden);
     await assertLoginLocked(false);
     assert.equal(await page.getByText('로그인 상태 확인 중…',{exact:true}).isVisible(),false);
+  assert.equal(await page.locator('#learningGoal,#goalSettingsTab').count(),0);
   assert.equal(await page.locator('#rememberLogin').isChecked(),false);
   assert.equal(await page.getByText('비밀번호를 잊으셨나요? 관리자에게 문의해주세요.',{exact:true}).count(),0);
   await page.locator('#studentLoginPassword').fill('password123');

@@ -23,7 +23,6 @@ Object.assign(App, {
     const finished = review && (AppData.getWeeklyReviewResult(review.id)?.completed || ['NO_ERRORS', 'EXCLUDED'].includes(review.reviewStage));
     const reviewLabel = !review ? '아직 배정된 복습이 없어요' : finished ? '복습 결과 확인하기' : review.reviewStage === 'LOCKED' ? '복습 준비 현황 보기' : '주간 복습 시작하기';
     const university = (AcademicManager.getTargetUnivs()[student.id] || []).find(item => item.rank === 1);
-    const goal = student.target?.trim();
     const universityGoal = university?.name ? `${university.name}${university.major ? ' · ' + university.major : ''}` : '';
     const today = this.getTodayDateString();
     const agenda = tests.filter(test => test.date === today)
@@ -44,10 +43,7 @@ Object.assign(App, {
       <div class="home-welcome">
         <time datetime="${today}">${date}</time>
         <h2>${e(student.name)} 님</h2>
-        ${goal || universityGoal ? `<dl>
-          ${goal ? `<dt>나의 목표</dt><dd>${e(goal)}</dd>` : ''}
-          ${universityGoal ? `<dt>목표 대학</dt><dd>${e(universityGoal)}</dd>` : ''}
-        </dl>` : ''}
+        ${universityGoal ? `<p class="home-university" title="${e(universityGoal)}">${e(universityGoal)}</p>` : ''}
         <div class="home-stats"><h3>전체 학습 진도</h3><b>${total ? percent + '%' : '—'}</b></div>
         <progress aria-label="전체 학습 진도" aria-valuetext="${done} / ${total} 완료" value="${percent}" max="100"></progress>
         <div class="home-review">

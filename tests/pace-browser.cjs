@@ -93,13 +93,12 @@ const server = http.createServer((req, res) => {
   const profile = await page.locator('.home-welcome').boundingBox();
   const agenda = await page.locator('.home-agenda').boundingBox();
   assert.ok(profile.x + profile.width < agenda.x && agenda.width > profile.width);
-  assert.deepEqual(await page.locator('.pace-profile-tabs button').allTextContents(), ['목표 설정','목표 대학','비밀번호 변경']);
+  assert.deepEqual(await page.locator('.pace-profile-tabs button').allTextContents(), ['목표 대학','비밀번호 변경']);
   assert.equal(await page.locator('#examModeDialog, #motionExamView').count(), 0);
   await checkTypeface('.home-grid h3', 'Paperlogy');
-  assert.deepEqual(await page.locator('.home-welcome dt').allTextContents(), ['나의 목표', '목표 대학']);
-  await checkTypeface('.home-welcome dt', 'Paperlogy');
-  assert.equal(await page.locator('.home-welcome dt').first().evaluate(el => getComputedStyle(el).fontWeight), '700');
-  assert.doesNotMatch(await page.locator('.home-welcome dd').last().evaluate(el => getComputedStyle(el).fontFamily), /Paperlogy/);
+  assert.doesNotMatch(await page.locator('.home-welcome').innerText(), /나의 목표|목표 대학/);
+  assert.equal(await page.locator('.home-university').innerText(),'테스트대학교 · 인공지능융합소프트웨어학과');
+  assert.doesNotMatch(await page.locator('.home-university').evaluate(el => getComputedStyle(el).fontFamily), /Paperlogy/);
   assert.doesNotMatch(html, /\bYEM\b/);
   for (const file of ['apple.css', 'pace.css']) {
     assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'), /\.pace-(home-heading|home-date|home-goal|progress-body|focus-body|intro-foot)\b/);
@@ -250,6 +249,7 @@ const server = http.createServer((req, res) => {
   assert.ok(await grades.isHidden());
   assert.ok(await page.locator('#addCalendarAssessment').isHidden());
   assert.equal(await page.locator('.assessment-date').count(),0);
+  assert.equal(await page.locator('.home-university').count(),0);
   assert.equal(await page.locator('#studentSidebar').isVisible(), false);
   await page.getByRole('button', { name: '나의 성적 살펴보기' }).click();
   assert.equal(await page.locator('#paceReportView').isVisible(), true);

@@ -620,7 +620,7 @@ const App = {
       `;
     } else if (this.state.isStudentLoggedIn) {
       const profileButton = `
-        <button onclick="PaceAuth.openProfileSettings()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex items-center gap-1.5 border border-indigo-200 cursor-pointer" title="목표 설정 / 목표 대학 / 비밀번호 변경">
+        <button onclick="PaceAuth.openProfileSettings()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition flex items-center gap-1.5 border border-indigo-200 cursor-pointer" title="목표 대학 / 비밀번호 변경">
           <i class="fa-solid fa-user-gear"></i>
           <span>프로필 설정</span>
         </button>
@@ -2884,7 +2884,6 @@ const App = {
           </div>
           <div>
             <h4 class="font-extrabold text-slate-900 text-base">${this.escapeHtml(currentStudent.name)} 학생 시험 관리</h4>
-            <p class="text-xs text-slate-500">목표: ${this.escapeHtml(currentStudent.target)}</p>
           </div>
         </div>
         <button onclick="App.selectStudent(${currentStudent.id})" class="px-3.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5">
@@ -3136,10 +3135,6 @@ const App = {
               <input type="text" id="editStudentName_${student.id}" value="${this.escapeHtml(student.name)}" class="w-full py-2 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 bg-white" />
             </div>
             <div>
-              <label class="block font-bold text-slate-600 mb-0.5">학습 목표</label>
-              <input type="text" id="editStudentTarget_${student.id}" value="${this.escapeHtml(student.target)}" class="w-full py-2 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 bg-white" />
-            </div>
-            <div>
               <label class="block font-bold text-slate-600 mb-0.5">사용 권한</label>
               <select id="editStudentAccessMode_${student.id}" class="w-full py-2 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 bg-white">
                 <option value="FULL" ${student.accessMode === 'CALENDAR_ONLY' ? '' : 'selected'}>전체 기능 사용</option>
@@ -3164,12 +3159,11 @@ const App = {
 
   async handleSaveStudentProfile(studentId) {
     const name = document.getElementById(`editStudentName_${studentId}`).value.trim();
-    const target = document.getElementById(`editStudentTarget_${studentId}`).value.trim();
     const accessMode = document.getElementById(`editStudentAccessMode_${studentId}`).value;
     if (!name) { this.toast('학생 이름을 입력해주세요.', 'error'); return; }
 
     try {
-      await AppData.updateStudent({ id: studentId, name, target, accessMode });
+      await AppData.updateStudent({ id: studentId, name, accessMode });
       this.toast(`학생 #${studentId} 프로필이 저장되었습니다.`, 'success');
     } catch (error) {
       console.error(error);

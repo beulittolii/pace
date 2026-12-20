@@ -42,70 +42,60 @@ const DEFAULT_STUDENTS = [
   {
     id: 1,
     name: '김단하',
-    target: '내신 2등급',
     loginId: 'student1',
 
   },
   {
     id: 2,
     name: '김성헌',
-    target: '내신 1등급',
     loginId: 'student2',
 
   },
   {
     id: 3,
     name: '김영빈',
-    target: '내신 1등급',
     loginId: 'student3',
 
   },
   {
     id: 4,
     name: '백승조',
-    target: '내신 2등급',
     loginId: 'student4',
 
   },
   {
     id: 5,
     name: '이상록',
-    target: '내신 2등급',
     loginId: 'student5',
 
   },
   {
     id: 6,
     name: '조용준',
-    target: '내신 2등급',
     loginId: 'student6',
 
   },
   {
     id: 11,
     name: '송규인',
-    target: '내신 영어 100점',
     loginId: 'gyuin',
 
   },
   {
     id: 12,
     name: '강민수',
-    target: '내신 영어 1등급',
     loginId: 'kangminsu',
 
   },
   {
     id: 13,
     name: '이현민',
-    target: '내신 영어 2등급',
     loginId: 'gusals',
 
   },
   {
     id: 14,
     name: '테스트',
-    target: '',
     loginId: 'test',
 
   }
@@ -1218,7 +1208,7 @@ const AppData = {
       if ([...linked.keys()].some(id => !students.some(s => Number(s.id) === id))) {
         throw new Error('가입 계정이 연결된 학생은 백업 복원이나 초기화로 삭제할 수 없습니다. 학생 관리에서 먼저 확인해주세요.');
       }
-      students = students.map(({ password, loginId, accountUid, ...student }) => ({ ...student, ...(linked.has(Number(student.id)) ? { accountUid: linked.get(Number(student.id)) } : {}) }));
+      students = students.map(({ password, loginId, accountUid, target, ...student }) => ({ ...student, ...(linked.has(Number(student.id)) ? { accountUid: linked.get(Number(student.id)) } : {}) }));
       FirebaseStore.students = [...students];
       FirebaseStore.studentsLoaded = true;
 
@@ -2031,6 +2021,7 @@ const AppData = {
         id: Number(studentData.id)
       };
 
+      delete students[idx].target;
       await this.writeDocument('students', studentData.id, students[idx]);
 
       return students[idx];
@@ -2050,7 +2041,7 @@ const AppData = {
       let id = this.getStudents().reduce((max, student) => Math.max(max, Number(student.id) || 0), 0) + 1;
       let ref = doc(window.firebaseDB, 'students', String(id));
       while ((await tx.get(ref)).exists()) { id++; ref = doc(window.firebaseDB, 'students', String(id)); }
-      const student = { id, name: studentData.name, target: studentData.target || '', accessMode: studentData.accessMode === 'CALENDAR_ONLY' ? 'CALENDAR_ONLY' : 'FULL' };
+      const student = { id, name: studentData.name, accessMode: studentData.accessMode === 'CALENDAR_ONLY' ? 'CALENDAR_ONLY' : 'FULL' };
       tx.set(ref, student);
       return student;
     });

@@ -56,7 +56,7 @@ for (const hasStudents of [true, false]) {
     assert.equal(run('typeof App.handleAddStudentProfile'), 'undefined');
     if (hasStudents) {
       assert.match(html, /id="editStudentName_7" value="학생"/);
-      assert.match(html, /id="editStudentTarget_7" value="영어 1등급"/);
+      assert.doesNotMatch(html, /editStudentTarget|영어 1등급/);
       assert.match(html, /id="editStudentAccessMode_7"/);
       assert.match(html, /value="CALENDAR_ONLY" selected/);
       assert.match(html, /App.handleSaveStudentProfile\(7\)/);

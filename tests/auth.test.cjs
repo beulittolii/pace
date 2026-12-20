@@ -93,12 +93,11 @@ function profileFixture() {
   const vm = require('node:vm'), fs = require('node:fs');
   const calls = [], controls = [{disabled:false},{disabled:false}];
   const fields = {
-    learningGoal:{value:'매일 단어 30개',focus(){calls.push(['focus','goal']);}},
     currentPassword:{focus(){calls.push(['focus','password']);}},
-    goalSettingsMessage:{textContent:''},passwordSettingsMessage:{textContent:''},
+    passwordSettingsMessage:{textContent:''},
     passwordSettingsDialog:{open:false,classList:{toggle(){}},showModal(){this.open=true;},close(){this.open=false;}},
   };
-  for (const name of ['goal','university','password']) {
+  for (const name of ['university','password']) {
     fields[`${name}SettingsTab`] = {setAttribute(key,value){this[key]=value;},focus(){calls.push(['tab',name]);}};
     fields[`${name}SettingsForm`] = {hidden:false,setAttribute(){},removeAttribute(){},querySelectorAll(){return controls;},reset(){calls.push(['reset',name]);}};
   }
@@ -120,22 +119,16 @@ function profileFixture() {
   return {auth,fields,calls,controls,student,app,data};
 }
 
-test('profile opens on goals, supports keyboard tabs, and preserves goals but clears hidden passwords',()=>{
+test('profile opens on university, supports keyboard tabs and clears hidden passwords',()=>{
   const {auth,fields,calls}=profileFixture();
   auth.openProfileSettings();
-  assert.equal(fields.learningGoal.value,'기존 목표');
-  assert.equal(fields.goalSettingsForm.hidden,false);
-  assert.equal(fields.passwordSettingsForm.hidden,true);
-  assert.equal(fields.goalSettingsTab['aria-selected'],'true');
+  assert.equal(fields.universitySettingsTab['aria-selected'],'true');
   assert.equal(fields.passwordSettingsTab.tabIndex,-1);
-  assert.deepEqual(calls.at(-1),['focus','goal']);
-  fields.learningGoal.value='작성 중';
-  auth.profileTabKeydown({key:'ArrowRight',preventDefault(){}},'goal');
+  assert.deepEqual(calls.at(-1),['tab','university']);
   assert.equal(fields.universitySettingsForm.hidden,false);
   assert.equal(fields.passwordSettingsForm.hidden,true);
   auth.profileTabKeydown({key:'ArrowRight',preventDefault(){}},'university');
   assert.equal(fields.passwordSettingsForm.hidden,false);
-  assert.equal(fields.learningGoal.value,'작성 중');
   auth.profileTabKeydown({key:'Home',preventDefault(){}},'password');
   assert.equal(fields.passwordSettingsForm.hidden,true);
   assert.deepEqual(calls.at(-2),['reset','password']);
@@ -145,54 +138,11 @@ test('profile opens on goals, supports keyboard tabs, and preserves goals but cl
   assert.deepEqual(calls.at(-1),['focus','password']);
 });
 
-test('goal saves only a trimmed target, refreshes the home and supports clearing',async()=>{
-  for(const value of ['  매일 단어 30개  ','   ']) {
-    const {auth,fields,calls,student,controls}=profileFixture();
-    fields.learningGoal.value=value;
-    await auth.saveGoal();
-    assert.deepEqual(calls[0],['write','students/1',{target:value.trim()}]);
-    assert.equal(student.target,value.trim());
-    assert.ok(calls.some(c=>c[0]==='refresh'));
-    assert.equal(fields.passwordSettingsDialog.open,false);
-    assert.ok(controls.every(c=>!c.disabled));
-  }
+test('retired learning goals cannot be submitted from the profile',()=>{
+  assert.equal(profileFixture().auth.saveGoal,undefined);
 });
 
-test('invalid, unlinked or failed goal writes preserve the existing profile and show an error',async()=>{
-  for(const reason of ['long','missing','owner','linking','network']) {
-    const {auth,fields,calls,student}=profileFixture();
-    fields.passwordSettingsDialog.open=true;
-    if(reason==='long') fields.learningGoal.value='a'.repeat(201);
-    if(reason==='missing') auth.member=null;
-    if(reason==='owner') student.accountUid='other';
-    if(reason==='linking') student.linking=true;
-    if(reason==='network') auth.raw.updateDoc=async()=>{throw {code:'auth/network-request-failed'};};
-    await auth.saveGoal();
-    assert.equal(student.target,'기존 목표');
-    assert.ok(fields.goalSettingsMessage.textContent);
-    assert.equal(fields.passwordSettingsDialog.open,true);
-    assert.ok(!calls.some(c=>c[0]==='refresh'||c[0]==='write'));
-  }
-});
-
-test('pending goal writes block duplicate saves, tab changes and closing; changed sessions cannot update the cache',async()=>{
-  const {auth,fields,student,calls}=profileFixture(), pending=deferred();
-  auth.openProfileSettings();
-  auth.raw.updateDoc=async()=>{calls.push(['write']);await pending.promise;};
-  const saving=auth.saveGoal();
-  await new Promise(setImmediate);
-  await auth.saveGoal();
-  auth.switchProfileTab('password');auth.closePasswordSettings();
-  assert.equal(fields.passwordSettingsDialog.open,true);
-  assert.equal(fields.passwordSettingsForm.hidden,true);
-  assert.equal(calls.filter(c=>c[0]==='write').length,1);
-  auth.auth.currentUser={uid:'other'};
-  pending.resolve();await saving;
-  assert.equal(student.target,'기존 목표');
-  assert.match(fields.goalSettingsMessage.textContent,/로그인 상태/);
-});
-
-test('home renders escaped learning goals separately from university goals and hides cleared goals',()=>{
+test('home ignores legacy goals and keeps university and major',()=>{
   const vm=require('node:vm'),fs=require('node:fs');
   const {app,student,data}=profileFixture(),banner={innerHTML:''};
   Object.assign(app,{state:{isStudentLoggedIn:true,selectedStudentId:1},escapeHtml:value=>value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),getTodayDateString:()=> '2026-11-10',grammarStatistics:()=>({total:0,passed:0})});
@@ -200,8 +150,7 @@ test('home renders escaped learning goals separately from university goals and h
   student.name='학생';student.target='<img src=x>\n매일 공부';
   vm.runInNewContext(fs.readFileSync(require.resolve('../pace.js'),'utf8'),{App:app,AppData:data,document:{getElementById:()=>banner},WeeklyReviewLogic:{monday:()=> '2026-11-09'},AcademicManager:{getTargetUnivs:()=>({1:[{rank:1,name:'목표 대학',major:'학과'}]})}});
   app.renderPaceHome();
-  assert.match(banner.innerHTML,/나의 목표/);
-  assert.match(banner.innerHTML,/&lt;img src=x&gt;\n매일 공부/);
+  assert.doesNotMatch(banner.innerHTML,/나의 목표|매일 공부/);
   assert.match(banner.innerHTML,/목표 대학 · 학과/);
   assert.doesNotMatch(banner.innerHTML,/<img/);
   student.target='';app.renderPaceHome();
@@ -214,7 +163,7 @@ test('university saves block profile navigation and other profile submissions',a
   auth.openProfileSettings('university');
   auth.universityBusy=true;
   auth.switchProfileTab('password');auth.closePasswordSettings();
-  await auth.saveGoal();await auth.changePassword();
+  await auth.changePassword();
   assert.equal(fields.universitySettingsForm.hidden,false);
   assert.equal(fields.passwordSettingsForm.hidden,true);
   assert.equal(fields.passwordSettingsDialog.open,true);

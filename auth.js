@@ -151,26 +151,24 @@
         if (snap.data().studentId !== this.member?.studentId) this.enter().catch(e => App.toast(this.error(e), 'error'));
       }));
     },
-    openProfileSettings(tab = 'goal') {
+    openProfileSettings(tab = 'university') {
       if (!this.auth?.currentUser) { App.toast('로그인 후 프로필을 설정해주세요.', 'error'); return; }
       const dialog = document.getElementById('passwordSettingsDialog');
       if (dialog.open) { this.switchProfileTab(tab); return; }
       this.passwordSettingsOpener = document.activeElement;
       document.getElementById('passwordSettingsForm').reset();
       document.getElementById('passwordSettingsMessage').textContent = '';
-      document.getElementById('goalSettingsMessage').textContent = '';
-      document.getElementById('learningGoal').value = AppData.getStudentById(this.member?.studentId)?.target || '';
       AcademicManager.prepareTargetUnivEditor(this.member?.studentId);
       this.switchProfileTab(tab, false);
       dialog.showModal();
-      document.getElementById(tab === 'goal' ? 'learningGoal' : tab === 'university' ? 'universitySettingsTab' : 'currentPassword').focus();
+      document.getElementById(tab === 'university' ? 'universitySettingsTab' : 'currentPassword').focus();
     },
     openPasswordSettings() { this.openProfileSettings('password'); },
     switchProfileTab(tab, focus = true) {
-      if (this.passwordBusy || this.goalBusy || this.universityBusy) return;
-      if (!['goal', 'university', 'password'].includes(tab)) return;
+      if (this.passwordBusy || this.universityBusy) return;
+      if (!['university', 'password'].includes(tab)) return;
       document.getElementById('passwordSettingsDialog').classList.toggle('pace-profile-university', tab === 'university');
-      for (const name of ['goal', 'university', 'password']) {
+      for (const name of ['university', 'password']) {
         const active = name === tab, button = document.getElementById(`${name}SettingsTab`);
         button.setAttribute('aria-selected', String(active));
         button.tabIndex = active ? 0 : -1;
@@ -182,51 +180,19 @@
     profileTabKeydown(event, tab) {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
-      const tabs = ['goal', 'university', 'password'];
+      const tabs = ['university', 'password'];
       const next = (tabs.indexOf(tab) + (event.key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length;
-      this.switchProfileTab(event.key === 'Home' ? 'goal' : event.key === 'End' ? 'password' : tabs[next]);
-    },
-    async saveGoal(event) {
-      event?.preventDefault();
-      if (this.goalBusy || this.passwordBusy || this.universityBusy) return;
-      const form = document.getElementById('goalSettingsForm');
-      const message = document.getElementById('goalSettingsMessage');
-      const target = document.getElementById('learningGoal').value.trim();
-      message.textContent = '';
-      if (target.length > 200) { message.textContent = '목표는 200자 이내로 입력해주세요.'; return; }
-      this.goalBusy = true;
-      form.setAttribute('aria-busy', 'true');
-      form.querySelectorAll('textarea, button').forEach(el => el.disabled = true);
-      let saved = false;
-      try {
-        await this.ready();
-        const user = this.auth.currentUser, id = this.member?.studentId, generation = this.generation;
-        const student = AppData.getStudentById(id);
-        if (!user || !student || student.accountUid !== user.uid || student.linking) throw Error('계정과 학생 프로필 연결을 확인해주세요.');
-        await this.raw.updateDoc(this.ref('students', id), { target });
-        if (this.generation !== generation || this.auth.currentUser?.uid !== user.uid || this.member?.studentId !== id) throw Error('로그인 상태가 변경되었어요.');
-        const current = FirebaseStore.students.find(item => item.id === id);
-        if (current) current.target = target;
-        AppData.refreshCloudScreens();
-        saved = true;
-      } catch (error) {
-        message.textContent = this.error(error);
-      } finally {
-        this.goalBusy = false;
-        form.removeAttribute('aria-busy');
-        form.querySelectorAll('textarea, button').forEach(el => el.disabled = false);
-      }
-      if (saved) { this.closePasswordSettings(); App.toast(target ? '학습 목표가 저장되었어요.' : '학습 목표를 지웠어요.', 'success'); }
+      this.switchProfileTab(event.key === 'Home' ? 'university' : event.key === 'End' ? 'password' : tabs[next]);
     },
     closePasswordSettings() {
-      if (this.passwordBusy || this.goalBusy || this.universityBusy) return;
+      if (this.passwordBusy || this.universityBusy) return;
       document.getElementById('passwordSettingsDialog').close();
       document.getElementById('passwordSettingsForm').reset();
       this.passwordSettingsOpener?.focus();
     },
     async changePassword(event) {
       event?.preventDefault();
-      if (this.passwordBusy || this.goalBusy || this.universityBusy) return;
+      if (this.passwordBusy || this.universityBusy) return;
       const form = document.getElementById('passwordSettingsForm');
       const message = document.getElementById('passwordSettingsMessage');
       const currentPassword = document.getElementById('currentPassword').value;
@@ -346,7 +312,7 @@
         while ((await tx.get(studentRef)).exists()) { id++; studentRef = this.ref('students', id); }
         const loginId = user.email.split('@')[0];
         tx.set(memberRef, { uid, name, loginId, studentId: id, inviteCode: code, createdAt: f.serverTimestamp() });
-        tx.set(studentRef, { id, name, target: '', accessMode: 'FULL', accountUid: uid, newAccount: true });
+        tx.set(studentRef, { id, name, accessMode: 'FULL', accountUid: uid, newAccount: true });
         tx.update(inviteRef, { status: 'used', usedBy: uid, usedAt: f.serverTimestamp() });
       });
     },
