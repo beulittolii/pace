@@ -35,29 +35,28 @@ Object.assign(App, {
     const rows = agenda.map((test, index) => {
       const badge = this.getTestBadgeStyle(test);
       const time = test.time && !['00:00', '18:00'].includes(test.time) ? test.time : '종일';
-      return `<button class="home-task" type="button" data-task="${index}">
-        <time>${e(time)}</time><strong>${e(test.title || '시험')}</strong>
+      return `<button class="home-task" type="button" data-task="${index}" data-status="${e(test.status)}">
+        <time datetime="${time === '종일' ? today : e(time)}">${e(time)}</time><strong>${e(test.title || '시험')}</strong>
         <span class="${badge.class}">${e(badge.tag)}</span><i aria-hidden="true" class="fa-solid fa-chevron-right"></i>
       </button>`;
     }).join('');
-    banner.innerHTML = `<div class="home-welcome">
-      <div class="home-identity"><span>${e(student.name)}님</span><time datetime="${today}">${date}</time></div>
-      <h2>오늘도, <em>내 페이스로.</em></h2>
+    banner.innerHTML = `<div class="pace-home-panels home-grid">
+      <div class="home-welcome">
+        <time datetime="${today}">${date}</time>
+        <h2>${e(student.name)} 님</h2>
         ${goal || universityGoal ? `<dl>
           ${goal ? `<dt>나의 목표</dt><dd>${e(goal)}</dd>` : ''}
           ${universityGoal ? `<dt>목표 대학</dt><dd>${e(universityGoal)}</dd>` : ''}
         </dl>` : ''}
-    </div>
-    <div class="pace-home-panels home-grid">
+        <div class="home-stats"><h3>전체 학습 진도</h3><b>${total ? percent + '%' : '—'}</b></div>
+        <progress aria-label="전체 학습 진도" aria-valuetext="${done} / ${total} 완료" value="${percent}" max="100"></progress>
+        <div class="home-review">
+          <button type="button" aria-label="나의 성적 살펴보기" onclick="App.showPaceLearningReport()">나의 성적 <i aria-hidden="true" class="fa-solid fa-chevron-right"></i></button>
+          <button type="button" ${review ? '' : 'disabled'} onclick="App.openPaceReview()">${reviewLabel} ${review ? '<i aria-hidden="true" class="fa-solid fa-arrow-up-right-from-square"></i>' : ''}</button>
+        </div>
+      </div>
       <section class="home-agenda"><h3>오늘의 시험 <span>${agenda.length}</span></h3>
         ${rows ? `<div class="home-tasks">${rows}</div>` : `<div class="home-empty"><p>오늘은 예정된 시험이 없어요.</p></div>`}
-      </section>
-      <section class="home-summary">
-        <div class="home-stats"><div><h3>전체 학습 진도</h3><p><b>${done}</b> / ${total} 완료</p></div>
-          <div class="home-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="${percent} 100"/></svg><strong>${total ? percent + '%' : '—'}</strong></div>
-        </div>
-        <button type="button" onclick="App.showPaceLearningReport()">나의 성적 살펴보기 <i aria-hidden="true" class="fa-solid fa-chevron-right"></i></button>
-        <div class="home-review"><h3>주간 복습</h3><button type="button" ${review ? '' : 'disabled'} onclick="App.openPaceReview()">${reviewLabel} ${review ? '<i aria-hidden="true" class="fa-solid fa-chevron-right"></i>' : ''}</button></div>
       </section>
     </div>`;
     banner.onclick = event => {
