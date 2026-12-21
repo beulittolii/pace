@@ -14,7 +14,7 @@ const server = http.createServer((req, res) => {
   else if (['/style.css', '/pace.css', '/apple.css', '/mobile.css', '/auth.css', '/passage-paper.css', '/pace-study.svg', '/pace-symbol.svg', '/pace-wordmark.svg'].includes(pathname)) {
     res.setHeader('Content-Type', pathname.endsWith('.css') ? 'text/css' : 'image/svg+xml');
     res.end(fs.readFileSync(path.join(root, pathname.slice(1))));
-  } else if (['/paperlogy-7-bold.woff2', '/paperlogy-9-black.woff2', '/barlow-condensed-800-italic.woff2'].includes(pathname)) {
+  } else if (['/kbl-jump-bold.woff2', '/kbl-jump-eb-extended.woff2', '/barlow-condensed-800-italic.woff2'].includes(pathname)) {
     res.setHeader('Content-Type', 'font/woff2');
     res.end(fs.readFileSync(path.join(root, pathname.slice(1))));
   } else { res.statusCode = 404; res.end(); }
@@ -72,10 +72,26 @@ const server = http.createServer((req, res) => {
     });
     assert.ok(actual.includes(family), `${selector} should load ${family}: ${actual}`);
   }
-  await checkTypeface('.pace-intro h1 em', 'Paperlogy');
+  await checkTypeface('.pace-intro h1', 'Jump');
+  await checkTypeface('.pace-intro h1 em', 'JumpWide');
   assert.equal(await page.getByRole('button', { name: '학생 체험' }).count(), 0);
   for (const width of [390, 639, 768, 1440]) {
     await page.setViewportSize({ width, height: 950 });
+    const slogan = await page.locator('.pace-intro h1').evaluate(h => {
+      const context = document.createElement('canvas').getContext('2d');
+      const measure = (el, text) => {
+        const s = getComputedStyle(el);
+        context.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+        const m = context.measureText(text);
+        return [m.actualBoundingBoxAscent, m.actualBoundingBoxDescent];
+      };
+      const em = h.querySelector('em');
+      const base = measure(h, '달라도');
+      return {lines: Math.round(h.offsetHeight / parseFloat(getComputedStyle(h).lineHeight)),
+        delta: measure(em, '앞으로').map((v, i) => Math.abs(v - base[i]))};
+    });
+    assert.equal(slogan.lines, 2);
+    assert.ok(slogan.delta.every(d => d < 1));
     assert.equal(await page.locator('#mobileSidebarToggleBtn').isVisible(), false, 'Login hides the menu at every viewport');
     assert.equal(await page.locator('#studentSidebar,#mobileSidebarBackdrop,#mobileSidebarToggleBtn').count(), 0);
   }
@@ -90,16 +106,17 @@ const server = http.createServer((req, res) => {
   assert.equal(await page.locator('#landingView').isVisible(), false, 'Login stays hidden after navigation');
   assert.match(await page.locator('#studentBanner').innerText(), /검증 학생/);
   assert.equal(await page.locator('.home-welcome h2').innerText(), '검증 학생 님');
-  await checkTypeface('.home-welcome h2', 'Paperlogy');
+  assert.doesNotMatch(await page.locator('.home-welcome h2').evaluate(el => getComputedStyle(el).fontFamily), /Jump|Paperlogy/);
   const profile = await page.locator('.home-welcome').boundingBox();
   const agenda = await page.locator('.home-agenda').boundingBox();
   assert.ok(profile.x + profile.width < agenda.x && agenda.width > profile.width);
   assert.deepEqual(await page.locator('.pace-profile-tabs button').allTextContents(), ['목표 대학','비밀번호 변경']);
   assert.equal(await page.locator('#examModeDialog, #motionExamView').count(), 0);
-  await checkTypeface('.home-grid h3', 'Paperlogy');
+  await checkTypeface('.home-grid h3', 'Jump');
+  await checkTypeface('.home-agenda h3 span', 'Jump');
   assert.doesNotMatch(await page.locator('.home-welcome').innerText(), /나의 목표|목표 대학/);
   assert.equal(await page.locator('.home-university').innerText(),'테스트대학교 · 인공지능융합소프트웨어학과');
-  assert.doesNotMatch(await page.locator('.home-university').evaluate(el => getComputedStyle(el).fontFamily), /Paperlogy/);
+  assert.doesNotMatch(await page.locator('.home-university').evaluate(el => getComputedStyle(el).fontFamily), /Jump|Paperlogy/);
   assert.doesNotMatch(html, /\bYEM\b/);
   for (const file of ['apple.css', 'pace.css']) {
     assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'), /\.pace-(home-heading|home-date|home-goal|progress-body|focus-body|intro-foot)\b/);
@@ -117,8 +134,12 @@ const server = http.createServer((req, res) => {
   assert.ok(await page.evaluate(()=>Math.abs(document.querySelector('.schedule-legend').getBoundingClientRect().right-document.querySelector('#stuContentSchedule').getBoundingClientRect().right)<2));
   const dateButton = page.locator('.calendar-day-cell:not(.today,.other-month) .assessment-date').first();
   const dateCell = page.locator('.calendar-day-cell:not(.today,.other-month)').first();
+  await page.locator('#calendarMonthTitle').hover();
+  assert.equal(await dateButton.evaluate(el=>getComputedStyle(el).opacity),'0');
   await dateCell.hover();
-  assert.ok(await dateButton.isVisible());
+  assert.equal(await dateButton.evaluate(el=>getComputedStyle(el).opacity),'1');
+  await dateButton.hover();
+  assert.equal(await dateButton.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
   const selectedDate = await dateButton.getAttribute('data-date');
   await page.evaluate(()=>{AcademicManager.saveAssessments = items => {window.savedItem=items.at(-1)};});
   await dateCell.click();
@@ -181,8 +202,8 @@ const server = http.createServer((req, res) => {
   const style = (selector, property) => page.locator(selector).first().evaluate((el, key) => getComputedStyle(el)[key], property);
   const lime = 'rgb(182, 227, 67)', charcoal = 'rgb(39, 39, 41)';
   assert.equal(await style('.calendar-day-cell.today > div:first-child > span', 'backgroundColor'), lime);
-  assert.equal(await style('.calendar-assessment-pill', 'backgroundColor'), 'rgb(250, 232, 243)');
-  assert.equal(await style('.schedule-legend .assessment-dot','backgroundColor'), 'rgb(198, 101, 157)');
+  assert.equal(await style('.calendar-assessment-pill', 'backgroundColor'), 'rgb(226, 239, 241)');
+  assert.equal(await style('.schedule-legend .assessment-dot','backgroundColor'), 'rgb(68, 133, 146)');
   assert.equal(await style('.calendar-day-cell .bg-blue-100.test-event-pill', 'backgroundColor'), 'rgb(228, 239, 255)');
   const calendar = await page.evaluate(() => {
     const date = App.getTodayDateString();
@@ -395,7 +416,7 @@ const server = http.createServer((req, res) => {
   }
   await page.evaluate(()=>{
     AcademicManager.getAssessments=()=>[{id:'demo',studentId:501,title:'현대시 비평문',subject:'국어',ratio:20,maxScore:100,
-      dueDate:'2026-12-18',status:'준비 후',isMultiSchedule:true,content:'자료'.repeat(150),sessions:[
+      dueDate:'2026-12-18',teacherName:'김민지',status:'준비 후',isMultiSchedule:true,content:'자료'.repeat(150),sessions:[
         {sessionNum:1,date:'2026-12-17',title:'초안',period:'2교시',memo:'길게'.repeat(80)},
         {sessionNum:2,date:'2026-12-18',title:'발표',period:'3교시'}]}];
     App.state.adminSelectedStudentId=501;
@@ -404,6 +425,7 @@ const server = http.createServer((req, res) => {
     await page.setViewportSize({width,height:720});
     await page.evaluate(()=>AcademicManager.openAssessmentDetailModal('demo',true));
     const detail=page.locator('#academicAssessmentDetailModal');
+    assert.equal((await detail.locator('.assessment-subject').innerText()).replace(/\s/g,''),'국어김민지T');
     assert.equal(await detail.locator('.test-rail #detailAssessTitle').count(),1);
     assert.equal(await detail.locator('#detailMultiSessionsList>div').count(),2);
     assert.equal(await detail.locator('.test-heading').evaluate(el=>getComputedStyle(el).borderBottomWidth),'0px');

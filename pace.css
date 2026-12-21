@@ -509,7 +509,7 @@ body{background:var(--pace-paper)!important;color:var(--pace-ink);}
 .session-fields button{width:40px;justify-self:end;font-size:20px}
 .session-fields input:last-child{grid-column:1/-1}
 .assessment-subject{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#c3ded3;font-size:15px}
-#detailAssessDDay{white-space:nowrap;font-weight:700}
+#detailAssessTeacher{text-align:right;overflow-wrap:anywhere;font-weight:700}
 .assessment-detail>section{margin:0 0 22px;padding:0;background:transparent;border:none}
 .assessment-detail h4{font-size:17px;font-weight:700;line-height:1.5;margin-bottom:10px;color:#193f35}
 .assessment-detail h4 small{font-size:13px;font-weight:500;color:#65766b;margin-left:6px}

@@ -64,7 +64,7 @@
     }
   </script>
 <link rel="stylesheet" href="auth.css?v=20261219_classic">
-<link rel="stylesheet" href="passage-paper.css?v=20261219_lime">
+<link rel="stylesheet" href="passage-paper.css?v=20261221_jump">
 <link rel="stylesheet" href="apple.css?v=20">
 <link rel="stylesheet" href="mobile.css?v=1" media="(max-width: 640px)">
 </head>
@@ -1073,7 +1073,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v3.0.1</p>
+      <p>v3.0.2</p>
     </div>
   </footer>
 
@@ -2120,9 +2120,8 @@
       <input type="hidden" id="detailAssessId">
       <div class="test-split">
         <aside class="test-rail">
-          <div class="assessment-subject"><span id="detailAssessSubject"></span><span id="detailAssessDDay"></span></div>
+          <div class="assessment-subject"><span id="detailAssessSubject"></span><span id="detailAssessTeacher"></span></div>
           <h3 id="detailAssessTitle"></h3>
-          <p id="detailAssessTeacherBadge" class="hidden">담당 · <span id="detailAssessTeacher"></span></p>
           <dl>
             <div><dt>평가 일정</dt><dd id="detailAssessSchedule"></dd></div>
             <div><dt>배점</dt><dd id="detailAssessRatio"></dd></div>
@@ -2133,17 +2132,19 @@
           <section id="detailContentWrap"><h4>과제 내용과 평가 기준</h4><p id="detailAssessContent"></p></section>
           <section id="detailMultiSessionsWrap" class="hidden"><h4>평가 일정 · <span id="detailMultiSessionsCount"></span>차시</h4><div id="detailMultiSessionsList"></div></section>
           <section id="detailNoteWrap"><h4>코멘트</h4><p id="detailAssessNote"></p></section>
-        <section id="assessmentPdfArea" hidden class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2" aria-label="자료 PDF">
-          <h4 class="text-xs font-bold text-slate-800">자료 PDF</h4>
-          <p id="assessmentPdfStatus" class="text-xs text-slate-600" role="status"></p>
-          <input id="assessmentPdfInput" type="file" accept=".pdf,application/pdf" hidden>
-          <div class="flex flex-wrap gap-2">
-            <button id="assessmentPdfChoose" type="button" class="rounded-lg bg-emerald-700 text-white px-3 py-2 text-xs font-bold disabled:opacity-60">PDF 첨부</button>
-            <button id="assessmentPdfOpen" type="button" hidden class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold disabled:opacity-60">파일 열기</button>
-            <button id="assessmentPdfDelete" type="button" hidden class="rounded-lg border border-rose-200 text-rose-700 px-3 py-2 text-xs font-bold disabled:opacity-60">삭제</button>
-          </div>
-          <p id="assessmentPdfDrop" hidden class="rounded-xl border-2 border-dashed border-emerald-200 bg-white px-3 py-4 text-center text-xs text-emerald-800">여기에 PDF를 드래그해 첨부</p>
-        </section>
+          <section id="assessmentPdfArea" hidden aria-label="자료 PDF">
+            <div class="assessment-pdf-info">
+              <h4>자료 PDF</h4>
+              <p id="assessmentPdfStatus" role="status"></p>
+            </div>
+            <input id="assessmentPdfInput" type="file" accept=".pdf,application/pdf" hidden>
+            <div class="assessment-pdf-actions">
+              <button id="assessmentPdfChoose" type="button">PDF 첨부</button>
+              <button id="assessmentPdfOpen" type="button" hidden>파일 열기</button>
+              <button id="assessmentPdfDelete" type="button" hidden>삭제</button>
+            </div>
+            <p id="assessmentPdfDrop" hidden>PDF 파일을 여기에 끌어다 놓으세요</p>
+          </section>
           <section class="pace-assess-progress">
             <h4>진행 상태</h4>
             <div class="pace-assess-steps">
@@ -4688,7 +4689,7 @@ const AcademicManager = {
               if (cleanSessionTitle) {
                 const regex = new RegExp(`^\\[?\\s*${cleanSessionTitle}`, 'i');
                 if (!regex.test(descTitle)) {
-                  sessionPrefix = `<span class="inline-flex items-center justify-center px-1.5 py-[0.5px] rounded-full text-[8px] font-black bg-amber-300 text-amber-950 mr-1 shadow-2xs leading-none align-middle border border-amber-400/80 flex-shrink-0">${this.escapeHtml(cleanSessionTitle)}</span>`;
+                  sessionPrefix = `<span class="assessment-session inline-flex items-center justify-center px-1.5 py-[0.5px] rounded-full text-[8px] font-black mr-1 leading-none align-middle flex-shrink-0">${this.escapeHtml(cleanSessionTitle)}</span>`;
                 }
               }
 
@@ -7038,22 +7039,8 @@ const AcademicManager = {
     document.getElementById('detailAssessSubject').textContent = item.subject || '기타';
     document.getElementById('detailAssessTitle').textContent = item.title || '수행평가 과제';
 
-    // 담당 쌤 뱃지
-    const teacherBadge = document.getElementById('detailAssessTeacherBadge');
-    const teacherEl = document.getElementById('detailAssessTeacher');
-    if (teacherBadge && teacherEl) {
-      if (item.teacherName && item.teacherName.trim()) {
-        teacherEl.textContent = item.teacherName.trim();
-        teacherBadge.classList.remove('hidden');
-      } else {
-        teacherBadge.classList.add('hidden');
-      }
-    }
-
-    // D-Day
-    const dDay = this.calculateDDay(item.dueDate);
-    const dDayEl = document.getElementById('detailAssessDDay');
-    if (dDayEl) dDayEl.textContent = dDay;
+    const teacher = (item.teacherName || '').trim().replace(/\s*T$/, '');
+    document.getElementById('detailAssessTeacher').textContent = teacher ? `${teacher}T` : '';
 
     // 학교 실시 일정 & 다회차 일정 노출
     const scheduleEl = document.getElementById('detailAssessSchedule');

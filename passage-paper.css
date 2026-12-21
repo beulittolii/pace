@@ -147,7 +147,7 @@ body:has(#textMemorizePaperView:not(.hidden)) > :is(header,aside,footer) { displ
   .pp-top button:last-child:hover,.pp-dock button[data-pp=next]:hover {background:var(--action-hover);color:var(--action-ink)}
   .pp-layout {grid-template-columns:280px minmax(0,1fr);gap:28px;padding-top:28px}
   .pp-list {min-width:0;background:white;border-radius:var(--card);padding:0 clamp(22px,3vw,40px) 28px}
-  .pp-rail h1,.pp-top strong,.pp-board-head strong {font-family:Paperlogy,var(--display);font-weight:700}
+  .pp-rail h1,.pp-top strong,.pp-board-head strong {font-family:var(--study-title);font-weight:700}
   .pp-kind {font-weight:600;color:var(--primary)}
   .pp-summary,.pp-ungraded {background:var(--pace-deep);color:white;border-radius:var(--card);margin-top:18px;padding:18px;gap:16px;border:0}
   .pp-ring svg {stroke:#474749}

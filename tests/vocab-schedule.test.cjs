@@ -221,7 +221,7 @@ test('study list hides meanings, filters and repeats only words marked for revie
 
 test('calendar uses a separate pastel color for each schedule state',()=>{
   const css=read('apple.css');
-  for(const color of ['#dff4eb','#fff0d5','#fce6e6','#e4efff','#fae8f3']) assert.ok(css.includes(color),color);
+  for(const color of ['#dff4eb','#fff0d5','#fce6e6','#e4efff','#e2eff1']) assert.ok(css.includes(color),color);
 });
 
 test('only vocabulary assignment controls hide times and switching types restores them', () => {
