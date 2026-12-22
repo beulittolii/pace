@@ -105,7 +105,7 @@ const server=http.createServer((req,res)=>{
    });
    const submit=page.locator('#landingView form button[type=submit]');
    const skeleton=page.locator('#initialLoadingSkeleton');
-   for(const width of [390,768,1440]) {
+   for(const width of [320,390,768,1440]) {
      await page.setViewportSize({width,height:1000});
      await page.evaluate(()=>prepareLogin());
      await submit.click();
@@ -121,7 +121,7 @@ const server=http.createServer((req,res)=>{
      await page.keyboard.press('Tab');
      assert.equal(await page.evaluate(()=>!!document.activeElement.closest('main,header,aside,footer')),false);
      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no skeleton horizontal overflow');
-     assert.equal(await skeleton.locator('.skeleton-shimmer').first().evaluate(e=>getComputedStyle(e).animationName),'none');
+     assert.equal(await skeleton.locator('.pace-ball').evaluate(e=>getComputedStyle(e).animationName),'none');
      await page.evaluate(()=>resolveData());
      await page.waitForFunction(()=>!PaceAuth.busy);
      await skeleton.waitFor({state:'hidden'});
@@ -137,7 +137,7 @@ const server=http.createServer((req,res)=>{
    assert.equal(await submit.isDisabled(),false);
    // Data failure returns to landing, and the same retained skeleton works on retry.
    await submit.click();await page.evaluate(()=>resolveSignIn());
-   await page.waitForFunction(()=>!document.getElementById('initialLoadingSkeleton').classList.contains('initial-loading-skeleton--leaving'));
+   await skeleton.waitFor({state:'visible'});
    await page.evaluate(()=>rejectData());await page.waitForFunction(()=>!PaceAuth.busy);
    assert.equal(await page.locator('#landingView').isVisible(),true);
    assert.match(await page.locator('#loginError').innerText(),/데이터 연결 실패/);
@@ -151,9 +151,14 @@ const server=http.createServer((req,res)=>{
    await skeleton.waitFor({state:'hidden'});
    assert.equal(await skeleton.isVisible(),false);
    assert.equal(await page.locator('#inviteCode').isVisible(),true);
-   // A pending initial-hide timer cannot hide a newly shown skeleton.
-   await page.evaluate(()=>{App.finishInitialLoading();App.showLoadingSkeleton('student');});
-   await page.waitForTimeout(300);
+   // Completion is synchronous even when a new load follows immediately.
+   assert.equal(await page.evaluate(()=>{
+     App.showLoadingSkeleton();
+     App.finishInitialLoading();
+     const hidden=document.getElementById('initialLoadingSkeleton').hidden;
+     App.showLoadingSkeleton('student');
+     return hidden;
+   }),true);
    assert.equal(await skeleton.isVisible(),true);
    await page.evaluate(()=>App.finishInitialLoading());
    await page.waitForFunction(()=>document.getElementById('initialLoadingSkeleton').hidden);
@@ -179,8 +184,7 @@ const server=http.createServer((req,res)=>{
     assert.equal(await restoring.isVisible(),true);
     await assertLoginLocked(true);
     await page.evaluate(async()=>{resolveData();await restoreAttempt;});
-    await page.clock.runFor(220);
-    await skeleton.waitFor({state:'hidden'});
+    assert.equal(await skeleton.isVisible(),false);
     assert.equal(await page.locator('#adminDashboardView').isVisible(),true);
 
     // Quickly restored sessions bypass the checking label and failed data loading unlocks manual login.
@@ -189,13 +193,13 @@ const server=http.createServer((req,res)=>{
     await page.clock.runFor(300);
     assert.equal(await checking.isVisible(),false);
     await page.evaluate(async()=>{rejectData();await restoreAttempt;});
-    await page.clock.runFor(220);
+    assert.equal(await skeleton.isVisible(),false);
     assert.equal(await page.locator('#landingView').isVisible(),true);
     assert.match(await page.locator('#loginError').innerText(),/데이터 연결 실패/);
     await assertLoginLocked(false);
 
     await page.evaluate(async()=>{await beginRestore('none');await reportSession('unlinked');});
-    await page.clock.runFor(220);
+    assert.equal(await skeleton.isVisible(),false);
     assert.equal(await page.locator('#inviteCode').isVisible(),true);
 
     await page.evaluate(async()=>{

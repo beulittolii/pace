@@ -22,7 +22,8 @@
   <!-- Font Awesome Icons CDN -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <!-- Custom Styles -->
-  <link rel="stylesheet" href="style.css?v=20261219_cards" />
+  <link rel="preload" href="kbl-jump-eb-extended.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=20261222_loading" />
   <link rel="stylesheet" href="pace.css?v=20261219_calendar" />
   <style>
     /* 시험지 밑줄: 보라색 선 절대 방지, 시험지 표준 진회색 밑줄 강제 */
@@ -65,19 +66,17 @@
   </script>
 <link rel="stylesheet" href="auth.css?v=20261219_classic">
 <link rel="stylesheet" href="passage-paper.css?v=20261221_jump">
-<link rel="stylesheet" href="apple.css?v=20">
+<link rel="stylesheet" href="apple.css?v=21">
 <link rel="stylesheet" href="mobile.css?v=1" media="(max-width: 640px)">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
   <!-- Cloud data is loaded before the application UI is rendered. -->
-  <div id="initialLoadingSkeleton" class="initial-loading-skeleton" role="status" aria-label="데이터를 준비하고 있습니다">
-    <div class="initial-loading-skeleton__header"><div class="loading-brand" aria-hidden="true"><img src="pace-wordmark.svg?v=5" alt="" width="94" height="25"></div><p id="initialLoadingMessage" class="initial-loading-skeleton__message" hidden></p><div class="loading-header-action" aria-hidden="true"><div class="loading-button skeleton-shimmer"></div></div></div>
-    <div class="initial-loading-skeleton__content" aria-hidden="true">
-      <div class="loading-login"><div class="loading-intro dark"><div class="loading-eyebrow skeleton-shimmer"></div><div class="loading-title skeleton-shimmer"></div><div class="loading-title short skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-intro-foot"><div class="loading-eyebrow skeleton-shimmer"></div></div></div><div class="loading-form"><div class="loading-eyebrow skeleton-shimmer"></div><div class="loading-title skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-fields"><div class="loading-eyebrow skeleton-shimmer"></div><div class="loading-field skeleton-shimmer"></div><div class="loading-eyebrow skeleton-shimmer"></div><div class="loading-field skeleton-shimmer"></div><div class="loading-button skeleton-shimmer"></div></div></div></div>
-      <div class="loading-student"><div class="loading-heading"><div><div class="loading-eyebrow skeleton-shimmer"></div><div class="loading-title skeleton-shimmer"></div><div class="loading-title short skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-profile skeleton-shimmer"></div></div><div class="loading-date"><div class="loading-line skeleton-shimmer"></div><div class="loading-eyebrow skeleton-shimmer"></div></div></div><div class="loading-panels"><div class="loading-panel dark"><div class="loading-eyebrow skeleton-shimmer"></div><div class="loading-panel-copy"><div class="loading-title skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div></div><div class="loading-button skeleton-shimmer"></div></div><div class="loading-panel sage"><div class="loading-eyebrow skeleton-shimmer"></div><div class="loading-panel-copy"><div class="loading-title skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div></div><div class="loading-button skeleton-shimmer"></div></div></div><div class="loading-toolbar"><div class="loading-button skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div></div><div class="loading-calendar"><div class="loading-toolbar"><div class="loading-month skeleton-shimmer"></div><div class="loading-profile skeleton-shimmer"></div></div><div class="loading-weekdays"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div><div class="loading-calendar-grid"><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div><div class="loading-event skeleton-shimmer"></div></div><div><div class="loading-day skeleton-shimmer"></div></div></div></div></div>
-      <div class="loading-admin"><div class="loading-title skeleton-shimmer"></div><div class="loading-toolbar"><div class="loading-button skeleton-shimmer"></div><div class="loading-button skeleton-shimmer"></div><div class="loading-button skeleton-shimmer"></div></div><div class="loading-admin-card"><div class="loading-toolbar"><div class="loading-month skeleton-shimmer"></div><div class="loading-profile skeleton-shimmer"></div></div><div class="loading-table-row"><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div></div><div class="loading-table-row"><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div></div><div class="loading-table-row"><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div></div><div class="loading-table-row"><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div></div><div class="loading-table-row"><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div></div><div class="loading-table-row"><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div><div class="loading-line skeleton-shimmer"></div></div></div></div>
+  <div id="initialLoadingSkeleton" class="pace-loading" role="status" aria-label="데이터를 준비하고 있습니다">
+    <div class="pace-loading-words" aria-hidden="true">
+      <span>앞</span><span>으</span><span>로</span><i class="pace-ball"></i>
     </div>
+    <p id="initialLoadingMessage" hidden></p>
   </div>
   <script>
     // Authentication state is restored by Firebase after the app is ready.
@@ -1073,7 +1072,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v3.0.2</p>
+      <p>v3.0.3</p>
     </div>
   </footer>
 
@@ -3576,7 +3575,7 @@
 <script src="weekly_review_store.js?v=20261109_delete01"></script>
 <script src="writing-progress.js?v=20261217_writing"></script>
 <script src="passage-paper.js?v=20261219_lime"></script>
-<script src="app.js?v=20261221_mobile"></script>
+<script src="app.js?v=20261222_loading"></script>
 <script src="grammar.js?v=20261219_classic"></script>
 
 <script src="weekly_review.js?v=20261219_classic"></script>

@@ -89,6 +89,29 @@ test('a direct login attempt cannot submit credentials while the saved session i
   assert.deepEqual(calls, []);
 });
 
+test('initial loading renders the three slogan letters and a ball for every role',()=>{
+  const html=require('node:fs').readFileSync(require.resolve('../index.html'),'utf8');
+  const loader=html.slice(html.indexOf('id="initialLoadingSkeleton"'),html.indexOf('<!-- Top Global Navigation Bar'));
+  assert.ok(loader.includes('<span>앞</span><span>으</span><span>로</span>'));
+  assert.ok(loader.includes('class="pace-ball"'));
+  assert.ok(!loader.includes('skeleton-shimmer'));
+});
+
+test('loading ends synchronously and a retry clears the previous login message',()=>{
+  const source=require('node:fs').readFileSync(require.resolve('../app.js'),'utf8');
+  const loader={classList:{add(){},remove(){}},setAttribute(){},focus(){}};
+  const status={};
+  const document={addEventListener(){},getElementById:id=>({initialLoadingSkeleton:loader,initialLoadingMessage:status})[id]};
+  const app=require('node:vm').runInNewContext(source+'\nApp',{window:{},document,clearTimeout,setTimeout});
+  app.showLoadingSkeleton('admin','자동 로그인 중…');
+  assert.equal(status.textContent,'자동 로그인 중…');
+  app.finishInitialLoading();
+  assert.equal(loader.hidden,true);
+  app.showLoadingSkeleton('student');
+  assert.equal(loader.hidden,false);
+  assert.equal(status.hidden,true);
+});
+
 test('manual Firestore deployment page mirrors the complete production rules',()=>{
   const fs=require('node:fs');
   const html=fs.readFileSync(require.resolve('../firestore-rules.html'),'utf8');

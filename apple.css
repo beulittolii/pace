@@ -35,18 +35,15 @@ body :is(button,a,input,select,textarea,summary):focus-visible {outline:2px soli
 body input[type=search] {border-radius:var(--pill)}
 body :is(button,.glass-card,.modal-content,[class*='shadow-']) {box-shadow:none!important}
 body .glass-card,#studentCalendarContainer>.glass-card {border-radius:var(--card)!important;border-color:var(--pace-line)!important;backdrop-filter:none}
-body .glass-nav,.initial-loading-skeleton__header {background:rgb(255 255 255 / 85%)!important;backdrop-filter:saturate(180%) blur(20px)!important;border-color:var(--pace-line)}
+body .glass-nav {background:rgb(255 255 255 / 85%)!important;backdrop-filter:saturate(180%) blur(20px)!important;border-color:var(--pace-line)}
 .pace-wordmark {display:flex;align-items:center;flex:none;min-height:44px}
-.pace-wordmark img,.loading-brand img {width:clamp(74px,12vw,94px);height:auto}
-.loading-brand,.initial-loading-skeleton__message {color:var(--pace-ink)}
+.pace-wordmark img {width:clamp(74px,12vw,94px);height:auto}
 body>footer {background:transparent!important;border:0!important;color:var(--muted)!important}
-.initial-loading-skeleton .skeleton-shimmer {background:#e8e8ed!important}
-.initial-loading-skeleton :is(.dark,.sage,.loading-login,.loading-admin-card,.loading-calendar) {background:var(--pearl);border-color:var(--pace-line);border-radius:var(--card)}
 
 /* Account screens */
 body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32px clamp(16px,4vw,48px);display:grid;align-content:center}
-#landingView,#signupView,.loading-login {width:100%;max-width:1060px;margin:0 auto;min-height:0;border:0;border-radius:var(--card);grid-template-columns:1.15fr 1fr}
-#landingView,.loading-login {background:transparent;align-items:center;gap:clamp(32px,6vw,88px)}
+#landingView,#signupView {width:100%;max-width:1060px;margin:0 auto;min-height:0;border:0;border-radius:var(--card);grid-template-columns:1.15fr 1fr}
+#landingView {background:transparent;align-items:center;gap:clamp(32px,6vw,88px)}
 .pace-intro {align-items:center;text-align:center;background:transparent;color:var(--pace-ink);padding:24px 0 0;min-width:0}
 .pace-intro h1 {font:700 clamp(38px,4.5vw,56px)/1.23 var(--study-title);letter-spacing:-.015em;margin:0}
 .signup-aside em {color:var(--action-ink);text-decoration:underline var(--action) .18em;text-underline-offset:-.1em;text-decoration-skip-ink:none}
@@ -59,7 +56,7 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
 }
 .pace-intro>p {font-size:clamp(14px,1.45vw,17px);line-height:1.47;color:var(--muted);margin:17px 0 8px;word-break:keep-all}
 .pace-intro img {display:block;width:100%;max-width:470px;height:auto}
-#landingView>.glass-card,.loading-form {border-radius:var(--card)!important;padding:clamp(30px,4vw,52px);background:white;min-width:0}
+#landingView>.glass-card {border-radius:var(--card)!important;padding:clamp(30px,4vw,52px);background:white;min-width:0}
 #landingView h2.pace-login-title {font:600 34px/1.2 var(--display);letter-spacing:-.045em;color:var(--pace-ink);margin:0 0 8px}
 #landingView form label,.signup-card label {font-size:14px;color:var(--pace-ink);letter-spacing:-.016em}
 #landingView input:not([type=checkbox]),#signupForm input {min-height:50px;border-radius:11px!important;border:1px solid #d2d2d7!important;background:white;color:var(--pace-ink);font-size:16px;box-shadow:none!important}
@@ -242,13 +239,13 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
   #landingView button,.signup-card button {transition:scale .15s,background-color .2s}
 }
 @media (max-width:760px) {
-  #landingView,#signupView,.loading-login {grid-template-columns:minmax(0,1fr);max-width:460px;gap:20px}
+  #landingView,#signupView {grid-template-columns:minmax(0,1fr);max-width:460px;gap:20px}
   body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:20px 16px}
   .pace-intro {padding:0}
   .pace-intro h1 {font-size:34px}
   .pace-intro>p {margin:8px 0 0}
   .pace-intro img {width:180px;margin-bottom:-10px}
-  #landingView>.glass-card,.loading-form {padding:24px}
+  #landingView>.glass-card {padding:24px}
   #landingView h2.pace-login-title {font-size:26px;margin:0}
   #landingView .text-center {margin-bottom:20px}
   #landingView .pace-signup-link {margin-top:18px}

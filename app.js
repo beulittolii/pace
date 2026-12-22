@@ -34,12 +34,11 @@ const App = {
     }
   },
 
-  // 최초 진입과 로그인 데이터 준비에 같은 스켈레톤을 재사용합니다.
+  // 역할이나 안내 문구가 바뀌어도 같은 애니메이션을 이어서 재생합니다.
   showLoadingSkeleton(role = 'login', message = '') {
     const skeleton = document.getElementById('initialLoadingSkeleton');
     if (!skeleton) return;
-    clearTimeout(this.loadingSkeletonTimer);
-    skeleton.classList.remove('initial-loading-skeleton--leaving', 'initial-loading-skeleton--student', 'initial-loading-skeleton--admin');
+    skeleton.classList.remove('initial-loading-skeleton--student', 'initial-loading-skeleton--admin');
     if (role === 'student' || role === 'admin') skeleton.classList.add(`initial-loading-skeleton--${role}`);
     const status = document.getElementById('initialLoadingMessage');
     if (status) {
@@ -54,11 +53,7 @@ const App = {
 
   finishInitialLoading() {
     const skeleton = document.getElementById('initialLoadingSkeleton');
-    if (!skeleton) return;
-
-    clearTimeout(this.loadingSkeletonTimer);
-    skeleton.classList.add('initial-loading-skeleton--leaving');
-    this.loadingSkeletonTimer = setTimeout(() => { skeleton.hidden = true; }, 220);
+    if (skeleton) skeleton.hidden = true;
   },
 
   // 클라우드 동기화 상태 및 데이터 로딩 안내 배너 표시
