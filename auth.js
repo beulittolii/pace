@@ -126,6 +126,7 @@
       finally { this.managed = false; this.busy = false; this.setLoginLoading(false); }
     },
     async enter(showHome = true, loadingMessage = '') {
+      let dashboardId = null;
       if (showHome) App.showLoadingSkeleton('login', loadingMessage);
       try {
         this.clearData();
@@ -133,9 +134,12 @@
         if (!this.admin && !this.member) { this.open(2); return; }
         if (showHome) App.showLoadingSkeleton(this.admin ? 'admin' : 'student', loadingMessage);
         await this.loadData();
-        if (showHome) this.home();
+        if (showHome) {
+          this.home();
+          dashboardId = this.admin ? 'adminDashboardView' : 'studentDashboardView';
+        }
         this.watchMembership();
-      } finally { if (showHome) App.finishInitialLoading(); }
+      } finally { if (showHome) App.finishInitialLoading(dashboardId); }
     },
     home() {
       this.close();

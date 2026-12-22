@@ -23,9 +23,15 @@ body {
 
 /* PACE 초기 로딩: 데이터가 준비되면 애니메이션 도중에도 즉시 숨긴다. */
 body:has(#initialLoadingSkeleton:not([hidden])) > :is(header, main, footer, aside) { visibility:hidden; }
-.pace-loading:not([hidden]) {
-  position:fixed; inset:0; z-index:100; display:grid; place-items:center;
+.pace-loading {
+  position:fixed; inset:0; z-index:100; place-items:center;
   background:var(--pace-deep, #272729); color:white; overflow:hidden;
+}
+.pace-loading:not([hidden]) { display:grid; }
+/* hidden은 즉시 적용하고, 지원하는 브라우저에서만 마지막 프레임까지 그린다. */
+.pace-loading-exit[hidden] {
+  opacity:0; pointer-events:none;
+  transition:opacity 300ms ease-out, display 300ms allow-discrete;
 }
 .pace-loading-words {
   position:relative; display:flex; font:800 clamp(32px, 10vw, 42px)/1 JumpWide, sans-serif;

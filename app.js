@@ -38,7 +38,10 @@ const App = {
   showLoadingSkeleton(role = 'login', message = '') {
     const skeleton = document.getElementById('initialLoadingSkeleton');
     if (!skeleton) return;
-    skeleton.classList.remove('initial-loading-skeleton--student', 'initial-loading-skeleton--admin');
+    this.dashboardEntrance?.cancel();
+    this.dashboardEntrance = null;
+    skeleton.inert = false;
+    skeleton.classList.remove('pace-loading-exit', 'initial-loading-skeleton--student', 'initial-loading-skeleton--admin');
     if (role === 'student' || role === 'admin') skeleton.classList.add(`initial-loading-skeleton--${role}`);
     const status = document.getElementById('initialLoadingMessage');
     if (status) {
@@ -51,9 +54,20 @@ const App = {
     skeleton.focus({ preventScroll: true });
   },
 
-  finishInitialLoading() {
+  finishInitialLoading(dashboardId = null) {
     const skeleton = document.getElementById('initialLoadingSkeleton');
-    if (skeleton) skeleton.hidden = true;
+    // 자동 로그인 복구가 끝날 때 같은 완료 알림이 한 번 더 올 수 있다.
+    if (!skeleton || skeleton.hidden) return;
+    const dashboard = dashboardId && document.getElementById(dashboardId);
+    if (dashboard && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      skeleton.inert = true;
+      skeleton.classList.add('pace-loading-exit');
+      this.dashboardEntrance = dashboard.animate?.(
+        [{ translate: '0 6px' }, { translate: '0 0' }],
+        { duration: 300, easing: 'ease-out' }
+      );
+    }
+    skeleton.hidden = true;
   },
 
   // 클라우드 동기화 상태 및 데이터 로딩 안내 배너 표시

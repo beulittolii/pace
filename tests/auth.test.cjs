@@ -61,7 +61,7 @@ function loginFixture(remember = false) {
   const window = {document:{}};
   vm.runInNewContext(fs.readFileSync(require.resolve('../auth.js'),'utf8'), {
     window, document:{getElementById:id=>fields[id],querySelector:s=>s.endsWith('form')?form:button},
-    App:{showLoadingSkeleton:role=>visuals.push(role || 'login'),finishInitialLoading:()=>visuals.push('hide'),showLanding:async()=>visuals.push('landing')}
+    App:{showLoadingSkeleton:role=>visuals.push(role || 'login'),finishInitialLoading:id=>visuals.push(id || 'hide'),showLanding:async()=>visuals.push('landing')}
   });
   const auth = window.PaceAuth, calls = [];
   auth.ready = async()=>{};
@@ -329,7 +329,7 @@ test('authentication shows button loading before the data skeleton and rejects d
   signing.resolve();await new Promise(setImmediate);
   assert.deepEqual(visuals,['login','student']);
   data.resolve();await pending;
-  assert.deepEqual(visuals,['login','student','home','hide']);
+  assert.deepEqual(visuals,['login','student','home','studentDashboardView']);
   assert.equal(button.disabled,false);
   assert.equal(label.textContent,'로그인');
   assert.equal(attributes['aria-busy'],undefined);
@@ -346,7 +346,7 @@ test('failed authentication restores button without showing the skeleton and per
   assert.equal(button.disabled,false);assert.equal(label.textContent,'로그인');
   auth.f.signInWithEmailAndPassword=signIn;
   await auth.login();
-  assert.deepEqual(visuals,['login','student','home','hide']);
+  assert.deepEqual(visuals,['login','student','home','studentDashboardView']);
 });
 
 test('data failure closes the skeleton, restores landing and allows a successful retry', async()=>{
@@ -358,13 +358,13 @@ test('data failure closes the skeleton, restores landing and allows a successful
   assert.equal(auth.member,null);assert.equal(button.disabled,false);
   auth.loadData=async()=>{};
   await auth.login();
-  assert.deepEqual(visuals.slice(4),['login','student','home','hide']);
+  assert.deepEqual(visuals.slice(4),['login','student','home','studentDashboardView']);
 });
 
 test('admin, automatic sign-in and incomplete membership leave no skeleton over the destination', async()=>{
   const admin=loadingFixture('admin');
   await admin.auth.enter();
-  assert.deepEqual(admin.visuals,['login','admin','home','hide']);
+  assert.deepEqual(admin.visuals,['login','admin','home','adminDashboardView']);
   const incomplete=loadingFixture('none');
   await incomplete.auth.login();
   assert.deepEqual(incomplete.visuals,['login','signup-2','hide']);
