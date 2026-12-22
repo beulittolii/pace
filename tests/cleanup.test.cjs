@@ -9,6 +9,28 @@ function fixture() {
   run(fs.readFileSync(path.join(__dirname, '..', 'data.js'), 'utf8'));
   return run;
 }
+test('administrator navigation belongs to the sticky header and follows the visible screen',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+  const header=html.match(/<header class="sticky[\s\S]*?<\/header>/)[0];
+  assert.match(header,/pace-wordmark[\s\S]*id="adminNavigation"[\s\S]*headerNavActions/);
+  assert.doesNotMatch(html,/admin-banner|학업관리 대시보드|관리자 종료/);
+  for(const tab of ['Tests','Students','Vocab','Backup']) assert.ok(header.includes(`id="adminTabBtn${tab}"`));
+  const run=fixture();
+  run(`const window={scrollTo({top}){this.scrollY=top},scrollY:350},els={adminNavigation:{hidden:true},headerNavActions:{}};
+    const document={addEventListener(){},getElementById:id=>els[id]};
+    for(const suffix of ['Tests','Students','Vocab','Backup']) els['adminTabBtn'+suffix]={setAttribute(k,v){this[k]=v}};`);
+  run(fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8'));
+  run(`App.renderAdminDashboard=()=>{};Object.assign(App.state,{view:'admin',isAdminLoggedIn:true});App.updateHeaderActions();App.switchAdminTab('students')`);
+  assert.equal(run('els.adminNavigation.hidden'),false);
+  assert.equal(run('window.scrollY'),0);
+  assert.equal(run(`els.adminTabBtnStudents['aria-pressed']`),'true');
+  assert.equal(run(`els.adminTabBtnTests['aria-pressed']`),'false');
+  for(const view of ['student','landing','admin']) {
+    run(`App.state.view='${view}';App.state.isAdminStudentPreview=${view==='admin'};App.updateHeaderActions()`);
+    assert.equal(run('els.adminNavigation.hidden'),true);
+  }
+});
+
 test('text result deletion removes cloud documents and preserves other tests', async () => {
   const run = fixture();
   run(`const removed=[]; AppData.loadCollection=async()=>[{id:'real-doc',studentId:1,testId:'gone'},{id:'keep',studentId:2,testId:'live'}]; AppData.removeDocument=async(c,id)=>removed.push(c+'/'+id);`);

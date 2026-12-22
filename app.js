@@ -643,6 +643,8 @@ const App = {
     document.getElementById('weeklyReviewView')?.classList.toggle('hidden', this.state.view !== 'weeklyReview');
     document.getElementById('grammarCompletionView')?.classList.toggle('hidden', this.state.view !== 'grammarResult');
     document.getElementById('grammarTestView')?.classList.toggle('hidden', this.state.view !== 'grammarTest');
+    const navigation = document.getElementById('adminNavigation');
+    if (navigation) navigation.hidden = this.state.view !== 'admin' || !this.state.isAdminLoggedIn || this.state.isAdminStudentPreview;
     const container = document.getElementById('headerNavActions');
     if (!container) return;
 
@@ -2839,20 +2841,20 @@ const App = {
   switchAdminTab(tabName) {
     if (!['tests', 'students', 'vocab', 'backup'].includes(tabName)) tabName = 'tests';
     this.state.adminTab = tabName;
+    this.showAdminTabContent(tabName);
+    this.renderAdminDashboard();
+    window.scrollTo({top:0, behavior:'instant'});
+  },
+
+  showAdminTabContent(tabName) {
     // 모든 관리자 탭을 한 곳에서 토글해, 이전 카테고리 내용이 함께 남지 않게 한다.
     ['Tests', 'Assessment', 'SchoolGrade', 'TargetUniv', 'Overview', 'Students', 'Backup', 'Vocab'].forEach(t => {
       const btn = document.getElementById(`adminTabBtn${t}`);
       const content = document.getElementById(`adminTabContent${t}`);
-      if (t.toLowerCase() === tabName) {
-        if (btn) btn.className = 'pb-3 px-2 border-b-2 border-indigo-600 font-bold text-xs sm:text-sm text-indigo-600 flex items-center gap-2 whitespace-nowrap';
-        if (content) content.classList.remove('hidden');
-      } else {
-        if (btn) btn.className = 'pb-3 px-2 border-b-2 border-transparent font-medium text-xs sm:text-sm text-slate-500 hover:text-slate-800 flex items-center gap-2 whitespace-nowrap';
-        if (content) content.classList.add('hidden');
-      }
+      const selected = t.toLowerCase() === tabName;
+      btn?.setAttribute('aria-pressed', String(selected));
+      content?.classList.toggle('hidden', !selected);
     });
-
-    this.renderAdminDashboard();
   },
 
   renderAdminDashboard() {

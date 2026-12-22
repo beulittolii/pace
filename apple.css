@@ -38,6 +38,18 @@ body .glass-card,#studentCalendarContainer>.glass-card {border-radius:var(--card
 body .glass-nav {background:rgb(255 255 255 / 85%)!important;backdrop-filter:saturate(180%) blur(20px)!important;border-color:var(--pace-line)}
 .pace-wordmark {display:flex;align-items:center;flex:none;min-height:44px}
 .pace-wordmark img {width:clamp(74px,12vw,94px);height:auto}
+.admin-tabs:not([hidden]) {display:flex;align-self:stretch;align-items:stretch;gap:clamp(18px,2.3vw,34px);margin:0 auto 0 clamp(26px,3vw,46px);min-width:0}
+.admin-tabs button {white-space:nowrap;min-height:44px;font-size:14px;font-weight:500;color:#66666b;border-bottom:3px solid transparent;padding-top:3px}
+.admin-tabs button:hover {color:var(--primary)}
+.admin-tabs button[aria-pressed=true] {color:var(--pace-ink);font-weight:700;border-bottom-color:currentColor}
+.glass-nav:has(.admin-tabs:not([hidden])) #headerNavActions {flex:none}
+#adminDataSyncNoticeBanner.hidden + #adminTabContentTests {margin-top:0}
+@media(max-width:900px) {
+  body>header.glass-nav>div:has(.admin-tabs:not([hidden])) {display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:64px auto;height:auto}
+  .admin-tabs:not([hidden]) {grid-column:1/-1;grid-row:2;margin:0;justify-content:space-between;gap:10px;overflow-x:auto}
+  .admin-tabs + div {justify-self:end;min-width:0}
+  .admin-tabs button {font-size:13px}
+}
 body>footer {background:transparent!important;border:0!important;color:var(--muted)!important}
 
 /* Account screens */
@@ -110,16 +122,6 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
 .weekly-review-exclusions,.weekly-review-exclusion-options label {background:var(--tint);color:var(--primary);border-color:var(--tint-line)}
 .weekly-review-exclusions>button,.weekly-review-exclusions>button:hover,.weekly-review-day-circle.is-complete {background:var(--primary);border-color:var(--primary)}
 .weekly-review-exclusion-options input {accent-color:var(--primary)}
-.admin-banner {background:var(--pace-deep);border-radius:var(--card);padding:clamp(20px,3vw,32px)}
-.admin-banner>div:first-child>div:first-child {flex:none;background:var(--action);color:var(--action-ink);border:none;border-radius:50%}
-.admin-banner h2 {font-size:clamp(19px,2vw,28px);line-height:1.3}
-.admin-banner p {font-size:14px;line-height:1.5;word-break:keep-all;margin-top:6px}
-.admin-banner button {min-height:44px;border-radius:var(--pill);border-color:#86868b;color:white;white-space:nowrap;padding-inline:18px}
-.admin-banner button:hover {background:#414143;border-color:var(--on-dark)}
-.admin-tabs {display:flex;gap:4px;width:fit-content;max-width:100%;padding:4px;border-radius:var(--pill);background:#e8e8ed;flex-wrap:wrap}
-.admin-tabs button {border:0;border-radius:var(--pill);padding:0 18px;min-height:44px;justify-content:center;color:#515154}
-.admin-tabs button:hover {color:var(--primary)}
-.admin-tabs .border-indigo-600 {background:white;color:var(--pace-ink)}
 #adminDashboardView table {font-size:14px;font-variant-numeric:tabular-nums}
 #adminDashboardView th {background:var(--pace-paper);color:#515154;font-size:13px;letter-spacing:-.01em}
 #adminDashboardView td {border-color:var(--pace-line)}
@@ -212,14 +214,6 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
   #adminExamSummary button {padding:12px 6px;justify-items:center;font-size:12px}
   #adminExamSummary strong {font-size:22px}
 }
-@media(max-width:760px) {
-  .admin-tabs {display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:var(--card)}
-  .admin-tabs button {padding:4px;white-space:normal;word-break:keep-all;border-radius:14px;font-size:13px}
-  .admin-banner>div:first-child {align-items:flex-start}
-  .admin-banner>div:first-child>div:first-child {width:36px;height:36px;font-size:16px}
-  .admin-banner h2+span {white-space:nowrap}
-  .admin-banner p {font-size:13px}
-}
 
 /* Study dialogs, exam and assessment controls */
 .pace-dialog>.pace-dialog-shell,.pace-password-dialog {box-shadow:none!important;border-radius:var(--card);border-color:var(--pace-line)}
@@ -265,7 +259,7 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
   .test-heading:has(~ .test-split,~ form .test-split) button:focus-visible {outline-color:var(--on-dark)!important}
 }
 .test-work button:disabled {background:var(--pace-paper)!important;border-color:var(--pace-line);color:#626266!important;opacity:1}
-.test-rail :focus-visible,.admin-banner button:focus-visible {outline-color:var(--on-dark)!important}
+.test-rail :focus-visible {outline-color:var(--on-dark)!important}
 #detailModalBody .weekly-review-summary {background:var(--pace-paper)!important;border-color:var(--pace-line);border-radius:var(--card)}
 #detailModalBody .weekly-review-modal-stats {grid-template-columns:1.4fr 1fr 1fr;gap:8px}
 #detailModalBody .weekly-review-modal-stats strong {color:var(--pace-ink);font-size:clamp(15px,2.3vw,22px);word-break:keep-all}

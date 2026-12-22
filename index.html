@@ -66,8 +66,8 @@
   </script>
 <link rel="stylesheet" href="auth.css?v=20261222_invites">
 <link rel="stylesheet" href="passage-paper.css?v=20261221_jump">
-<link rel="stylesheet" href="apple.css?v=20261222_exams">
-<link rel="stylesheet" href="mobile.css?v=20261222_exams" media="(max-width: 640px)">
+<link rel="stylesheet" href="apple.css?v=20261222_nav">
+<link rel="stylesheet" href="mobile.css?v=20261222_nav" media="(max-width: 640px)">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
@@ -88,6 +88,13 @@
       <button type="button" class="pace-wordmark" onclick="App.handleLogoClick()" aria-label="PACE 홈">
         <img src="pace-wordmark.svg?v=5" width="94" height="25" alt="PACE">
       </button>
+
+      <nav id="adminNavigation" class="admin-tabs" aria-label="관리자 메뉴" hidden>
+        <button type="button" id="adminTabBtnTests" aria-controls="adminTabContentTests" aria-pressed="true" onclick="App.switchAdminTab('tests')">시험 &amp; 성적</button>
+        <button type="button" id="adminTabBtnStudents" aria-controls="adminTabContentStudents" aria-pressed="false" onclick="App.switchAdminTab('students')">학생 프로필</button>
+        <button type="button" id="adminTabBtnVocab" aria-controls="adminTabContentVocab" aria-pressed="false" onclick="App.switchAdminTab('vocab')">단어 세트</button>
+        <button type="button" id="adminTabBtnBackup" aria-controls="adminTabContentBackup" aria-pressed="false" onclick="App.switchAdminTab('backup')">데이터 관리</button>
+      </nav>
 
       <!-- Cloud Sync Badge & Header Actions -->
       <div class="flex items-center gap-2 sm:gap-3">
@@ -387,51 +394,6 @@
     <section id="adminDashboardView" class="hidden space-y-6">
       <!-- Cloud Sync & Data Loading Status Notice -->
       <div id="adminDataSyncNoticeBanner" class="hidden"></div>
-
-      <!-- Admin Top Banner -->
-      <div class="admin-banner text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div class="flex items-center space-x-3">
-          <div class="w-12 h-12 rounded-xl bg-indigo-500/30 border border-indigo-400/40 flex items-center justify-center text-xl text-indigo-300">
-            <i class="fa-solid fa-chalkboard-user"></i>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="text-xl font-bold">학업관리 대시보드</h2>
-              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500 text-white">인증됨</span>
-            </div>
-            <p class="text-xs text-slate-300 mt-0.5">학생별 수행평가, 내신 성적, 모의고사(사설 포함) 및 학습 시험 일정을 통합 관리하세요.</p>
-          </div>
-        </div>
-
-        <div class="flex items-center space-x-2 self-end sm:self-auto">
-          <button onclick="App.logoutAdmin()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5">
-            <i class="fa-solid fa-right-from-bracket"></i>
-            <span>관리자 종료</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Admin Tab Navigation -->
-      <div class="admin-tabs">
-        <button id="adminTabBtnTests" onclick="App.switchAdminTab('tests')" class="pb-3 px-2 border-b-2 border-indigo-600 font-bold text-xs sm:text-sm text-indigo-600 flex items-center gap-1.5 whitespace-nowrap">
-          <i class="fa-solid fa-list-check"></i>
-          <span>시험 & 성적 관리</span>
-        </button>
-
-
-        <button id="adminTabBtnStudents" onclick="App.switchAdminTab('students')" class="pb-3 px-2 border-b-2 border-transparent font-medium text-xs sm:text-sm text-slate-500 hover:text-slate-800 flex items-center gap-1.5 whitespace-nowrap">
-          <i class="fa-solid fa-user-pen"></i>
-          <span>학생 프로필 수정</span>
-        </button>
-        <button id="adminTabBtnVocab" onclick="App.switchAdminTab('vocab')" class="pb-3 px-2 border-b-2 border-transparent font-medium text-xs sm:text-sm text-slate-500 hover:text-slate-800 flex items-center gap-1.5 whitespace-nowrap">
-          <i class="fa-solid fa-spell-check"></i>
-          <span>단어 세트 관리</span>
-        </button>
-        <button id="adminTabBtnBackup" onclick="App.switchAdminTab('backup')" class="pb-3 px-2 border-b-2 border-transparent font-medium text-xs sm:text-sm text-slate-500 hover:text-slate-800 flex items-center gap-1.5 whitespace-nowrap">
-          <i class="fa-solid fa-database"></i>
-          <span>데이터 백업 & 초기화</span>
-        </button>
-      </div>
 
       <!-- ================= Admin Tab 1: Tests Management ================= -->
       <div id="adminTabContentTests">
@@ -1071,7 +1033,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v3.0.8</p>
+      <p>v3.0.9</p>
     </div>
   </footer>
 
@@ -3574,7 +3536,7 @@
 <script src="weekly_review_store.js?v=20261109_delete01"></script>
 <script src="writing-progress.js?v=20261217_writing"></script>
 <script src="passage-paper.js?v=20261219_lime"></script>
-<script src="app.js?v=20261222_exams"></script>
+<script src="app.js?v=20261222_nav"></script>
 <script src="grammar.js?v=20261222_exams"></script>
 
 <script src="weekly_review.js?v=20261222_exams"></script>
@@ -4744,12 +4706,8 @@ const AcademicManager = {
       App.switchAdminTab = (tabName) => {
         const requestedTab = String(tabName).toLowerCase();
         const lower = ['tests', 'students', 'vocab', 'backup'].includes(requestedTab) ? requestedTab : 'tests';
-        if (App.state) App.state.adminTab = lower;
         this.currentAdminTab = lower;
-        if (origSwitchAdminTab) {
-          origSwitchAdminTab(lower);
-        }
-        this.handleAdminTabSwitch(lower);
+        origSwitchAdminTab(lower);
       };
     }
 
@@ -9104,33 +9062,7 @@ const AcademicManager = {
     this.currentAdminTab = lower;
     if (App && App.state) App.state.adminTab = lower;
 
-    const tabMap = {
-      tests: 'Tests',
-      assessment: 'Assessment',
-      schoolgrade: 'SchoolGrade',
-      targetuniv: 'TargetUniv',
-      overview: 'Overview',
-      students: 'Students',
-      vocab: 'Vocab',
-      backup: 'Backup'
-    };
-
-    Object.entries(tabMap).forEach(([t, suffix]) => {
-      const btn = document.getElementById(`adminTabBtn${suffix}`);
-      const content = document.getElementById(`adminTabContent${suffix}`);
-
-      if (t === lower) {
-        if (btn) {
-          btn.className = 'pb-3 px-2 border-b-2 border-indigo-600 font-bold text-xs sm:text-sm text-indigo-600 flex items-center gap-1.5 whitespace-nowrap';
-        }
-        if (content) content.classList.remove('hidden');
-      } else {
-        if (btn) {
-          btn.className = 'pb-3 px-2 border-b-2 border-transparent font-medium text-xs sm:text-sm text-slate-500 hover:text-slate-800 flex items-center gap-1.5 whitespace-nowrap';
-        }
-        if (content) content.classList.add('hidden');
-      }
-    });
+    App.showAdminTabContent(lower);
 
     if (lower === 'assessment') this.renderAdminAssessmentsTab();
     else if (lower === 'schoolgrade') this.renderAdminSchoolGradeTab();

@@ -412,10 +412,12 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.equal(await vocabRow.locator('.admin-exam-type').evaluate(el => getComputedStyle(el).whiteSpace), 'nowrap');
     await page.screenshot({ path: `/private/tmp/pace-admin-types-${width}.png`, fullPage: true });
-    assert.equal(await style('#adminDashboardView > div:has(h2)', 'backgroundColor'), 'rgb(39, 39, 41)');
-    assert.equal(await style('#adminTabBtnTests', 'backgroundColor'), 'rgb(255, 255, 255)');
+    assert.equal(await page.locator('.admin-banner').count(),0);
+    assert.equal(await page.locator('header #adminNavigation').isVisible(),true);
+    assert.equal(await page.locator('#adminTabBtnTests').getAttribute('aria-pressed'),'true');
+    assert.equal(await style('#adminTabBtnTests','borderBottomWidth'),'3px');
     assert.ok(await page.locator('.admin-tabs button').evaluateAll(items => items.every(el => el.offsetHeight >= 44 && el.scrollWidth <= el.clientWidth)));
-    assert.equal(await style('.admin-banner button', 'borderTopColor'), 'rgb(134, 134, 139)');
+    assert.equal(await page.locator('header button[onclick="App.logoutAdmin()"]').count(),1);
     assert.ok(await vocabRow.evaluate(row => row.lastElementChild.getBoundingClientRect().right <= innerWidth));
   }
   await page.evaluate(()=>{
