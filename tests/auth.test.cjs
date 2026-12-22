@@ -112,6 +112,22 @@ test('loading ends synchronously and a retry clears the previous login message',
   assert.equal(status.hidden,true);
 });
 
+test('초대 코드에는 사용자 이름만 표시하고 학생 재연결 기능을 제공하지 않는다',async()=>{
+  const container={};
+  const window={document:{}};
+  require('node:vm').runInNewContext(require('node:fs').readFileSync(require.resolve('../auth.js'),'utf8'),{
+    window,document:{getElementById:()=>container},App:{escapeHtml:String},AppData:{getStudents:()=>[]}
+  });
+  const auth=window.PaceAuth;
+  const docs={invites:[{data:()=>({code:'TEST12',usedBy:'u',status:'used'})}],members:[{id:'u',data:()=>({name:'김민서',loginId:'private-id'})}]};
+  auth.admin=true;
+  auth.raw={collection:(_,key)=>key,getDocs:async key=>({docs:docs[key]})};
+  await auth.renderAdmin();
+  assert.equal(typeof auth.linkStudent,'undefined');
+  assert.match(container.innerHTML,/TEST12.*사용 완료 · 김민서/s);
+  assert.doesNotMatch(container.innerHTML,/private-id|<select|기존 학생 연결/);
+});
+
 test('manual Firestore deployment page mirrors the complete production rules',()=>{
   const fs=require('node:fs');
   const html=fs.readFileSync(require.resolve('../firestore-rules.html'),'utf8');

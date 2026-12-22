@@ -353,38 +353,11 @@
       if (!container || !this.admin) return;
       try {
         const [invites, members] = await Promise.all(['invites','members'].map(c => this.raw.getDocs(this.raw.collection(this.db,c))));
-        this.members = members.docs.map(s => ({ ...s.data(), uid: s.id }));
+        const memberNames = new Map(members.docs.map(s => [s.id, s.data().name]));
         const esc = value => App.escapeHtml(String(value ?? ''));
         const codes = invites.docs.map(s => s.data()).sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-        container.innerHTML = `<div class="pace-account-heading"><div><span class="pace-kicker">INVITE TO PACE</span><h3>초대 코드 관리</h3></div><button class="signup-primary" onclick="PaceAuth.issueCode()">초대 코드 발급</button></div><p id="latestInvite" role="status">코드 하나로 한 명을 초대할 수 있어요.</p><div class="invite-list">${codes.map(c => `<div class="invite-row"><strong>${esc(c.code)}</strong><span>${({ unused:'미사용',used:'사용 완료',cancelled:'취소' })[c.status]}${c.usedBy ? ` · ${esc(this.members.find(m => m.uid === c.usedBy)?.name || '회원')}` : ''}</span><small>${c.createdAt?.toDate ? esc(c.createdAt.toDate().toLocaleDateString('ko-KR')) : ''}</small>${c.status === 'unused' ? `<button onclick="PaceAuth.copyCode('${esc(c.code)}')">복사</button><button onclick="PaceAuth.cancelCode('${esc(c.code)}')">취소</button>` : ''}</div>`).join('') || '<p>아직 발급한 코드가 없어요.</p>'}</div><h3>가입 회원 · 기존 학생 연결</h3>${this.members.map(m => `<div class="invite-row"><strong>${esc(m.name)}</strong><span>${esc(m.loginId)}</span><select aria-label="${esc(m.name)} 학생 연결" id="link_${esc(m.uid)}"><option value="">기존 학생 선택</option>${AppData.getStudents().filter(s => !s.accountUid && s.id !== m.studentId).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select><button onclick="PaceAuth.linkStudent('${esc(m.uid)}')">연결</button></div>`).join('') || '<p>아직 가입한 회원이 없어요.</p>'}`;
+        container.innerHTML = `<div class="pace-account-heading"><div><span class="pace-kicker">INVITE TO PACE</span><h3>초대 코드 관리</h3></div><button class="signup-primary" onclick="PaceAuth.issueCode()">초대 코드 발급</button></div><p id="latestInvite" role="status">코드 하나로 한 명을 초대할 수 있어요.</p><div class="invite-list">${codes.map(c => `<div class="invite-row"><strong>${esc(c.code)}</strong><span>${({ unused:'미사용',used:'사용 완료',cancelled:'취소' })[c.status]}${c.usedBy ? ` · ${esc(memberNames.get(c.usedBy) || '회원')}` : ''}</span><small>${c.createdAt?.toDate ? esc(c.createdAt.toDate().toLocaleDateString('ko-KR')) : ''}</small>${c.status === 'unused' ? `<button onclick="PaceAuth.copyCode('${esc(c.code)}')">복사</button><button onclick="PaceAuth.cancelCode('${esc(c.code)}')">취소</button>` : ''}</div>`).join('') || '<p>아직 발급한 코드가 없어요.</p>'}</div>`;
       } catch (e) { container.textContent = this.error(e); }
-    },
-    async linkStudent(uid) {
-      const id = Number(document.getElementById(`link_${uid}`).value);
-      if (!id) return;
-      try {
-        const f = this.raw, memberRef = this.ref('members',uid);
-        const member = (await f.getDoc(memberRef)).data();
-        if (!member) throw Error('회원을 찾을 수 없어요.');
-        // Freeze this profile before checking all dependent records, preventing concurrent writes.
-        await f.updateDoc(this.ref('students',member.studentId), { linking: true });
-        try {
-          for (const c of ['tests','vocabTestResults','textMemorizeResults']) {
-            const records = await f.getDocs(f.query(f.collection(this.db,c),f.where('studentId','==',member.studentId),f.limit(1)));
-            if (!records.empty) throw Error('새 프로필에 학습 기록이 있어요. 자동으로 합치지 않았습니다.');
-          }
-          const academic = await f.getDocs(f.query(f.collection(this.db,'academicRecords'),f.where('studentId','==',member.studentId)));
-          if (academic.docs.some(s => { const items = s.data().items; return Array.isArray(items) ? items.length : Object.keys(items || {}).length; })) throw Error('새 프로필에 학업 기록이 있어 연결할 수 없어요.');
-          await f.runTransaction(this.db, async tx => {
-            const current = await tx.get(memberRef), oldRef = this.ref('students',member.studentId), old = await tx.get(oldRef);
-            const targetRef = this.ref('students',id), target = await tx.get(targetRef);
-            if (current.data()?.studentId !== member.studentId || !old.data()?.newAccount || !target.exists() || target.data().accountUid) throw Error('이미 연결되었거나 변경된 학생이에요.');
-            tx.update(memberRef, { studentId:id, name:target.data().name });
-            tx.update(targetRef, { accountUid:uid }); tx.delete(oldRef);
-          });
-        } finally { const old = await f.getDoc(this.ref('students',member.studentId)); if (old.exists()) await f.updateDoc(old.ref,{linking:false}); }
-        await this.loadData(); await this.renderAdmin(); App.toast('기존 학습 기록을 연결했어요.', 'success');
-      } catch (e) { App.toast(this.error(e), 'error'); }
     }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
