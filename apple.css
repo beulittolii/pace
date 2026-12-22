@@ -179,7 +179,7 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
   #vocabLibrary thead {display:none}
   #vocabRows {display:block}
   #vocabRows tr {display:grid;grid-template-columns:minmax(0,1fr) auto;padding:14px;gap:8px}
-  #vocabRows tr td {display:block;padding:0;width:auto;min-width:0}
+  #vocabRows tr td:nth-child(n) {display:block;padding:0;width:auto;min-width:0}
   #vocabRows td:nth-child(3),#vocabRows td[colspan] {grid-column:1/-1}
   .vocab-actions button {flex:1 0 auto;min-height:44px;padding:6px;font-size:12px}
   #vocabLibrary .admin-search {max-width:none}
