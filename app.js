@@ -3252,53 +3252,61 @@ const App = {
   },
 
   // 관리자 탭 3: 학생 프로필 정보 수정
+  renderProfileRoster(query = document.getElementById('profileSearch')?.value || '') {
+    const roster = document.getElementById('profileRoster');
+    if (!roster) return;
+    const students = AppData.getStudents();
+    const count = document.getElementById('profileCount');
+    if (count) count.textContent = `${students.length}명`;
+    const matches = students.filter(s => `${s.name} #${s.id}`.toLowerCase().includes(query.trim().toLowerCase()));
+    roster.innerHTML = matches.map(s => `
+      <button aria-pressed="${this.state.profileId === s.id}" onclick="App.selectProfile(${s.id})">
+        <span class="exam-avatar">${this.escapeHtml(s.name.slice(0,1))}</span>${this.escapeHtml(s.name)}<small>#${s.id}</small>
+      </button>`).join('') || `<p class="admin-empty">${students.length ? '검색 결과가 없습니다.' : '등록된 학생이 없습니다.'}</p>`;
+  },
+
+  selectProfile(id) {
+    if (id === this.state.profileId) return;
+    const current = AppData.getStudents().find(s => s.id === this.state.profileId);
+    const name = document.getElementById(`editStudentName_${current?.id}`);
+    const mode = document.getElementById(`editStudentAccessMode_${current?.id}`);
+    if (current && name && mode && (name.value !== current.name || mode.value !== (current.accessMode || 'FULL')) &&
+        !confirm('저장하지 않은 변경 사항을 버리고 다른 학생을 선택할까요?')) return;
+    this.state.profileId = id;
+    this.renderProfileEditor();
+  },
+
   renderAdminStudentsTab() {
+    this.renderProfileEditor();
+  },
+
+  renderProfileEditor() {
     const container = document.getElementById('adminStudentsEditGrid');
     if (!container) return;
-
     const students = AppData.getStudents();
+    const student = students.find(s => s.id === this.state.profileId) || students[0];
+    this.state.profileId = student?.id;
+    this.renderProfileRoster();
+    if (!student) { container.innerHTML = ''; return; }
+    const isDeleting = this._deletingStudentIds?.has(student.id);
     container.innerHTML = `
-      ${students.map(student => {
-      const isDeleting = this._deletingStudentIds?.has(student.id);
-      return `
-        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-          <div class="flex items-center space-x-3">
-            <div class="w-10 h-10 rounded-full bg-gradient-to-b from-slate-300 to-slate-400 text-white flex items-center justify-center text-sm shadow-sm flex-shrink-0 border border-slate-200">
-              <i class="fa-solid fa-user text-white/90"></i>
-            </div>
-            <div>
-              <span class="text-xs font-bold text-indigo-600">학생 #${student.id}</span>
-              <h4 class="font-bold text-slate-900">${this.escapeHtml(student.name)}</h4>
-            </div>
-          </div>
-
-          <div class="space-y-2 text-xs">
-            <div>
-              <label class="block font-bold text-slate-600 mb-0.5">학생 이름</label>
-              <input type="text" id="editStudentName_${student.id}" value="${this.escapeHtml(student.name)}" class="w-full py-2 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 bg-white" />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-600 mb-0.5">사용 권한</label>
-              <select id="editStudentAccessMode_${student.id}" class="w-full py-2 px-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 bg-white">
-                <option value="FULL" ${student.accessMode === 'CALENDAR_ONLY' ? '' : 'selected'}>전체 기능 사용</option>
-                <option value="CALENDAR_ONLY" ${student.accessMode === 'CALENDAR_ONLY' ? 'selected' : ''}>영어 학습 캘린더만 사용</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="pt-2 flex items-center justify-between gap-3">
-            <button id="deleteStudent_${student.id}" onclick="App.confirmDeleteStudentProfile(${student.id})" ${isDeleting ? 'disabled' : ''} class="px-3 py-2 rounded-xl text-rose-600 border border-rose-200 bg-white font-bold text-xs hover:bg-rose-50 transition">
-              ${isDeleting ? '삭제 중…' : '<i class="fa-solid fa-trash-can mr-1"></i>삭제'}
-            </button>
-            <button onclick="App.handleSaveStudentProfile(${student.id})" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 transition shadow-sm">
-              프로필 저장
-            </button>
-          </div>
-        </div>
-      `;
-      }).join('')}
-    `;
+      <div class="admin-row">
+        <h4>${this.escapeHtml(student.name)} <small class="text-slate-500">#${student.id}</small></h4>
+        <details class="profile-menu">
+          <summary aria-label="학생 관리">···</summary>
+          <button id="deleteStudent_${student.id}" onclick="App.confirmDeleteStudentProfile(${student.id})" ${isDeleting ? 'disabled' : ''}>${isDeleting ? '삭제 중…' : '학생 계정 삭제'}</button>
+        </details>
+      </div>
+      <div class="profile-fields">
+        <label>학생 이름<input type="text" id="editStudentName_${student.id}" value="${this.escapeHtml(student.name)}"></label>
+        <label>사용 권한<select id="editStudentAccessMode_${student.id}">
+          <option value="FULL" ${student.accessMode === 'CALENDAR_ONLY' ? '' : 'selected'}>전체 기능 사용</option>
+          <option value="CALENDAR_ONLY" ${student.accessMode === 'CALENDAR_ONLY' ? 'selected' : ''}>영어 학습 캘린더만 사용</option>
+        </select></label>
+      </div>
+      <div class="flex justify-end"><button class="admin-primary" onclick="App.handleSaveStudentProfile(${student.id})">프로필 저장</button></div>`;
   },
+
 
   async handleSaveStudentProfile(studentId) {
     const name = document.getElementById(`editStudentName_${studentId}`).value.trim();

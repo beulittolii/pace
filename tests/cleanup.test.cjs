@@ -64,6 +64,22 @@ test('vocabulary cutoffs respect teacher settings for ordinary mock exam titles'
   assert.equal(run(`App.getAllTextMemorizePassages().length`), 0);
 });
 
+test('profile search preserves edits and selection targets only the chosen student',()=>{
+  const run=fixture();
+  run(`const window={}, grid={}, roster={}, document={addEventListener(){},getElementById:id=>({adminStudentsEditGrid:grid,profileRoster:roster})[id]};
+    FirebaseStore.studentsLoaded=true; FirebaseStore.students=[{id:1,name:'김'},{id:2,name:'이'}];`);
+  run(fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8'));
+  run('App.renderAdminStudentsTab()');
+  assert.doesNotMatch(run('grid.innerHTML'),/editStudentName_2/);
+  run(`grid.innerHTML='draft';App.renderProfileRoster('이')`);
+  assert.equal(run('grid.innerHTML'),'draft');
+  assert.doesNotMatch(run('roster.innerHTML'),/김/);
+  run('App.selectProfile(2)');
+  assert.match(run('grid.innerHTML'),/editStudentName_2[\s\S]*confirmDeleteStudentProfile\(2\)|confirmDeleteStudentProfile\(2\)[\s\S]*editStudentName_2/);
+  assert.doesNotMatch(run('grid.innerHTML'),/handleSaveStudentProfile\(1\)/);
+  assert.ok(fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').includes('id="paceAccountAdmin"'));
+});
+
 for (const hasStudents of [true, false]) {
   test(`admin profile management has no creation form with ${hasStudents ? 'existing' : 'no'} students`, () => {
     const run = fixture();

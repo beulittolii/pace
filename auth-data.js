@@ -150,10 +150,5 @@ Object.assign(PaceAuth, {
 const paceOriginalStudentEditor = App.renderAdminStudentsTab.bind(App);
 App.renderAdminStudentsTab = function () {
   paceOriginalStudentEditor();
-  const grid = document.getElementById('adminStudentsEditGrid');
-  if (!grid) return;
-  if (!document.getElementById('paceAccountAdmin')) {
-    const panel = document.createElement('div'); panel.id='paceAccountAdmin'; panel.className='pace-account-panel'; grid.prepend(panel);
-  }
   PaceAuth.renderAdmin();
 };
