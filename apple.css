@@ -158,6 +158,35 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
 #adminDashboardView td {border-color:var(--pace-line)}
 #adminDashboardView [class*='bg-gradient'],body [class*='bg-gradient']:is([class*='from-indigo'],[class*='from-violet']) {background:var(--primary)!important}
 #adminTestsTableBody .admin-exam-type {background:var(--tint);color:var(--primary);border-radius:var(--pill);padding:4px 9px;font-size:12px}
+.vocab-totals {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.vocab-totals div {background:white;border-radius:var(--card);padding:16px;font-size:13px;color:#535359;font-weight:600}
+.vocab-totals dd {margin-top:6px;font:800 30px/1.2 JumpWide,var(--display);color:var(--pace-ink)}
+#vocabLibrary .admin-row {padding:16px 18px;flex-wrap:wrap}
+#vocabLibrary .admin-search {max-width:240px;margin:0}
+#vocabLibrary h4 {font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.vocab-scroll {max-height:58dvh;overflow:auto}
+#vocabLibrary th {position:sticky;top:0;background:var(--pace-paper);color:var(--muted);font-size:13px;z-index:1}
+#vocabRows tr {border-top:1px solid var(--pace-line)}
+#vocabRows td:nth-child(2) {width:14%;min-width:70px}
+#vocabRows td:nth-child(3) {width:300px;max-width:none}
+#vocabRows td:first-child small {display:block;color:var(--muted);margin-top:3px}
+.vocab-actions {display:flex;gap:5px;flex-wrap:wrap}
+.vocab-actions button {padding:9px 10px;background:var(--pace-paper);font-weight:600;font-size:13px;border-radius:10px}
+.vocab-actions button:last-child {color:#b52c39}
+.vocab-actions button:hover,.vocab-actions button[aria-expanded=true] {background:var(--pace-deep);color:white}
+.vocab-preview {max-height:32dvh;overflow:auto}
+@media(max-width:800px){
+  #vocabLibrary thead {display:none}
+  #vocabRows {display:block}
+  #vocabRows tr {display:grid;grid-template-columns:minmax(0,1fr) auto;padding:14px;gap:8px}
+  #vocabRows tr td {display:block;padding:0;width:auto;min-width:0}
+  #vocabRows td:nth-child(3),#vocabRows td[colspan] {grid-column:1/-1}
+  .vocab-actions button {flex:1 0 auto;min-height:44px;padding:6px;font-size:12px}
+  #vocabLibrary .admin-search {max-width:none}
+  .vocab-totals {gap:6px;margin-bottom:12px}
+  .vocab-totals div {padding:12px 4px;text-align:center;font-size:12px}
+  .vocab-totals dd {font-size:clamp(16px,5vw,22px)}
+}
 /* 관리자 시험·성적 */
 #adminTabContentTests {font-size:14px;color:var(--pace-ink)}
 .exam-heading,.exam-student-heading,.exam-tools,.exam-roster button {display:flex;align-items:center;gap:10px}

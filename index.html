@@ -598,18 +598,13 @@
       </div>
 
       <!-- ================= Admin Tab 5: Vocab Set Management ================= -->
-      <div id="adminTabContentVocab" class="hidden space-y-6">
-        <div class="flex items-center justify-between flex-wrap gap-4">
-          <div>
-            <h3 class="text-base font-bold text-slate-900">단어 세트 관리</h3>
-            <p class="text-xs text-slate-500 mt-0.5">단어 세트를 만들어 학생에게 배정하세요. 테스트 결과는 날짜별로 선택하여 학생별 점수와 오답을 확인할 수 있습니다.</p>
-          </div>
-          <button onclick="App.openVocabSetModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-xs sm:text-sm hover:bg-indigo-700 shadow-md shadow-indigo-200 transition flex items-center gap-2 whitespace-nowrap">
-            <i class="fa-solid fa-plus"></i>
-            <span>새 단어 세트 추가</span>
-          </button>
+      <div id="adminTabContentVocab" class="hidden admin-page">
+        <div class="exam-heading">
+          <h3>단어 세트 관리</h3>
+          <button onclick="App.openVocabSetModal()">＋ 새 단어 세트 추가</button>
         </div>
-        <div id="adminVocabSetsList" class="space-y-4">
+        <div id="vocabLibrary" class="exam-layout"></div>
+        <div id="adminVocabSetsList" class="space-y-4 mt-4">
           <!-- 날짜별 결과 및 단어 세트 관리 영역은 JS에서 렌더링됩니다. -->
         </div>
       </div>
@@ -1036,7 +1031,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v3.0.11</p>
+      <p>v3.0.12</p>
     </div>
   </footer>
 

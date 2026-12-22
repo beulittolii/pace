@@ -5137,192 +5137,91 @@ const App = {
   // ── 관리자: 단어 세트 탭 렌더링 ──────────────────────────
   setVocabBookFilter(bookName) {
     this.state.selectedVocabBookFilter = bookName;
-    // 특정 교재를 클릭한 경우 자동으로 해당 교재를 펼침
-    if (bookName !== 'ALL') {
-      if (!this.state.expandedVocabBooks) this.state.expandedVocabBooks = {};
-      this.state.expandedVocabBooks[bookName] = true;
-    }
-    this.renderAdminVocabTab();
+    this.renderVocabLibrary();
   },
 
-  toggleVocabBookExpanded(bookName) {
-    if (!this.state.expandedVocabBooks) this.state.expandedVocabBooks = {};
-    this.state.expandedVocabBooks[bookName] = !this.state.expandedVocabBooks[bookName];
-    this.renderAdminVocabTab();
+  renderVocabLibrary(sets = AppData.getVocabSets()) {
+    const library = document.getElementById('vocabLibrary');
+    if (!library) return;
+    const counts = new Map();
+    let words = 0;
+    for (const set of sets) {
+      const book = set.book?.trim() || '기본 단어장';
+      counts.set(book, (counts.get(book) || 0) + 1);
+      words += set.words?.length || 0;
+    }
+    if (!counts.has(this.state.selectedVocabBookFilter)) this.state.selectedVocabBookFilter = '';
+    const selected = this.state.selectedVocabBookFilter;
+    const esc = value => this.escapeHtml(value);
+    library.innerHTML = `
+      <aside class="exam-roster"><h4>교재</h4><div class="admin-list">
+        ${[['',sets.length], ...counts].map(([book,count]) => `
+          <button data-book="${esc(book)}" aria-pressed="${selected === book}" onclick="App.setVocabBookFilter(this.dataset.book)">${esc(book || '전체 교재')}<small>${count}</small></button>`).join('')}
+      </div></aside>
+      <div class="exam-content">
+        <dl class="vocab-totals">${[['전체 교재',counts.size],['전체 세트',sets.length],['전체 단어',words]].map(([label,count]) => `
+          <div><dt>${label}</dt><dd>${count.toLocaleString()}</dd></div>`).join('')}</dl>
+        <section class="exam-sheet">
+          <div class="admin-row"><h4>${esc(selected || '전체 교재')}</h4>
+            <input type="search" class="admin-search" aria-label="세트 검색" placeholder="세트명 검색" value="${esc(this.state.vocabQuery)}" oninput="App.renderVocabRows(this.value)">
+          </div>
+          <div class="vocab-scroll"><table aria-label="단어 세트" class="w-full text-left">
+            <thead><tr><th>세트명 · 교재</th><th>단어 수</th><th>관리</th></tr></thead>
+            <tbody id="vocabRows"></tbody>
+          </table></div>
+        </section>
+      </div>`;
+    this.renderVocabRows(this.state.vocabQuery, sets);
+    const active = library.querySelector?.('[aria-pressed=true]');
+    if (active) {
+      const list = active.parentElement;
+      list.scrollLeft = active.offsetLeft - list.offsetLeft;
+      list.scrollTop = active.offsetTop - list.offsetTop;
+    }
+  },
+
+  renderVocabRows(query = '', sets = AppData.getVocabSets()) {
+    this.state.vocabQuery = query;
+    const needle = query.trim().toLowerCase();
+    const selected = this.state.selectedVocabBookFilter;
+    const book = set => set.book?.trim() || '기본 단어장';
+    const filtered = sets.filter(s => (!selected || book(s) === selected) && (s.title || '').toLowerCase().includes(needle));
+    filtered.sort((a,b) => book(a).localeCompare(book(b)) || (a.title || '').localeCompare(b.title || '', 'ko', {numeric:true}));
+    document.getElementById('vocabRows').innerHTML = filtered.map(set => `
+      <tr data-id="${this.escapeHtml(String(set.id))}">
+        <td><strong>${this.escapeHtml(set.title)}</strong><small>${this.escapeHtml(book(set))}</small></td>
+        <td>${set.words?.length || 0}개</td>
+        <td><div class="vocab-actions">
+          <button aria-expanded="false" onclick="App.toggleSetPreview(this)">미리보기</button>
+          <button onclick="App.openVocabStudyModal(this.closest('tr').dataset.id)">크게 보기</button>
+          <button onclick="App.openVocabSetModal(this.closest('tr').dataset.id)">수정</button>
+          <button onclick="App.confirmDeleteVocabSet(this.closest('tr').dataset.id)">삭제</button>
+        </div></td>
+      </tr>`).join('') || `<tr><td colspan="3" class="admin-empty">${needle ? '검색 결과가 없습니다.' : '등록된 세트가 없습니다.'}</td></tr>`;
+  },
+
+  toggleSetPreview(button) {
+    const row = button.closest('tr');
+    const expanded = button.getAttribute('aria-expanded') === 'true';
+    if (expanded) row.nextElementSibling.remove();
+    else {
+      const set = AppData.getVocabSets().find(s => String(s.id) === row.dataset.id);
+      const list = set?.words?.length ? this.studyWordList(set.words, {}) : '등록된 단어가 없습니다.';
+      row.insertAdjacentHTML('afterend', `<tr><td colspan="3"><div class="vocab-preview">${list}</div></td></tr>`);
+    }
+    button.setAttribute('aria-expanded', String(!expanded));
+    button.textContent = expanded ? '미리보기' : '접기';
   },
 
   renderAdminVocabTab() {
     const container = document.getElementById('adminVocabSetsList');
     if (!container) return;
-
     const results = AppData.getVocabTestResults();
     const tests = AppData.getTests().filter(test => test.type === 'VOCAB');
     const students = AppData.getStudents();
     const sets = AppData.getVocabSets();
+    this.renderVocabLibrary(sets);
 
-    if (!this.state.expandedVocabBooks) {
-      this.state.expandedVocabBooks = {};
-    }
-
-    // 교재(폴더)별 세트 그룹화
-    const booksMap = {};
-    sets.forEach(s => {
-      const b = (s.book || '기본 단어장').trim();
-      if (!booksMap[b]) booksMap[b] = [];
-      booksMap[b].push(s);
-    });
-    const bookNames = Object.keys(booksMap);
-
-    const activeFilter = this.state.selectedVocabBookFilter || 'ALL';
-    const displayedBookNames = activeFilter === 'ALL'
-      ? bookNames
-      : bookNames.filter(b => b === activeFilter);
-
-    // ── 1. 단어 세트 관리 섹션 HTML ───────────────────
-    const vocabSetsHtml = `
-      <div class="glass-card rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
-              <i class="fa-solid fa-book-bookmark text-indigo-600"></i>
-              <span>단어장 교재 & 세트 관리</span>
-              <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100">${sets.length}개 세트</span>
-            </h3>
-            <p class="text-xs text-slate-500 mt-0.5">교재 표지를 클릭하여 하위 Day 세트를 열고 닫을 수 있습니다.</p>
-          </div>
-          <button onclick="App.openVocabSetModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition shadow-sm flex items-center gap-1.5">
-            <i class="fa-solid fa-plus"></i> 새 단어 세트 만들기
-          </button>
-        </div>
-
-        <!-- 교재(폴더) 분류 필터 탭 바 -->
-        <div class="flex items-center gap-2 overflow-x-auto pb-1 border-b border-slate-100 scrollbar-none">
-          <button type="button" onclick="App.setVocabBookFilter('ALL')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 flex-shrink-0 ${activeFilter === 'ALL' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-            <i class="fa-solid fa-layer-group text-[11px]"></i>
-            <span>전체 교재</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${activeFilter === 'ALL' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}">${sets.length}</span>
-          </button>
-          ${bookNames.map(bName => `
-            <button type="button" onclick="App.setVocabBookFilter('${this.escapeHtml(bName)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 flex-shrink-0 ${activeFilter === bName ? 'bg-indigo-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-              <i class="fa-solid fa-folder text-[11px] ${activeFilter === bName ? 'text-indigo-200' : 'text-amber-500'}"></i>
-              <span>${this.escapeHtml(bName)}</span>
-              <span class="px-1.5 py-0.2 rounded-full text-[10px] ${activeFilter === bName ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}">${booksMap[bName].length}</span>
-            </button>
-          `).join('')}
-        </div>
-
-        <!-- 교재(책)별 표지 아코디언 목록 -->
-        ${displayedBookNames.length > 0 ? `
-          <div class="space-y-3.5">
-            ${displayedBookNames.map(bName => {
-              const bookSets = (booksMap[bName] || []).slice().sort((a, b) =>
-                (a.title || '').localeCompare(b.title || '', undefined, { numeric: true, sensitivity: 'base' })
-              );
-              const totalWordsInBook = bookSets.reduce((sum, s) => sum + (s.words || []).length, 0);
-              const isExpanded = activeFilter === bName ? (this.state.expandedVocabBooks[bName] !== false) : !!this.state.expandedVocabBooks[bName];
-              const isWordmaster = bName.includes('워드마스터');
-
-              return `
-                <div class="rounded-2xl border ${isExpanded ? 'border-indigo-300 ring-2 ring-indigo-50 shadow-sm' : 'border-slate-200 hover:border-indigo-200'} bg-white overflow-hidden transition">
-                  <!-- 교재 표지 헤더 카드 (클릭 시 토글) -->
-                  <div onclick="App.toggleVocabBookExpanded('${this.escapeHtml(bName)}')" class="p-4 cursor-pointer flex items-center justify-between gap-3 ${isExpanded ? 'bg-indigo-50/60' : 'bg-slate-50/70 hover:bg-slate-100/70'} transition">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                      <div class="w-11 h-12 rounded-xl ${isWordmaster ? 'bg-gradient-to-br from-indigo-600 to-violet-700' : 'bg-gradient-to-br from-slate-700 to-slate-900'} text-white flex items-center justify-center text-lg flex-shrink-0 shadow-xs border border-white/20">
-                        <i class="fa-solid ${isWordmaster ? 'fa-book-open' : 'fa-folder-closed'}"></i>
-                      </div>
-                      <div class="min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap">
-                          <h4 class="font-black text-slate-900 text-sm sm:text-base truncate">${this.escapeHtml(bName)}</h4>
-                          <span class="text-[11px] font-bold ${isWordmaster ? 'text-indigo-700 bg-indigo-100' : 'text-slate-700 bg-slate-200'} px-2 py-0.5 rounded-full">
-                            총 ${bookSets.length}개 세트 · ${totalWordsInBook.toLocaleString()}단어
-                          </span>
-                        </div>
-                        <p class="text-xs text-slate-500 mt-0.5 truncate">
-                          ${isExpanded ? '클릭하면 세트 목록을 접습니다.' : '클릭하여 세트 목록 및 단어 보기 (접힘 상태)'}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div class="flex items-center gap-2 flex-shrink-0">
-                      <span class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${isExpanded ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'}">
-                        <span>${isExpanded ? '접기' : `Day 세트 열기 (${bookSets.length}개)`}</span>
-                        <i class="fa-solid ${isExpanded ? 'fa-chevron-up' : 'fa-chevron-down'} text-[10px]"></i>
-                      </span>
-                    </div>
-                  </div>
-
-                  <!-- 펼쳐졌을 때의 하위 세트 그리드 -->
-                  ${isExpanded ? `
-                    <div class="p-4 bg-white border-t border-slate-100">
-                      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        ${bookSets.map(set => {
-                          const wordCount = (set.words || []).length;
-
-                          return `
-                            <div class="rounded-xl border border-slate-200 bg-white p-3.5 hover:border-indigo-200 transition space-y-2.5 shadow-2xs">
-                              <div class="flex items-start justify-between gap-2">
-                                <div class="space-y-0.5">
-                                  <h5 class="font-black text-slate-900 text-sm flex items-center gap-1.5">
-                                    <i class="fa-solid fa-file-lines text-indigo-500 text-xs"></i>
-                                    <span>${this.escapeHtml(set.title)}</span>
-                                  </h5>
-                                  <p class="text-[11px] text-slate-500 flex items-center gap-1.5 flex-wrap">
-                                    <span class="font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">${wordCount}단어</span>
-                                  </p>
-                                </div>
-                                <div class="flex items-center gap-1 flex-shrink-0">
-                                  <button onclick="App.openVocabStudyModal('${set.id}')" class="px-2 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition cursor-pointer" title="단어장 크게 보기">
-                                    <i class="fa-solid fa-expand text-[10px]"></i> 크게 보기
-                                  </button>
-                                  <button onclick="App.openVocabSetModal('${set.id}')" class="px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-100 transition cursor-pointer">
-                                    <i class="fa-solid fa-pen-to-square text-[10px]"></i> 수정
-                                  </button>
-                                  <button onclick="App.confirmDeleteVocabSet('${set.id}')" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold hover:bg-rose-100 transition cursor-pointer">
-                                    <i class="fa-solid fa-trash-can text-[10px]"></i>
-                                  </button>
-                                </div>
-                              </div>
-
-                              ${wordCount > 0 ? `
-                                <details class="text-xs pt-1 border-t border-slate-100">
-                                  <summary class="cursor-pointer font-semibold text-slate-500 hover:text-indigo-600 text-[11px] flex items-center justify-between py-0.5">
-                                    <span>단어 미리보기 (${wordCount}개)</span>
-                                    <span class="text-[10px] text-slate-400">펼치기</span>
-                                  </summary>
-                                  <div class="mt-2 max-h-36 overflow-y-auto space-y-1 pr-1 bg-slate-50 p-2 rounded-lg border border-slate-100">
-                                    ${set.words.map((w, idx) => `
-                                      <div class="flex items-center justify-between text-[11px] py-0.5 px-1 rounded hover:bg-white transition gap-2" ${w.desc ? `title="${this.escapeHtml(w.desc)}"` : ''}>
-                                        <div class="flex items-center gap-1.5 min-w-0">
-                                          <button type="button" onclick="App.playDictionaryAudio('${this.escapeHtml(w.en)}'); event.stopPropagation();" class="text-indigo-600 hover:text-indigo-800 flex-shrink-0" title="발음 듣기">
-                                            <i class="fa-solid fa-volume-high text-[10px]"></i>
-                                          </button>
-                                          <span class="font-bold text-slate-800 truncate">${idx + 1}. ${this.escapeHtml(w.en)} ${w.ipa ? `<span class="text-[10px] text-slate-400 font-normal font-mono">${this.escapeHtml(w.ipa)}</span>` : ''}</span>
-                                        </div>
-                                        <span class="text-slate-500 font-medium text-right flex-shrink-0">${this.escapeHtml(w.ko)}</span>
-                                      </div>
-                                    `).join('')}
-                                  </div>
-                                </details>
-                              ` : ''}
-                            </div>`;
-                        }).join('')}
-                      </div>
-                    </div>
-                  ` : ''}
-                </div>`;
-            }).join('')}
-          </div>
-        ` : `
-          <div class="rounded-2xl border-2 border-dashed border-slate-200 p-8 text-center bg-slate-50/50">
-            <i class="fa-solid fa-book-open text-3xl text-slate-300 mb-2"></i>
-            <p class="text-xs font-bold text-slate-600">${activeFilter !== 'ALL' ? `'${activeFilter}' 교재에 등록된 세트가 없습니다.` : '등록된 단어 세트가 없습니다.'}</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">새 단어 세트를 만들어 학생들에게 배정해보세요.</p>
-            <button onclick="App.openVocabSetModal()" class="mt-3 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition">
-              <i class="fa-solid fa-plus mr-1"></i> 새 단어 세트 만들기
-            </button>
-          </div>
-        `}
-      </div>`;
 
     // ── 2. 날짜별 단어 테스트 결과 및 채점 섹션 (캘린더 기반) ────
     const dateSet = new Set();
@@ -5713,10 +5612,7 @@ const App = {
             </div>`}
         </div>`;
 
-    container.innerHTML = `
-      ${vocabSetsHtml}
-      ${resultsSectionHtml}
-    `;
+    container.innerHTML = resultsSectionHtml;
   },
 
   selectVocabResultDate(date) {

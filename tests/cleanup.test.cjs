@@ -64,6 +64,19 @@ test('vocabulary cutoffs respect teacher settings for ordinary mock exam titles'
   assert.equal(run(`App.getAllTextMemorizePassages().length`), 0);
 });
 
+test('book filter handles apostrophes, sorts Days and keeps results through empty searches',()=>{
+  const run=fixture();
+  run(`const window={}, results={}, library={}, rows={},document={addEventListener(){},getElementById:id=>({adminVocabSetsList:results,vocabLibrary:library,vocabRows:rows})[id]};
+    AppData.getVocabTestResults=AppData.getTests=AppData.getStudents=()=>[];
+    AppData.getVocabSets=()=>[10,2,3].map(i=>({id:String(i),book:i===3?'B':"It's A",title:'Day '+i,words:[{en:'word',ko:'단어'}]}));`);
+  run(fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8'));
+  run(`App.renderAdminVocabTab();App.setVocabBookFilter("It's A")`);
+  assert.deepEqual(run('rows.innerHTML || ""').match(/Day \d+/g),['Day 2','Day 10']);
+  run(`App.renderVocabRows('xyz')`);
+  assert.doesNotMatch(run('rows.innerHTML'),/Day 2/);
+  assert.match(run('results.innerHTML'),/App.selectVocabResultDate/);
+});
+
 test('profile search preserves edits and selection targets only the chosen student',()=>{
   const run=fixture();
   run(`const window={}, grid={}, roster={}, document={addEventListener(){},getElementById:id=>({adminStudentsEditGrid:grid,profileRoster:roster})[id]};
