@@ -515,6 +515,94 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
 #stuContentSchoolGrade tbody td:first-child:not([colspan]) {min-width:88px;word-break:keep-all}
 #stuContentSchoolGrade :is(th,td):first-child:not([colspan]) {position:sticky;left:0;background:var(--pearl);z-index:1}
 #stuContentSchoolGrade .overflow-x-auto:has(table) {overscroll-behavior-x:contain}
+
+/* School grades: a single form retains the other subjects' draft values. */
+body:has(#academicSchoolGradeModal:not(.hidden)) {overflow:hidden}
+#academicSchoolGradeModal:not(.hidden) {
+  position:fixed;inset:0;z-index:50;display:grid;place-items:center;
+  background:rgb(20 20 23 / 46%);backdrop-filter:blur(8px);font-size:15px;color:var(--pace-ink);
+}
+#academicSchoolGradeModal {
+  & * {min-width:0;box-sizing:border-box}
+  & form {display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(980px,100vw - 32px);height:min(814px,100dvh - 32px);border-radius:24px;overflow:hidden;background:white}
+  & :is(button,input,select) {margin:0;font:600 15px/1.3 var(--font-family);border:0;color:inherit;letter-spacing:inherit;min-height:44px}
+  & button {border-radius:var(--pill);padding:0 17px;background:var(--pace-paper);cursor:pointer}
+  & button:hover {filter:brightness(.95)}
+  & :is(select,input) {display:block;width:100%;border:1px solid var(--pace-line);background:white;padding:8px 12px;border-radius:11px;color:var(--pace-ink)}
+  & select {cursor:pointer}
+  & input::-webkit-inner-spin-button {appearance:none}
+  & label,.grade-section span,#gradeModalAbsoluteSummary {font-size:13px;font-weight:500;color:#626268}
+  & label :is(input,select) {margin-top:5px}
+  & :is(.grade-heading,.grade-footer,.grade-nav,.grade-result,.grade-section) {display:flex;align-items:center;gap:10px}
+  & :is(.grade-heading,.grade-footer) {padding:16px 26px}
+  & .grade-heading {border-bottom:1px solid var(--pace-line)}
+  & h3 {font:700 24px/1.25 var(--study-title)}
+  & .grade-heading select {width:auto;background:transparent;border:none;font-size:14px;color:#59595d;padding:4px}
+  & .grade-close {margin-left:auto;width:44px;padding:0;font-size:24px;font-weight:400}
+  & .grade-body {display:grid;grid-template-columns:248px minmax(0,1fr);min-height:0}
+  & :is(.grade-settings,.grade-work) {overflow:auto;overscroll-behavior:contain;scroll-padding:16px}
+  & .grade-settings {background:var(--pace-paper);padding:20px 16px}
+  & .grade-settings label:not(.hidden) {display:block;margin-bottom:14px}
+  & .grade-nav {justify-content:space-between;gap:6px;font-size:14px}
+  & #gradeAdd {font-size:13px;width:auto;padding:6px 4px;background:transparent;color:var(--primary);border:0}
+  & #gradePicker {display:none}
+  & .grade-list button {display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;min-height:48px;padding:8px 14px;border-radius:12px;margin-top:4px}
+  & .grade-list span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  & .grade-list b {flex:none;font-weight:600}
+  & .grade-list [aria-pressed=true],& .grade-result {background:var(--pace-deep);color:white}
+  & .grade-list [aria-pressed=true] b,& .grade-pass {color:var(--on-dark)}
+  & .grade-work {padding:22px 28px}
+  & .grade-result {justify-content:space-between;border-radius:var(--card);padding:16px 22px;margin-bottom:16px}
+  & .grade-result :is(span,label) {font-size:13px;color:#d3d3d7}
+  & .grade-result h4 {font:700 22px/1.3 var(--study-title);overflow-wrap:anywhere;margin:4px 0 0}
+  & .grade-result label {flex:none;text-align:right}
+  & .grade-pass,& .grade-result .sub-raw {font:italic 800 40px/1 'Barlow Condensed',sans-serif}
+  & .grade-result .sub-raw {width:86px;text-align:right;background:transparent;color:var(--on-dark);padding:0;margin:0;border:0;border-radius:0;border-bottom:1px solid #67676b}
+  & .grade-fields {display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  & .grade-identity {grid-template-columns:3fr 1fr}
+  & :is(.general-subject-row,.absolute-subject-row) .grade-fields:not(.grade-identity) {grid-template-columns:1fr 1fr}
+  & .grade-section {justify-content:space-between;margin:20px 0 10px}
+  & .grade-section h4 {font:700 17px/1.3 var(--study-title)}
+  & .grade-section b {color:var(--primary);margin-left:5px}
+  & .grade-section b.grade-warning,& .grade-remove {color:#b42537}
+  & .grade-line {display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:10px;margin-bottom:8px}
+  & .grade-section + .grade-line {color:#626268;font-size:13px}
+  & .grade-line input {border-color:transparent;background:var(--pace-paper);font-size:16px}
+  & [data-link] button {color:var(--primary);background:var(--tint);overflow-wrap:anywhere;margin-bottom:8px}
+  & .grade-remove {font-size:13px;margin-top:12px;padding:0 4px;background:white}
+  & #gradeModalAbsoluteSummary:not(:empty) {border-top:1px solid var(--pace-line);padding-top:14px;margin-top:10px;word-break:keep-all}
+  & .grade-footer {border-top:1px solid var(--pace-line)}
+  & .grade-footer div {margin-right:auto;font-size:14px}
+  & .grade-footer span {color:#626268;margin-right:10px}
+  & .grade-footer button {flex:none}
+  & [type=submit] {background:var(--action);color:var(--action-ink);padding:0 24px}
+  @media(max-width:760px) {
+    & form {height:100dvh;width:100vw;border-radius:0}
+    & :is(.grade-heading,.grade-footer) {padding:10px 14px;gap:6px}
+    & h3 {font-size:19px}
+    & .grade-body {display:block;overflow:auto;overscroll-behavior:contain}
+    & :is(.grade-settings,.grade-work) {overflow:visible;padding:14px}
+    & .grade-settings {display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    & .grade-settings label:not(.hidden) {margin:0}
+    & .grade-settings .hidden + label,& .grade-nav {grid-column:1/-1}
+    & .grade-nav strong,& .grade-list {display:none}
+    & #gradePicker {display:block;flex:1}
+    & #gradeAdd {flex:none}
+    & .grade-fields {grid-template-columns:1fr 1fr}
+    & .grade-identity {grid-template-columns:2fr 1fr}
+    & .grade-line {gap:6px;font-size:14px}
+    & .grade-result {padding:14px}
+    & .grade-result .sub-raw {font-size:36px!important}
+    & .grade-section + .grade-line {font-size:12px}
+    & .grade-footer {padding-bottom:max(10px,env(safe-area-inset-bottom))}
+    & .grade-footer div {font-size:12px}
+    & .grade-footer span {display:block}
+    & .grade-footer button {padding:0 12px;font-size:14px}
+  }
+  @media(max-height:420px) {
+    & :is(.grade-heading,.grade-footer) {padding-block:4px}
+  }
+}
 #stuContentSchedule>div:first-child>div:first-child {border-radius:var(--pill);background:#e8e8ed}
 @media(max-width:960px) {
   #stuGradeTermPills {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}

@@ -66,7 +66,7 @@
   </script>
 <link rel="stylesheet" href="auth.css?v=20261222_invites">
 <link rel="stylesheet" href="passage-paper.css?v=20261221_jump">
-<link rel="stylesheet" href="apple.css?v=20261222_admin_tabs">
+<link rel="stylesheet" href="apple.css?v=20261223_grade">
 <link rel="stylesheet" href="mobile.css?v=20261222_nav" media="(max-width: 640px)">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
@@ -948,7 +948,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v3.0.15</p>
+      <p>v3.0.16</p>
     </div>
   </footer>
 
@@ -2458,250 +2458,55 @@
   </div>
 
   <!-- 3. 내신 성적 등록 / 수정 모달 (한 학기 중간·기말·수행평가 완벽 통합!) -->
-  <div id="academicSchoolGradeModal" class="pace-dialog fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm modal-overlay">
-    <div class="pace-dialog-shell bg-white rounded-3xl max-w-5xl w-full shadow-2xl modal-content transform scale-95 opacity-0 border border-slate-100 overflow-hidden flex flex-col max-h-[92vh] animate-scale-up">
-      <div class="pace-dialog-heading p-6 bg-gradient-to-r from-violet-700 to-indigo-800 text-white flex items-center justify-between flex-shrink-0">
-        <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center text-lg text-violet-100">
-            <i class="fa-solid fa-chart-column"></i>
-          </div>
-          <div>
-            <h3 class="text-lg font-bold" id="gradeModalTitle">학교 내신 성적 등록 / 수정</h3>
-            <p class="text-xs text-violet-100">한 학기의 중간고사, 기말고사, 수행평가(반영 비율 및 점수)를 한 번에 등록하여 학기 종합 원점수와 등급을 산출합니다.</p>
-          </div>
-        </div>
-        <button onclick="AcademicManager.closeSchoolGradeModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+  <div id="academicSchoolGradeModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="gradeModalTitle">
+    <form novalidate onsubmit="AcademicManager.handleSaveSchoolGrade(event)">
+      <input type="hidden" id="formSchoolGradeId">
+      <input type="hidden" id="formSchoolGradeStudentId">
+      <div class="grade-heading">
+        <h3 id="gradeModalTitle">내신 성적 수정</h3>
+        <select id="formSchoolGradeTerm" aria-label="학기" onchange="AcademicManager.onGradeTermChange(this.value)" required>
+          <option value="1-1">1학년 1학기</option><option value="1-2">1학년 2학기</option>
+          <option value="2-1">2학년 1학기</option><option value="2-2">2학년 2학기</option>
+          <option value="3-1">3학년 1학기</option><option value="3-2">3학년 2학기</option>
+        </select>
+        <button type="button" class="grade-close" aria-label="닫기" onclick="AcademicManager.closeSchoolGradeModal()">×</button>
       </div>
-
-      <form onsubmit="AcademicManager.handleSaveSchoolGrade(event)" class="pace-dialog-body p-6 space-y-4 overflow-y-auto flex-1 text-xs sm:text-sm">
-        <input type="hidden" id="formSchoolGradeId" />
-        <input type="hidden" id="formSchoolGradeStudentId" />
-
-        <!-- 학생 선택 (관리자일 때만 노출) -->
-        <div id="formSchoolGradeStudentSelectWrap" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <label class="block text-xs font-bold text-slate-700 mb-1">대상 학생 <span class="text-rose-500">*</span></label>
-          <select id="formSchoolGradeStudentSelect" class="w-full py-2 px-3 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800"></select>
-        </div>
-
-        <!-- 학기 선택 및 안내 -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">학년 / 학기 선택 <span class="text-rose-500">*</span></label>
-            <select id="formSchoolGradeTerm" onchange="AcademicManager.onGradeTermChange(this.value)" class="w-full py-2.5 px-3 rounded-xl border border-violet-300 bg-white font-bold text-slate-900 focus:ring-2 focus:ring-violet-500" required>
-              <option value="1-1">1학년 1학기</option>
-              <option value="1-2">1학년 2학기</option>
-              <option value="2-1">2학년 1학기</option>
-              <option value="2-2">2학년 2학기</option>
-              <option value="3-1">3학년 1학기</option>
-              <option value="3-2">3학년 2학기</option>
+      <div class="grade-body">
+        <div class="grade-settings">
+          <label id="formSchoolGradeStudentSelectWrap" class="hidden">대상 학생
+            <select id="formSchoolGradeStudentSelect" onchange="AcademicManager.onGradeTermChange(this.form.elements.formSchoolGradeTerm.value)"></select>
+          </label>
+          <label>성적 구분
+            <select id="formSchoolGradeExamType">
+              <option value="학기말 종합 (중간+기말+수행 합산)">학기말 종합</option>
+              <option value="1차 지필평가 (중간고사)">중간고사</option>
+              <option value="2차 지필평가 (기말고사)">기말고사</option>
+            </select>
+          </label>
+          <div class="grade-nav">
+            <strong id="gradeCount"></strong>
+            <select id="gradePicker" aria-label="과목 선택" onchange="AcademicManager.selectGradeSubject(this.form.querySelectorAll('.subject-row')[this.selectedIndex])"></select>
+            <select id="gradeAdd" aria-label="과목 추가" onchange="AcademicManager.addSchoolGradeSubjectRow(this.value);this.selectedIndex=0">
+              <option value="" disabled selected>＋ 과목 추가</option>
+              <option value="relative">상대평가</option><option value="absolute">절대평가</option><option value="general">교양</option>
             </select>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">성적 등록 구분</label>
-            <select id="formSchoolGradeExamType" class="w-full py-2.5 px-3 rounded-xl border border-slate-300 bg-white font-medium text-slate-800">
-              <option value="학기말 종합 (중간+기말+수행 합산)">학기말 종합 (중간 + 기말 + 수행 통합)</option>
-              <option value="1차 지필평가 (중간고사)">1차 지필평가 (중간고사 중심)</option>
-              <option value="2차 지필평가 (기말고사)">2차 지필평가 (기말고사 중심)</option>
-            </select>
-          </div>
+          <div class="grade-list"></div>
         </div>
-
-        <!-- 실시간 가중평균 프리뷰 바 -->
-        <div class="p-3.5 rounded-2xl bg-gradient-to-r from-violet-50 via-indigo-50 to-emerald-50 border border-violet-200 flex items-center justify-between flex-wrap gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-violet-600 inline-block animate-pulse"></span>
-            <span class="text-xs font-bold text-violet-900">실시간 성적 산출:</span>
-            <span class="text-xs text-slate-600 font-semibold" id="gradeModalTotalUnits">총 0단위</span>
-          </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span class="text-xs font-black text-white bg-violet-600 px-3 py-1 rounded-full shadow-2xs" id="gradeModalWeightedGpa">
-              상대평가 가중평균: - 등급 (5등급제)
-            </span>
-            <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full border border-emerald-200 shadow-2xs" id="gradeModalAbsoluteSummary">
-              절대평가: 0과목
-            </span>
-          </div>
+        <div class="grade-work">
+          <div id="formSchoolGradeRelativeRows"></div>
+          <div id="formSchoolGradeAbsoluteRows"></div>
+          <div id="formSchoolGradeGeneralRows"></div>
+          <p id="gradeEmpty">‘과목 추가’에서 평가 유형을 선택해 주세요.</p>
+          <div id="gradeModalAbsoluteSummary"></div>
         </div>
-
-        <!-- 과목 추가 퀵 액션 바 -->
-        <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-slate-50 rounded-2xl border border-slate-200">
-          <div>
-            <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-              <i class="fa-solid fa-layer-group text-violet-600"></i>
-              <span>과목 추가 및 평가 유형 선택 (5등급제 성적표 기준)</span>
-            </div>
-            <p class="text-[11px] text-slate-400 mt-0.5">상대평가(석차 1~5등급 산출)와 절대평가(성취도 A·B·C) 과목을 분리하여 입력할 수 있습니다.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="AcademicManager.addSchoolGradeSubjectRow('relative')" class="text-xs font-bold text-violet-700 bg-white hover:bg-violet-50 px-3 py-1.5 rounded-xl border border-violet-300 transition flex items-center gap-1.5 shadow-2xs cursor-pointer">
-              <i class="fa-solid fa-plus text-violet-600"></i> 상대평가 과목 추가 (5등급)
-            </button>
-            <button type="button" onclick="AcademicManager.addSchoolGradeSubjectRow('absolute')" class="text-xs font-bold text-emerald-700 bg-white hover:bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-300 transition flex items-center gap-1.5 shadow-2xs cursor-pointer">
-              <i class="fa-solid fa-plus text-emerald-600"></i> 절대평가 과목 추가 (A·B·C)
-            </button>
-            <button type="button" onclick="AcademicManager.addSchoolGradeSubjectRow('general')" class="text-xs font-bold text-indigo-700 bg-white hover:bg-indigo-50 px-3 py-1.5 rounded-xl border border-indigo-300 transition flex items-center gap-1.5 shadow-2xs cursor-pointer">
-              <i class="fa-solid fa-plus text-indigo-600"></i> 교양 과목 추가 (P/F)
-            </button>
-          </div>
-        </div>
-
-        <!-- 1) 상대평가 과목 입력 테이블 -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-violet-600 inline-block"></span>
-              <label class="text-xs font-extrabold text-slate-800">상대평가 과목 (석차 5등급제)</label>
-              <span class="text-[10px] text-violet-700 bg-violet-50 px-2 py-0.5 rounded-full font-bold border border-violet-200">1~5등급 산출 · 가중평균 GPA 반영</span>
-            </div>
-            <button type="button" onclick="AcademicManager.addSchoolGradeSubjectRow('relative')" class="text-[11px] font-bold text-violet-700 bg-violet-50 hover:bg-violet-100 px-2.5 py-1 rounded-lg border border-violet-200 transition flex items-center gap-1 cursor-pointer">
-              <i class="fa-solid fa-plus"></i> 상대 과목 추가
-            </button>
-          </div>
-
-          <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-2xs max-h-[260px] overflow-y-auto">
-            <table class="w-full min-w-[880px] text-xs text-left border-collapse">
-              <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200 text-center sticky top-0 z-10 shadow-2xs">
-                <tr>
-                  <th class="py-2.5 px-3 text-left font-bold text-slate-700 w-[150px]">과목명</th>
-                  <th class="py-2.5 px-1.5 text-center font-bold text-slate-700 w-[55px]">단위</th>
-                  <th class="py-2 px-2 text-center bg-blue-50/90 text-blue-900 border-x border-blue-100 w-[140px]">
-                    <div class="text-[11px] font-extrabold flex items-center justify-center gap-1">
-                      <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> 중간고사
-                    </div>
-                    <div class="text-[10px] font-medium text-blue-600">점수 / 비율(%)</div>
-                  </th>
-                  <th class="py-2 px-2 text-center bg-indigo-50/90 text-indigo-900 border-r border-indigo-100 w-[140px]">
-                    <div class="text-[11px] font-extrabold flex items-center justify-center gap-1">
-                      <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> 기말고사
-                    </div>
-                    <div class="text-[10px] font-medium text-indigo-600">점수 / 비율(%)</div>
-                  </th>
-                  <th class="py-2 px-1.5 text-center bg-emerald-50/90 text-emerald-900 border-r border-emerald-100 w-[130px]">
-                    <div class="text-[11px] font-extrabold flex items-center justify-center gap-1">
-                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 수행평가 1
-                    </div>
-                    <div class="text-[10px] font-medium text-emerald-600">점수 / 비율(%)</div>
-                  </th>
-                  <th class="py-2 px-1.5 text-center bg-teal-50/90 text-teal-900 border-r border-teal-100 w-[130px]">
-                    <div class="text-[11px] font-extrabold flex items-center justify-center gap-1">
-                      <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> 수행평가 2
-                    </div>
-                    <div class="text-[10px] font-medium text-teal-600">점수 / 비율(%)</div>
-                  </th>
-                  <th class="py-2 px-2 text-center bg-violet-100/80 text-violet-950 font-black w-[85px]">
-                    <div class="text-[11px]">최종 원점수</div>
-                    <div class="text-[10px] font-medium text-violet-600">자연수 합산</div>
-                  </th>
-                  <th class="py-2.5 px-1.5 text-center font-bold text-slate-700 w-[60px]">평균</th>
-                  <th class="py-2.5 px-1.5 text-center font-bold text-slate-700 w-[70px]">
-                    <div class="text-[11px]">전교석차</div>
-                    <div class="text-[10px] font-normal text-slate-400">예: 5등</div>
-                  </th>
-                  <th class="py-2.5 px-1.5 text-center font-black text-violet-800 bg-violet-50/60 w-[70px]">
-                    <div class="text-[11px]">석차등급</div>
-                    <div class="text-[10px] font-normal text-violet-600">1~5등급</div>
-                  </th>
-                  <th class="py-2.5 px-1.5 text-center font-bold text-slate-700 w-[65px]">성취도</th>
-                  <th class="py-2.5 px-1 text-center w-[36px]"></th>
-                </tr>
-              </thead>
-              <tbody id="formSchoolGradeRelativeRows" class="divide-y divide-slate-100 bg-white">
-                <!-- Relative subject rows -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 2) 절대평가 과목 입력 테이블 -->
-        <div class="space-y-2 pt-2 border-t border-slate-100">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
-              <label class="text-xs font-extrabold text-slate-800">절대평가 과목 (성취평가제 / 진로선택 교과)</label>
-              <span class="text-[10px] text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full font-bold border border-emerald-200">지필평가(시험) 미실시 · 성취도(A·B·C) 평가</span>
-            </div>
-            <button type="button" onclick="AcademicManager.addSchoolGradeSubjectRow('absolute')" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg border border-emerald-200 transition flex items-center gap-1 cursor-pointer">
-              <i class="fa-solid fa-plus"></i> 절대 과목 추가
-            </button>
-          </div>
-
-          <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-2xs max-h-[260px] overflow-y-auto">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200 text-center sticky top-0 z-10 shadow-2xs">
-                <tr>
-                  <th class="py-2.5 px-3 text-left font-bold text-slate-700 w-[180px]">과목명</th>
-                  <th class="py-2.5 px-1.5 text-center font-bold text-slate-700 w-[60px]">단위</th>
-                  <th class="py-2 px-2 text-center bg-emerald-50/90 text-emerald-900 border-x border-emerald-100 w-[110px]">
-                    <div class="text-[11px] font-extrabold flex items-center justify-center gap-1">
-                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 받은 점수
-                    </div>
-                    <div class="text-[10px] font-medium text-emerald-600">소수 1자리 가능</div>
-                  </th>
-                  <th class="py-2 px-2 text-center bg-emerald-100/90 text-emerald-950 font-black border-r border-emerald-200 w-[100px]">
-                    <div class="text-[11px]">합계</div>
-                    <div class="text-[10px] font-medium text-emerald-700">반올림 자연수</div>
-                  </th>
-                  <th class="py-2.5 px-1.5 text-center font-black text-emerald-900 bg-emerald-50/60 w-[80px]">
-                    <div class="text-[11px]">성취도</div>
-                    <div class="text-[10px] font-normal text-emerald-700">A · B · C</div>
-                  </th>
-                  <th class="py-2.5 px-1 text-center w-[36px]"></th>
-                </tr>
-              </thead>
-              <tbody id="formSchoolGradeAbsoluteRows" class="divide-y divide-slate-100 bg-white">
-                <!-- Absolute subject rows -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 3) 교양 과목 입력 테이블 (P/F 이수 교과) -->
-        <div class="space-y-2 pt-2 border-t border-slate-100">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span>
-              <label class="text-xs font-extrabold text-slate-800">교양 과목 (이수 / P·F 교과)</label>
-              <span class="text-[10px] text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded-full font-bold border border-indigo-200">석차등급·성취도 미산출 · 이수 여부(P)만 표기</span>
-            </div>
-            <button type="button" onclick="AcademicManager.addSchoolGradeSubjectRow('general')" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg border border-indigo-200 transition flex items-center gap-1 cursor-pointer">
-              <i class="fa-solid fa-plus"></i> 교양 과목 추가
-            </button>
-          </div>
-
-          <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-2xs max-h-[220px] overflow-y-auto">
-            <table class="w-full text-xs text-left border-collapse">
-              <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200 text-center sticky top-0 z-10 shadow-2xs">
-                <tr>
-                  <th class="py-2.5 px-3 text-left font-bold text-slate-700 w-[240px]">과목명 (예: 철학, 심리학, 보건, 환경)</th>
-                  <th class="py-2.5 px-1.5 text-center font-bold text-slate-700 w-[80px]">단위</th>
-                  <th class="py-2.5 px-2 text-center bg-indigo-50/90 text-indigo-950 font-black border-x border-indigo-100 w-[140px]">
-                    <div class="text-[11px]">이수 여부</div>
-                    <div class="text-[10px] font-normal text-indigo-700">P (이수) / F (미이수)</div>
-                  </th>
-                  <th class="py-2.5 px-2 text-center text-slate-500 font-medium">비고</th>
-                  <th class="py-2.5 px-1 text-center w-[40px]"></th>
-                </tr>
-              </thead>
-              <tbody id="formSchoolGradeGeneralRows" class="divide-y divide-slate-100 bg-white">
-                <!-- General subject rows -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 버튼 -->
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" onclick="AcademicManager.closeSchoolGradeModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs hover:bg-slate-50 transition">
-            취소
-          </button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs transition shadow-md shadow-violet-200">
-            성적 저장하기
-          </button>
-        </div>
-      </form>
-    </div>
+      </div>
+      <div class="grade-footer">
+        <div><span id="gradeModalTotalUnits"></span> <strong id="gradeModalWeightedGpa"></strong></div>
+        <button type="button" class="grade-cancel" onclick="AcademicManager.closeSchoolGradeModal()">취소</button>
+        <button type="submit">변경 저장</button>
+      </div>
+    </form>
   </div>
 
   <!-- 4. 모의고사 성적 등록 / 수정 모달 -->
@@ -5657,74 +5462,20 @@ const AcademicManager = {
   },
 
   refreshSubjectRowAssessmentBadges(inputEl) {
-    const row = inputEl.closest('.subject-row');
-    if (!row) return;
-    const studentId = Number(document.getElementById('formSchoolGradeStudentId')?.value || App.state.selectedStudentId || 1);
-    const term = document.getElementById('formSchoolGradeTerm')?.value || '1-2';
-    const subName = inputEl.value.trim();
-    if (!subName) return;
-
-    const evalType = row.dataset.evalType || 'relative';
-    if (evalType === 'relative') {
-      const ass1Obj = this.getLinkedAssessmentForSubject(studentId, term, subName, 'assess1');
-      const ass2Obj = this.getLinkedAssessmentForSubject(studentId, term, subName, 'assess2');
-      const cell1 = row.children[3];
-      const cell2 = row.children[4];
-      if (cell1) {
-        const oldBadge = cell1.querySelector('.linked-assess-badge');
-        if (oldBadge) oldBadge.remove();
-        if (ass1Obj) {
-          const div = document.createElement('div');
-          div.className = 'mt-1 linked-assess-badge';
-          div.innerHTML = `
-            <button type="button" onclick="AcademicManager.openAssessmentDetailModal('${ass1Obj.id}');" 
-                    class="w-full inline-flex items-center justify-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-3xs cursor-pointer truncate transition" 
-                    title="수행평가 1: ${this.escapeHtml(ass1Obj.title)} (클릭 시 상세/점수 입력 창)">
-              <i class="fa-solid fa-list-check text-[9px] text-emerald-600 flex-shrink-0"></i>
-              <span class="truncate">${this.escapeHtml(ass1Obj.title)}</span>
-            </button>
-          `;
-          cell1.appendChild(div);
-        }
-      }
-      if (cell2) {
-        const oldBadge = cell2.querySelector('.linked-assess-badge');
-        if (oldBadge) oldBadge.remove();
-        if (ass2Obj) {
-          const div = document.createElement('div');
-          div.className = 'mt-1 linked-assess-badge';
-          div.innerHTML = `
-            <button type="button" onclick="AcademicManager.openAssessmentDetailModal('${ass2Obj.id}');" 
-                    class="w-full inline-flex items-center justify-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 shadow-3xs cursor-pointer truncate transition" 
-                    title="수행평가 2: ${this.escapeHtml(ass2Obj.title)} (클릭 시 상세/점수 입력 창)">
-              <i class="fa-solid fa-list-check text-[9px] text-teal-600 flex-shrink-0"></i>
-              <span class="truncate">${this.escapeHtml(ass2Obj.title)}</span>
-            </button>
-          `;
-          cell2.appendChild(div);
-        }
-      }
-    } else if (evalType === 'absolute') {
-      const absAssObj = this.getLinkedAssessmentForSubject(studentId, term, subName, 'obtained') || this.getLinkedAssessmentForSubject(studentId, term, subName, 'assess1');
-      const cell = row.children[2];
-      if (cell) {
-        const oldBadge = cell.querySelector('.linked-assess-badge');
-        if (oldBadge) oldBadge.remove();
-        if (absAssObj) {
-          const div = document.createElement('div');
-          div.className = 'mt-1 linked-assess-badge';
-          div.innerHTML = `
-            <button type="button" onclick="AcademicManager.openAssessmentDetailModal('${absAssObj.id}');" 
-                    class="w-full inline-flex items-center justify-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-3xs cursor-pointer truncate transition" 
-                    title="수행평가: ${this.escapeHtml(absAssObj.title)} (클릭 시 상세/점수 입력 창)">
-              <i class="fa-solid fa-list-check text-[9px] text-emerald-600 flex-shrink-0"></i>
-              <span class="truncate">${this.escapeHtml(absAssObj.title)}</span>
-            </button>
-          `;
-          cell.appendChild(div);
-        }
-      }
-    }
+    const form = inputEl.form;
+    const student = form.elements.formSchoolGradeStudentId.value;
+    const term = form.elements.formSchoolGradeTerm.value;
+    const find = type => this.getLinkedAssessmentForSubject(student, term, inputEl.value.trim(), type);
+    inputEl.closest('.subject-row').querySelectorAll('[data-link]').forEach(slot => {
+      slot.replaceChildren();
+      const item = find(slot.dataset.link) || (slot.dataset.link === 'obtained' && find('assess1'));
+      if (!item) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `수행평가 보기 · ${item.title}`;
+      button.onclick = () => this.openAssessmentDetailModal(item.id);
+      slot.append(button);
+    });
   },
 
   getStudentConfiguredSubjects(studentId, targetTerm = null) {
@@ -7599,7 +7350,7 @@ const AcademicManager = {
                 ${achieveText}
               </td>
               <td class="py-3 px-2 text-center">
-                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}')" class="px-2 py-1 rounded text-xs font-bold text-violet-600 hover:bg-violet-50 transition cursor-pointer">
+                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}', false, ${currentGrade ? currentGrade.subjects.indexOf(s) : 0})" class="px-2 py-1 rounded text-xs font-bold text-violet-600 hover:bg-violet-50 transition cursor-pointer">
                   수정
                 </button>
               </td>
@@ -7671,7 +7422,7 @@ const AcademicManager = {
                 ${achBadge}
               </td>
               <td class="py-3 px-2 text-center">
-                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}')" class="px-2 py-1 rounded text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition cursor-pointer">
+                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}', false, ${currentGrade ? currentGrade.subjects.indexOf(s) : 0})" class="px-2 py-1 rounded text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition cursor-pointer">
                   수정
                 </button>
               </td>
@@ -7718,7 +7469,7 @@ const AcademicManager = {
               <td class="py-3 px-2 text-center font-bold text-slate-700">${s.unit}</td>
               <td class="py-3 px-2 text-center">${passBadge}</td>
               <td class="py-3 px-2 text-center">
-                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}')" class="px-2 py-1 rounded text-xs font-bold text-amber-700 hover:bg-amber-50 transition cursor-pointer">
+                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}', false, ${currentGrade ? currentGrade.subjects.indexOf(s) : 0})" class="px-2 py-1 rounded text-xs font-bold text-amber-700 hover:bg-amber-50 transition cursor-pointer">
                   수정
                 </button>
               </td>
@@ -7734,7 +7485,7 @@ const AcademicManager = {
     this.renderStudentSchoolGrades();
   },
 
-  openSchoolGradeModal(id = null, isAdmin = false) {
+  openSchoolGradeModal(id = null, isAdmin = false, subjectIndex = 0) {
     const modal = document.getElementById('academicSchoolGradeModal');
     if (!modal) return;
 
@@ -7748,19 +7499,14 @@ const AcademicManager = {
     if (isAdmin && selectWrap && select && typeof AppData !== 'undefined') {
       selectWrap.classList.remove('hidden');
       const students = AppData.getStudents();
-      select.innerHTML = students.map(s => `
-        <option value="${s.id}" ${s.id === currentStudentId ? 'selected' : ''}>${this.escapeHtml(s.name)} (ID: ${s.id})</option>
-      `).join('');
+      select.replaceChildren(...students.map(s => new Option(`${s.name} (ID: ${s.id})`, s.id)));
+      select.value = String(currentStudentId);
+      select.required = true;
+      select.disabled = false;
     } else if (selectWrap) {
+      select.disabled = true;
       selectWrap.classList.add('hidden');
     }
-
-    const relContainer = document.getElementById('formSchoolGradeRelativeRows');
-    const absContainer = document.getElementById('formSchoolGradeAbsoluteRows');
-    const genContainer = document.getElementById('formSchoolGradeGeneralRows');
-    if (relContainer) relContainer.innerHTML = '';
-    if (absContainer) absContainer.innerHTML = '';
-    if (genContainer) genContainer.innerHTML = '';
 
     let record = null;
     if (id) {
@@ -7770,14 +7516,10 @@ const AcademicManager = {
       record = this.getSchoolGrades().find(g => Number(g.studentId) === Number(currentStudentId) && g.term === term);
     }
 
-    if (record) {
-      document.getElementById('gradeModalTitle').textContent = '학교 내신 성적 수정 (중간+기말+수행 합산)';
-      document.getElementById('formSchoolGradeTerm').value = record.term || '1-2';
-      document.getElementById('formSchoolGradeExamType').value = record.examType || '학기말 종합 (중간+기말+수행 합산)';
-      (record.subjects || []).forEach(s => this.addSchoolGradeSubjectRow(s));
-    } else {
-      document.getElementById('gradeModalTitle').textContent = '새 학교 내신 성적 등록 (중간+기말+수행 합산)';
-      document.getElementById('formSchoolGradeTerm').value = isAdmin ? this.adminSelectedGradeTerm : this.selectedGradeTerm;
+    const term = record?.term || (isAdmin ? this.adminSelectedGradeTerm : this.selectedGradeTerm);
+    document.getElementById('formSchoolGradeTerm').value = term;
+    this.loadGradeSubjects(record, subjectIndex);
+    if (!record) {
       // 기본 고교 필수 교과 자동 세팅 (상대평가 6과목 + 절대평가 1과목 + 교양 1과목)
       const defaults = [
         { name: '국어', unit: 4, midScore: 92, midRatio: 30, finalScore: 90, finalRatio: 30, assess1Score: 95, assess1Ratio: 20, assess2Score: 95, assess2Ratio: 20, rawScore: 93, avg: 68.5, sd: 14.5, grade: 1, achievement: 'A', evalType: 'relative' },
@@ -7790,21 +7532,47 @@ const AcademicManager = {
         { name: '철학', unit: 2, evalType: 'general', isPass: true, achievement: 'P', grade: '-' }
       ];
       defaults.forEach(sub => this.addSchoolGradeSubjectRow(sub));
+      this.selectGradeSubject(modal.querySelector('.subject-row'));
     }
-
-    this.updateGradeModalPreview();
-
     modal.classList.remove('hidden');
-    const content = modal.querySelector('.modal-content');
-    if (content) {
-      content.classList.remove('opacity-0', 'scale-95');
-      content.classList.add('opacity-100', 'scale-100');
-    }
+    this.gradeReturnFocus = document.activeElement;
+    modal.querySelector('.grade-close').focus();
+    modal.onkeydown = event => {
+      if (event.key === 'Escape') this.closeSchoolGradeModal();
+      if (event.key !== 'Tab') return;
+      const controls = [...modal.querySelectorAll('button, input, select')].filter(el => !el.disabled && el.getClientRects().length);
+      const first = controls[0], last = controls.at(-1);
+      if (event.target === (event.shiftKey ? first : last)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      }
+    };
   },
 
   closeSchoolGradeModal() {
+    document.getElementById('academicSchoolGradeModal').classList.add('hidden');
+    this.gradeReturnFocus?.focus();
+  },
+
+  loadGradeSubjects(record, subjectIndex = 0) {
     const modal = document.getElementById('academicSchoolGradeModal');
-    if (modal) modal.classList.add('hidden');
+    modal.querySelectorAll('.subject-row').forEach(row => row.remove());
+    document.getElementById('formSchoolGradeId').value = record?.id || '';
+    document.getElementById('gradeModalTitle').textContent = record ? '내신 성적 수정' : '내신 성적 등록';
+    const exam = document.getElementById('formSchoolGradeExamType');
+    exam.value = record?.examType || exam.options[0].value;
+    if (exam.selectedIndex < 0) exam.selectedIndex = 0;
+    const rows = (record?.subjects || []).map(s => this.addSchoolGradeSubjectRow(s));
+    this.selectGradeSubject(rows[subjectIndex] || rows[0] || null);
+    modal.querySelector('.grade-body').scrollTop = 0;
+    modal.querySelector('.grade-settings').scrollTop = 0;
+  },
+
+  selectGradeSubject(row) {
+    const modal = document.getElementById('academicSchoolGradeModal');
+    modal.querySelectorAll('.subject-row').forEach(panel => panel.hidden = panel !== row);
+    modal.querySelector('.grade-work').scrollTop = 0;
+    this.updateGradeModalPreview();
   },
 
   addSchoolGradeSubjectRow(evalTypeOrData = 'relative', maybeData = null) {
@@ -7832,286 +7600,132 @@ const AcademicManager = {
     const container = document.getElementById(containerId);
     if (!container) return;
 
-    const row = document.createElement('tr');
+    const row = document.createElement('section');
     row.dataset.evalType = evalType;
-    row.className = evalType === 'general'
-      ? 'subject-row general-subject-row hover:bg-amber-50/20 transition text-center'
-      : (evalType === 'absolute'
-        ? 'subject-row absolute-subject-row hover:bg-emerald-50/20 transition text-center'
-        : 'subject-row relative-subject-row hover:bg-violet-50/20 transition text-center');
-
-    const midScore = data.midScore != null ? data.midScore : '';
-    const midRatio = data.midRatio != null ? data.midRatio : 30;
-    const finalScore = data.finalScore != null ? data.finalScore : '';
-    const finalRatio = data.finalRatio != null ? data.finalRatio : 30;
-    const assess1Score = data.assess1Score != null ? data.assess1Score : (data.assessScore != null ? data.assessScore : '');
-    const assess1Ratio = data.assess1Ratio != null ? data.assess1Ratio : 20;
-    const assess2Score = data.assess2Score != null ? data.assess2Score : '';
-    const assess2Ratio = data.assess2Ratio != null ? data.assess2Ratio : 20;
-    const rawScore = data.rawScore != null && data.rawScore !== ''
-      ? Math.round(Number(data.rawScore))
-      : this.computeSubjectComposite(midScore, midRatio, finalScore, finalRatio, assess1Score, assess1Ratio, assess2Score, assess2Ratio);
-
-    const currentStudentId = Number(document.getElementById('formSchoolGradeStudentId')?.value || App.state.selectedStudentId || 1);
-    const currentTerm = document.getElementById('formSchoolGradeTerm')?.value || (App.state.isAdminLoggedIn ? this.adminSelectedGradeTerm : this.selectedGradeTerm) || '1-2';
-
-    const subName = (data.name || '').trim();
-    const ass1Obj = subName ? this.getLinkedAssessmentForSubject(currentStudentId, currentTerm, subName, 'assess1') : null;
-    const ass2Obj = subName ? this.getLinkedAssessmentForSubject(currentStudentId, currentTerm, subName, 'assess2') : null;
-    const absAssObj = subName ? (this.getLinkedAssessmentForSubject(currentStudentId, currentTerm, subName, 'obtained') || this.getLinkedAssessmentForSubject(currentStudentId, currentTerm, subName, 'assess1')) : null;
-
-    if (evalType === 'relative') {
-      let relGradeVal = '';
-      if (data.grade && data.grade !== '-' && data.grade !== '미산출') {
-        const g = Number(data.grade);
-        if (g >= 1 && g <= 5) relGradeVal = g;
-      }
-
-      row.innerHTML = `
-        <!-- 과목명 -->
-        <td class="py-2 px-2 text-left">
-          <input type="text" value="${this.escapeHtml(data.name || '')}" placeholder="과목명 (예: 국어)" onchange="AcademicManager.refreshSubjectRowAssessmentBadges(this)" class="w-full py-1.5 px-2 text-xs font-bold rounded-lg border border-slate-300 sub-name focus:border-violet-500 focus:ring-1 focus:ring-violet-500 bg-white min-w-0" required />
-        </td>
-
-        <!-- 단위 -->
-        <td class="py-2 px-1 text-center">
-          <input type="number" min="1" max="10" value="${data.unit || 4}" placeholder="단위" class="w-full py-1.5 text-center text-xs font-bold rounded-lg border border-slate-300 sub-unit focus:border-violet-500 bg-white min-w-0" oninput="AcademicManager.updateGradeModalPreview()" required />
-        </td>
-        
-        <!-- 중간고사 (점수 / 비율) - 소수점 1자리 가능 -->
-        <td class="py-2 px-1.5 text-center bg-blue-50/25 border-x border-blue-100/60">
-          <div class="flex items-center gap-1 bg-white p-1 rounded-lg border border-blue-200 shadow-2xs">
-            <input type="number" min="0" max="100" step="0.1" value="${midScore}" placeholder="점수" class="w-1/2 py-1 text-center text-xs font-bold rounded bg-slate-50 focus:bg-white border border-transparent focus:border-blue-300 sub-mid-score min-w-0" oninput="AcademicManager.recalcSubjectRow(this)" title="중간고사 점수 (100점 만점, 소수 1자리 가능)" />
-            <span class="text-[10px] text-blue-400 font-bold">/</span>
-            <div class="w-1/2 relative flex items-center">
-              <input type="number" min="0" max="100" value="${midRatio}" placeholder="비율" class="w-full py-1 pr-3 text-center text-[11px] text-blue-800 font-bold rounded bg-blue-50/60 focus:bg-white border border-transparent focus:border-blue-300 sub-mid-ratio min-w-0" oninput="AcademicManager.recalcSubjectRow(this)" title="중간고사 반영비율(%)" />
-              <span class="absolute right-1 text-[9px] text-blue-500 font-semibold pointer-events-none">%</span>
-            </div>
-          </div>
-        </td>
-
-        <!-- 기말고사 (점수 / 비율) - 소수점 1자리 가능 -->
-        <td class="py-2 px-1.5 text-center bg-indigo-50/25 border-r border-indigo-100/60">
-          <div class="flex items-center gap-1 bg-white p-1 rounded-lg border border-indigo-200 shadow-2xs">
-            <input type="number" min="0" max="100" step="0.1" value="${finalScore}" placeholder="점수" class="w-1/2 py-1 text-center text-xs font-bold rounded bg-slate-50 focus:bg-white border border-transparent focus:border-indigo-300 sub-final-score min-w-0" oninput="AcademicManager.recalcSubjectRow(this)" title="기말고사 점수 (100점 만점, 소수 1자리 가능)" />
-            <span class="text-[10px] text-indigo-400 font-bold">/</span>
-            <div class="w-1/2 relative flex items-center">
-              <input type="number" min="0" max="100" value="${finalRatio}" placeholder="비율" class="w-full py-1 pr-3 text-center text-[11px] text-indigo-800 font-bold rounded bg-indigo-50/60 focus:bg-white border border-transparent focus:border-indigo-300 sub-final-ratio min-w-0" oninput="AcademicManager.recalcSubjectRow(this)" title="기말고사 반영비율(%)" />
-              <span class="absolute right-1 text-[9px] text-indigo-500 font-semibold pointer-events-none">%</span>
-            </div>
-          </div>
-        </td>
-
-        <!-- 수행평가 1 (점수 / 비율) -->
-        <td class="py-2 px-1.5 text-center bg-emerald-50/25 border-r border-emerald-100/60">
-          <div class="flex items-center gap-1 bg-white p-1 rounded-lg border border-emerald-200 shadow-2xs">
-            <input type="number" min="0" max="100" step="0.5" value="${assess1Score}" placeholder="점수" class="w-1/2 py-1 text-center text-xs font-bold rounded bg-slate-50 focus:bg-white border border-transparent focus:border-emerald-300 sub-assess1-score min-w-0" oninput="AcademicManager.recalcSubjectRow(this)" title="수행평가 1 점수 (100점 만점)" />
-            <span class="text-[10px] text-emerald-400 font-bold">/</span>
-            <div class="w-1/2 relative flex items-center">
-              <input type="number" min="0" max="100" value="${assess1Ratio}" placeholder="비율" class="w-full py-1 pr-3 text-center text-[11px] text-emerald-800 font-bold rounded bg-emerald-50/60 focus:bg-white border border-transparent focus:border-emerald-300 sub-assess1-ratio min-w-0" oninput="AcademicManager.recalcSubjectRow(this)" title="수행평가 1 반영비율(%)" />
-              <span class="absolute right-1 text-[9px] text-emerald-500 font-semibold pointer-events-none">%</span>
-            </div>
-          </div>
-          ${ass1Obj ? `
-            <div class="mt-1 linked-assess-badge">
-              <button type="button" onclick="AcademicManager.openAssessmentDetailModal('${ass1Obj.id}');" 
-                      class="w-full inline-flex items-center justify-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-3xs cursor-pointer truncate transition" 
-                      title="수행평가 1: ${this.escapeHtml(ass1Obj.title)} (클릭 시 상세/점수 입력 창)">
-                <i class="fa-solid fa-list-check text-[9px] text-emerald-600 flex-shrink-0"></i>
-                <span class="truncate">${this.escapeHtml(ass1Obj.title)}</span>
-              </button>
-            </div>
-          ` : ''}
-        </td>
-
-        <!-- 수행평가 2 (점수 / 비율) -->
-        <td class="py-2 px-1.5 text-center bg-teal-50/25 border-r border-teal-100/60">
-          <div class="flex items-center gap-1 bg-white p-1 rounded-lg border border-teal-200 shadow-2xs">
-            <input type="number" min="0" max="100" step="0.5" value="${assess2Score}" placeholder="점수" class="w-1/2 py-1 text-center text-xs font-bold rounded bg-slate-50 focus:bg-white border border-transparent focus:border-teal-300 sub-assess2-score min-w-0" oninput="AcademicManager.recalcSubjectRow(this)" title="수행평가 2 점수 (100점 만점)" />
-            <span class="text-[10px] text-teal-400 font-bold">/</span>
-            <div class="w-1/2 relative flex items-center">
-              <input type="number" min="0" max="100" value="${assess2Ratio}" placeholder="비율" class="w-full py-1 pr-3 text-center text-[11px] text-teal-800 font-bold rounded bg-teal-50/60 focus:bg-white border border-transparent focus:border-teal-300 sub-assess2-ratio min-w-0" oninput="AcademicManager.recalcSubjectRow(this)" title="수행평가 2 반영비율(%)" />
-              <span class="absolute right-1 text-[9px] text-teal-500 font-semibold pointer-events-none">%</span>
-            </div>
-          </div>
-          ${ass2Obj ? `
-            <div class="mt-1 linked-assess-badge">
-              <button type="button" onclick="AcademicManager.openAssessmentDetailModal('${ass2Obj.id}');" 
-                      class="w-full inline-flex items-center justify-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 shadow-3xs cursor-pointer truncate transition" 
-                      title="수행평가 2: ${this.escapeHtml(ass2Obj.title)} (클릭 시 상세/점수 입력 창)">
-                <i class="fa-solid fa-list-check text-[9px] text-teal-600 flex-shrink-0"></i>
-                <span class="truncate">${this.escapeHtml(ass2Obj.title)}</span>
-              </button>
-            </div>
-          ` : ''}
-        </td>
-
-        <!-- 최종 원점수 (자연수 반올림 합산) -->
-        <td class="py-2 px-1.5 text-center bg-violet-50/30">
-          <input type="number" min="0" max="100" step="1" value="${rawScore != null && rawScore !== '' ? rawScore : ''}" placeholder="합산" class="w-full py-1.5 text-center text-xs font-black rounded-lg border border-violet-300 bg-violet-50/80 text-violet-900 focus:bg-white focus:border-violet-500 sub-raw min-w-0" oninput="AcademicManager.updateGradeModalPreview()" title="중간*비율 + 기말*비율 + 수행1*비율 + 수행2*비율 반올림 자연수 합산" />
-        </td>
-
-        <!-- 평균 (표준편차는 교육과정 개정에 따라 제거됨) -->
-        <td class="py-2 px-1 text-center">
-          <input type="number" min="0" max="100" step="0.1" value="${data.avg != null ? data.avg : ''}" placeholder="평균" class="w-full py-1.5 text-center text-xs font-medium rounded-lg border border-slate-300 bg-white focus:border-slate-500 sub-avg min-w-0" />
-          <input type="hidden" class="sub-sd" value="" />
-        </td>
-
-        <!-- 전교석차 -->
-        <td class="py-2 px-1 text-center">
-          <input type="text" value="${this.escapeHtml(data.schoolRank || '')}" placeholder="예: 5등" class="w-full py-1.5 text-center text-xs font-bold rounded-lg border border-slate-300 bg-white focus:border-slate-500 sub-school-rank min-w-0" title="전교 석차 (예: 5등 또는 5/180)" />
-        </td>
-
-        <!-- 석차등급 (1~5등급, 성적 미입력 시 공란 가능) -->
-        <td class="py-2 px-1 text-center bg-violet-50/20">
-          <input type="number" min="1" max="5" value="${relGradeVal}" placeholder="1~5" class="w-full py-1.5 text-center text-xs font-black rounded-lg border border-violet-300 bg-violet-50 text-violet-800 focus:bg-white focus:border-violet-500 sub-grade min-w-0" oninput="AcademicManager.updateGradeModalPreview()" title="석차등급 (1~5등급, 미산출 시 비워둠)" />
-        </td>
-
-        <!-- 성취도 -->
-        <td class="py-2 px-1 text-center">
-          <select class="w-full py-1.5 text-center text-xs font-bold rounded-lg border border-slate-300 bg-white focus:border-slate-500 sub-achieve min-w-0">
-            <option value="" ${!data.achievement || data.achievement === '-' ? 'selected' : ''}>-</option>
-            <option value="A" ${data.achievement === 'A' ? 'selected' : ''}>A</option>
-            <option value="B" ${data.achievement === 'B' ? 'selected' : ''}>B</option>
-            <option value="C" ${data.achievement === 'C' ? 'selected' : ''}>C</option>
-            <option value="D" ${data.achievement === 'D' ? 'selected' : ''}>D</option>
-            <option value="E" ${data.achievement === 'E' ? 'selected' : ''}>E</option>
-          </select>
-        </td>
-
-        <!-- 삭제 버튼 -->
-        <td class="py-2 px-1 text-center">
-          <button type="button" onclick="AcademicManager.removeSchoolGradeSubjectRow(this)" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="과목 삭제">
-            <i class="fa-solid fa-trash-can text-xs"></i>
-          </button>
-        </td>
-      `;
-    } else if (evalType === 'general') {
-      // 교양 교과 (이수 / 미이수 P/F)
-      const isPass = data.isPass !== false && (data.achievement === 'P' || data.isPass === true);
-      row.innerHTML = `
-        <!-- 과목명 -->
-        <td class="py-2 px-2 text-left">
-          <input type="text" value="${this.escapeHtml(data.name || '')}" placeholder="교양 과목명 (예: 철학, 심리학, 보건, 환경)" class="w-full py-1.5 px-2 text-xs font-bold rounded-lg border border-slate-300 sub-name focus:border-amber-500 focus:ring-1 focus:ring-amber-500 bg-white min-w-0" required />
-        </td>
-
-        <!-- 단위 -->
-        <td class="py-2 px-1 text-center">
-          <input type="number" min="1" max="10" value="${data.unit || 2}" placeholder="단위" class="w-full py-1.5 text-center text-xs font-bold rounded-lg border border-slate-300 sub-unit focus:border-amber-500 bg-white min-w-0" oninput="AcademicManager.updateGradeModalPreview()" required />
-        </td>
-
-        <!-- 이수 여부 (P/F) -->
-        <td class="py-2 px-2 text-center bg-amber-50/30">
-          <select class="w-full py-1.5 text-center text-xs font-black rounded-lg border border-amber-300 bg-amber-50 text-amber-900 focus:bg-white focus:border-amber-500 sub-is-pass min-w-0" onchange="AcademicManager.updateGradeModalPreview()">
-            <option value="P" ${isPass ? 'selected' : ''}>P (이수)</option>
-            <option value="F" ${!isPass ? 'selected' : ''}>F (미이수)</option>
-          </select>
-        </td>
-
-        <!-- 삭제 버튼 -->
-        <td class="py-2 px-1 text-center">
-          <button type="button" onclick="AcademicManager.removeSchoolGradeSubjectRow(this)" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="과목 삭제">
-            <i class="fa-solid fa-trash-can text-xs"></i>
-          </button>
-        </td>
-      `;
-    } else {
-      // 절대평가 (성취평가제 / 진로선택) - 시험(지필고사) 미실시: 받은 점수, 합계, 성취도
-      const obtainedScore = data.obtainedScore != null && data.obtainedScore !== ''
-        ? data.obtainedScore
-        : (data.rawScore != null && data.rawScore !== '' ? data.rawScore : '');
-      const totalScore = data.rawScore != null && data.rawScore !== ''
-        ? Math.round(Number(data.rawScore))
-        : (obtainedScore !== '' ? Math.round(Number(obtainedScore)) : '');
-
-      row.innerHTML = `
-        <!-- 과목명 -->
-        <td class="py-2 px-2 text-left">
-          <input type="text" value="${this.escapeHtml(data.name || '')}" placeholder="과목명 (예: 여행지리, 심화영어)" onchange="AcademicManager.refreshSubjectRowAssessmentBadges(this)" class="w-full py-1.5 px-2 text-xs font-bold rounded-lg border border-slate-300 sub-name focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 bg-white min-w-0" required />
-        </td>
-
-        <!-- 단위 -->
-        <td class="py-2 px-1 text-center">
-          <input type="number" min="1" max="10" value="${data.unit || 3}" placeholder="단위" class="w-full py-1.5 text-center text-xs font-bold rounded-lg border border-slate-300 sub-unit focus:border-emerald-500 bg-white min-w-0" oninput="AcademicManager.updateGradeModalPreview()" required />
-        </td>
-
-        <!-- 받은 점수 (취득 점수, 소수 1자리 가능) -->
-        <td class="py-2 px-1.5 text-center bg-emerald-50/20">
-          <input type="number" min="0" max="100" step="0.1" value="${obtainedScore}" placeholder="받은점수" class="w-full py-1.5 text-center text-xs font-bold rounded-lg border border-emerald-300 bg-white focus:border-emerald-500 sub-obtained-score min-w-0" oninput="AcademicManager.onAbsoluteScoreInput(this)" title="학생이 취득한 점수 (소수 1자리 가능)" />
-          ${absAssObj ? `
-            <div class="mt-1 linked-assess-badge">
-              <button type="button" onclick="AcademicManager.openAssessmentDetailModal('${absAssObj.id}');" 
-                      class="w-full inline-flex items-center justify-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-3xs cursor-pointer truncate transition" 
-                      title="수행평가: ${this.escapeHtml(absAssObj.title)} (클릭 시 상세/점수 입력 창)">
-                <i class="fa-solid fa-list-check text-[9px] text-emerald-600 flex-shrink-0"></i>
-                <span class="truncate">${this.escapeHtml(absAssObj.title)}</span>
-              </button>
-            </div>
-          ` : ''}
-        </td>
-
-        <!-- 합계 (원점수, 반올림 자연수) -->
-        <td class="py-2 px-1.5 text-center bg-emerald-50/40">
-          <input type="number" min="0" max="100" step="1" value="${totalScore}" placeholder="합계" class="w-full py-1.5 text-center text-xs font-black rounded-lg border border-emerald-400 bg-emerald-50/80 text-emerald-950 focus:bg-white focus:border-emerald-500 sub-raw min-w-0" oninput="AcademicManager.updateGradeModalPreview()" title="최종 합계 점수 (반올림 자연수)" />
-        </td>
-
-        <!-- 성취도 (A·B·C) -->
-        <td class="py-2 px-1 text-center bg-emerald-50/30">
-          <select class="w-full py-1.5 text-center text-xs font-black rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-900 focus:bg-white focus:border-emerald-500 sub-achieve min-w-0" onchange="AcademicManager.updateGradeModalPreview()">
-            <option value="" ${!data.achievement || data.achievement === '-' ? 'selected' : ''}>-</option>
-            <option value="A" ${data.achievement === 'A' ? 'selected' : ''}>A</option>
-            <option value="B" ${data.achievement === 'B' ? 'selected' : ''}>B</option>
-            <option value="C" ${data.achievement === 'C' ? 'selected' : ''}>C</option>
-          </select>
-        </td>
-
-        <!-- 삭제 버튼 -->
-        <td class="py-2 px-1 text-center">
-          <button type="button" onclick="AcademicManager.removeSchoolGradeSubjectRow(this)" class="w-7 h-7 inline-flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="과목 삭제">
-            <i class="fa-solid fa-trash-can text-xs"></i>
-          </button>
-        </td>
-      `;
+    row.className = `subject-row ${evalType}-subject-row`;
+    row.hidden = true;
+    const relative = evalType === 'relative', general = evalType === 'general';
+    const typeName = general ? '교양' : relative ? '상대평가' : '절대평가';
+    const number = (key, value, attrs = '', label = '') =>
+      `<input type="number" inputmode="decimal" class="sub-${key}" value="${this.escapeHtml(String(value ?? ''))}" ${attrs} ${label ? `aria-label="${label}"` : ''}>`;
+    const score = (key, value, step, label) => number(key, value, `min="0" max="100" step="${step}"`, label);
+    const assessments = [
+      ['mid', '중간고사', data.midScore, data.midRatio ?? 30],
+      ['final', '기말고사', data.finalScore, data.finalRatio ?? 30],
+      ['assess1', '수행평가 1', data.assess1Score ?? data.assessScore, data.assess1Ratio ?? 20],
+      ['assess2', '수행평가 2', data.assess2Score, data.assess2Ratio ?? 20]
+    ];
+    const obtained = data.obtainedScore ?? data.rawScore;
+    const raw = relative ? data.rawScore : (data.rawScore ?? obtained);
+    row.innerHTML = `
+      <div class="grade-result">
+        <div><span>${typeName}</span><h4></h4></div>
+        ${general ? '<strong class="grade-pass"></strong>' : `<label>최종 원점수${score('raw', raw == null || raw === '' ? '' : Math.round(raw), 1, '최종 원점수')}</label>`}
+      </div>
+      <div class="grade-fields grade-identity">
+        <label>과목명<input class="sub-name" required pattern=".*\\S.*" placeholder="과목명 입력"></label>
+        <label>단위${number('unit', data.unit ?? (relative ? 4 : general ? 2 : 3), 'min="1" max="10" required')}</label>
+      </div>
+      ${relative ? `
+        <div class="grade-section"><h4>평가별 성적</h4><span>반영 비율 합계 <b></b></span></div>
+        <div class="grade-line"><span>평가 항목</span><span>점수 (점)</span><span>반영 비율 (%)</span></div>
+        ${assessments.map(([key, title, value, ratio], i) => `
+          <div class="grade-line"><strong>${title}</strong>
+            ${score(key+'-score', value, i < 2 ? 0.1 : 0.5, title+' 점수')}
+            ${score(key+'-ratio', ratio, 1, title+' 반영 비율')}
+          </div>${i >= 2 ? `<div data-link="${key}"></div>` : ''}`).join('')}` : ''}
+      <div class="grade-section"><h4>성적표 정보</h4></div>
+      <div class="grade-fields">
+        ${relative ? `
+          <label>과목 평균${score('avg', data.avg, 0.1)}</label>
+          <label>전교 석차<input class="sub-school-rank" placeholder="예: 5/180"></label>
+          <label>석차 등급${number('grade', data.grade, 'min="1" max="5" placeholder="1~5"')}</label>`
+          : general ? '<label>이수 여부<select class="sub-is-pass"><option value="P">P · 이수</option><option value="F">F · 미이수</option></select></label>'
+          : `<label>취득 점수${score('obtained-score', obtained, 0.1)}</label>`}
+        ${general ? '' : `<label>성취도<select class="sub-achieve"><option value="">-</option>
+          ${[...(relative ? 'ABCDE' : 'ABC')].map(letter => `<option>${letter}</option>`).join('')}
+        </select></label>`}
+      </div>
+      ${evalType === 'absolute' ? '<div data-link="obtained"></div>' : ''}
+      <button type="button" class="grade-remove" onclick="AcademicManager.removeSchoolGradeSubjectRow(this)">과목 삭제</button>`;
+    const name = row.querySelector('.sub-name');
+    name.value = data.name || '';
+    name.onchange = () => this.refreshSubjectRowAssessmentBadges(name);
+    if (general) row.querySelector('.sub-is-pass').value = data.isPass === false || data.achievement === 'F' ? 'F' : 'P';
+    else {
+      const achieve = row.querySelector('.sub-achieve');
+      achieve.value = data.achievement || '';
+      if (achieve.selectedIndex < 0) achieve.value = '';
     }
-
-    container.appendChild(row);
-    this.updateGradeModalPreview();
-  },
-
-  switchSubjectRowType(select) {
-    const row = select.closest('.subject-row');
-    if (!row) return;
-    const newType = select.value;
-    const currentData = {
-      name: row.querySelector('.sub-name')?.value || '',
-      unit: Number(row.querySelector('.sub-unit')?.value) || (newType === 'relative' ? 4 : (newType === 'general' ? 2 : 3)),
-      midScore: row.querySelector('.sub-mid-score')?.value !== '' ? Number(row.querySelector('.sub-mid-score')?.value) : '',
-      midRatio: Number(row.querySelector('.sub-mid-ratio')?.value) || 30,
-      finalScore: row.querySelector('.sub-final-score')?.value !== '' ? Number(row.querySelector('.sub-final-score')?.value) : '',
-      finalRatio: Number(row.querySelector('.sub-final-ratio')?.value) || 30,
-      assess1Score: row.querySelector('.sub-assess1-score')?.value !== '' ? Number(row.querySelector('.sub-assess1-score')?.value) : '',
-      assess1Ratio: Number(row.querySelector('.sub-assess1-ratio')?.value) || 20,
-      assess2Score: row.querySelector('.sub-assess2-score')?.value !== '' ? Number(row.querySelector('.sub-assess2-score')?.value) : '',
-      assess2Ratio: Number(row.querySelector('.sub-assess2-ratio')?.value) || 20,
-      rawScore: row.querySelector('.sub-raw')?.value !== '' ? Number(row.querySelector('.sub-raw')?.value) : '',
-      avg: row.querySelector('.sub-avg')?.value !== '' ? Number(row.querySelector('.sub-avg')?.value) : '',
-      sd: '',
-      grade: newType === 'relative' ? Math.min(Math.max(Number(row.querySelector('.sub-grade')?.value) || 1, 1), 5) : '-',
-      achievement: row.querySelector('.sub-achieve')?.value || (newType === 'general' ? 'P' : 'A'),
-      isPass: newType === 'general' ? (row.querySelector('.sub-is-pass')?.value !== 'F') : true,
-      evalType: newType
+    if (relative) row.querySelector('.sub-school-rank').value = data.schoolRank || '';
+    row.oninput = ({target}) => {
+      if (target.closest('.grade-line')) this.recalcSubjectRow(target);
+      else if (target.matches('.sub-obtained-score')) this.onAbsoluteScoreInput(target);
+      else this.updateGradeModalPreview();
     };
-    row.remove();
-    this.addSchoolGradeSubjectRow(newType, currentData);
+    container.append(row);
+    this.refreshSubjectRowAssessmentBadges(name);
+    if (relative && (raw == null || raw === '')) this.recalcSubjectRow(name);
+    if (typeof evalTypeOrData === 'string') {
+      this.selectGradeSubject(row);
+      name.focus();
+    }
+    return row;
   },
 
   removeSchoolGradeSubjectRow(btn) {
     const row = btn.closest('.subject-row');
-    if (row) row.remove();
-    this.updateGradeModalPreview();
+    const rows = [...btn.form.querySelectorAll('.subject-row')];
+    const index = rows.indexOf(row);
+    row.remove();
+    this.selectGradeSubject(rows[index+1] || rows[index-1] || null);
+    document.getElementById('gradeAdd').focus();
+  },
+
+  refreshGradeNavigation() {
+    const modal = document.getElementById('academicSchoolGradeModal');
+    const rows = [...modal.querySelectorAll('.subject-row')];
+    const list = modal.querySelector('.grade-list');
+    const picker = document.getElementById('gradePicker');
+    document.getElementById('gradeCount').textContent = `이수 과목 ${rows.length}`;
+    document.getElementById('gradeEmpty').hidden = !!rows.length;
+    picker.disabled = !rows.length;
+    while (list.children.length > rows.length) {
+      list.lastElementChild.remove();
+      picker.remove(picker.length - 1);
+    }
+    rows.forEach((row, i) => {
+      const name = row.querySelector('.sub-name').value.trim() || '새 과목';
+      const pass = row.querySelector('.sub-is-pass')?.value;
+      const raw = row.querySelector('.sub-raw')?.value;
+      const result = pass || (raw ? `${raw}점` : '—');
+      let button = list.children[i];
+      if (!button) {
+        button = document.createElement('button');
+        button.type = 'button';
+        button.innerHTML = '<span></span><b></b>';
+        list.append(button);
+        picker.add(new Option('', i));
+      }
+      button.onclick = () => this.selectGradeSubject(row);
+      button.setAttribute('aria-pressed', String(!row.hidden));
+      button.firstElementChild.textContent = name;
+      button.lastElementChild.textContent = result;
+      picker.options[i].text = `${name} · ${result}`;
+      if (!row.hidden) picker.selectedIndex = i;
+      row.querySelector('h4').textContent = name;
+      if (pass) row.querySelector('.grade-pass').textContent = pass;
+      const ratio = row.querySelector('.grade-section b');
+      if (ratio) {
+        const total = [...row.querySelectorAll('input[class$="-ratio"]')].reduce((sum, el) => sum + Number(el.value), 0);
+        ratio.textContent = `${total}%`;
+        ratio.classList.toggle('grade-warning', total !== 100);
+      }
+    });
   },
 
   updateGradeModalPreview() {
+    this.refreshGradeNavigation();
     const relRows = document.querySelectorAll('.relative-subject-row');
     const absRows = document.querySelectorAll('.absolute-subject-row');
     const genRows = document.querySelectorAll('.general-subject-row');
@@ -8131,7 +7745,7 @@ const AcademicManager = {
     let aCount = 0, bCount = 0, cCount = 0;
     absRows.forEach(r => {
       const u = Number(r.querySelector('.sub-unit')?.value) || 0;
-      const ach = r.querySelector('.sub-achieve')?.value || 'A';
+      const ach = r.querySelector('.sub-achieve')?.value;
       if (u > 0) absUnits += u;
       if (ach === 'A') aCount++;
       else if (ach === 'B') bCount++;
@@ -8155,35 +7769,33 @@ const AcademicManager = {
     const weightedGpaEl = document.getElementById('gradeModalWeightedGpa');
     const absSummaryEl = document.getElementById('gradeModalAbsoluteSummary');
 
-    if (totalUnitsEl) totalUnitsEl.textContent = `총 ${totalUnits}단위 (상대 ${relUnits} + 절대 ${absUnits} + 교양 ${genUnits})`;
-    if (weightedGpaEl) weightedGpaEl.textContent = `상대평가 가중평균: ${gpa} 등급 (5등급제)`;
-    if (absSummaryEl) {
-      const absText = absRows.length > 0 ? `절대평가: A ${aCount} · B ${bCount} · C ${cCount} (${absUnits}단위)` : '절대평가: 0과목';
-      const genText = genRows.length > 0 ? ` · 교양(P/F): ${genUnits}단위` : '';
-      absSummaryEl.textContent = `${absText}${genText}`;
-    }
+    totalUnitsEl.textContent = `총 ${totalUnits}단위`;
+    weightedGpaEl.textContent = `가중평균 ${gpa}등급`;
+    absSummaryEl.textContent = [
+      relRows.length && `상대평가 ${relUnits}단위`,
+      absRows.length && `절대평가 ${absUnits}단위 (A ${aCount} · B ${bCount} · C ${cCount})`,
+      genRows.length && `교양 ${genUnits}단위 (P ${pCount} · F ${fCount})`
+    ].filter(Boolean).join('　');
   },
 
   onGradeTermChange(term) {
-    const studentId = Number(document.getElementById('formSchoolGradeStudentId').value);
-    const existing = this.getSchoolGrades().find(g => Number(g.studentId) === studentId && g.term === term);
-    const relContainer = document.getElementById('formSchoolGradeRelativeRows');
-    const absContainer = document.getElementById('formSchoolGradeAbsoluteRows');
-    const genContainer = document.getElementById('formSchoolGradeGeneralRows');
-    if (relContainer) relContainer.innerHTML = '';
-    if (absContainer) absContainer.innerHTML = '';
-    if (genContainer) genContainer.innerHTML = '';
-
-    if (existing) {
-      document.getElementById('formSchoolGradeId').value = existing.id;
-      (existing.subjects || []).forEach(s => this.addSchoolGradeSubjectRow(s));
-    }
-    this.updateGradeModalPreview();
+    const student = document.getElementById('formSchoolGradeStudentId');
+    const select = document.getElementById('formSchoolGradeStudentSelect');
+    if (!select.disabled) student.value = select.value;
+    this.loadGradeSubjects(this.getSchoolGrades().find(g => Number(g.studentId) === Number(student.value) && g.term === term));
   },
 
   handleSaveSchoolGrade(event) {
-    if (event) event.preventDefault();
-
+    event?.preventDefault();
+    const form = document.querySelector('#academicSchoolGradeModal form');
+    const invalid = form.querySelector('input:invalid,select:invalid');
+    if (invalid) {
+      const row = invalid.closest('.subject-row');
+      if (row) this.selectGradeSubject(row);
+      invalid.focus();
+      invalid.reportValidity();
+      return;
+    }
     let studentId = Number(document.getElementById('formSchoolGradeStudentId').value);
     const select = document.getElementById('formSchoolGradeStudentSelect');
     if (select && !document.getElementById('formSchoolGradeStudentSelectWrap').classList.contains('hidden')) {
@@ -8275,13 +7887,13 @@ const AcademicManager = {
         }
       } else {
         const midScore = r.querySelector('.sub-mid-score')?.value !== '' ? Number(r.querySelector('.sub-mid-score')?.value) : null;
-        const midRatio = Number(r.querySelector('.sub-mid-ratio')?.value) || 30;
+        const midRatio = Number(r.querySelector('.sub-mid-ratio').value);
         const finalScore = r.querySelector('.sub-final-score')?.value !== '' ? Number(r.querySelector('.sub-final-score')?.value) : null;
-        const finalRatio = Number(r.querySelector('.sub-final-ratio')?.value) || 30;
+        const finalRatio = Number(r.querySelector('.sub-final-ratio').value);
         const assess1Score = r.querySelector('.sub-assess1-score')?.value !== '' ? Number(r.querySelector('.sub-assess1-score')?.value) : null;
-        const assess1Ratio = Number(r.querySelector('.sub-assess1-ratio')?.value) || 20;
+        const assess1Ratio = Number(r.querySelector('.sub-assess1-ratio').value);
         const assess2Score = r.querySelector('.sub-assess2-score')?.value !== '' ? Number(r.querySelector('.sub-assess2-score')?.value) : null;
-        const assess2Ratio = Number(r.querySelector('.sub-assess2-ratio')?.value) || 20;
+        const assess2Ratio = Number(r.querySelector('.sub-assess2-ratio').value);
 
         let rawScore = r.querySelector('.sub-raw')?.value !== '' ? Number(r.querySelector('.sub-raw')?.value) : null;
         if (rawScore != null) {
@@ -9289,7 +8901,7 @@ const AcademicManager = {
                 ${achieveText}
               </td>
               <td class="py-3 px-2 text-center">
-                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}', true)" class="px-2 py-1 rounded text-xs font-bold text-violet-600 hover:bg-violet-50 cursor-pointer">수정</button>
+                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}', true, ${currentGrade ? currentGrade.subjects.indexOf(s) : 0})" class="px-2 py-1 rounded text-xs font-bold text-violet-600 hover:bg-violet-50 cursor-pointer">수정</button>
               </td>
             </tr>
           `;
@@ -9350,7 +8962,7 @@ const AcademicManager = {
                 ${achBadge}
               </td>
               <td class="py-3 px-2 text-center">
-                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}', true)" class="px-2 py-1 rounded text-xs font-bold text-emerald-700 hover:bg-emerald-50 cursor-pointer">수정</button>
+                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}', true, ${currentGrade ? currentGrade.subjects.indexOf(s) : 0})" class="px-2 py-1 rounded text-xs font-bold text-emerald-700 hover:bg-emerald-50 cursor-pointer">수정</button>
               </td>
             </tr>
           `;
@@ -9379,7 +8991,7 @@ const AcademicManager = {
               <td class="py-3 px-2 text-center font-bold text-slate-700">${s.unit}</td>
               <td class="py-3 px-2 text-center">${passBadge}</td>
               <td class="py-3 px-2 text-center">
-                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}', true)" class="px-2 py-1 rounded text-xs font-bold text-amber-700 hover:bg-amber-50 cursor-pointer">수정</button>
+                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}', true, ${currentGrade ? currentGrade.subjects.indexOf(s) : 0})" class="px-2 py-1 rounded text-xs font-bold text-amber-700 hover:bg-amber-50 cursor-pointer">수정</button>
               </td>
             </tr>
           `;
