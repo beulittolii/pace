@@ -64,6 +64,17 @@ test('vocabulary cutoffs respect teacher settings for ordinary mock exam titles'
   assert.equal(run(`App.getAllTextMemorizePassages().length`), 0);
 });
 
+test('data management separates irreversible actions from files and cloud sync',()=>{
+  const tab=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').split('id="adminTabContentBackup"')[1].split('id="adminTabContentVocab"')[0];
+  for(const [group,actions] of Object.entries({files:['exportDataFile','handleImportFile'],cloud:['pushAllLocalToCloud','pullCloudDataToLocal'],danger:['confirmResetData','clearAllAcademicData','loadSampleAcademicData']})) {
+    const section=tab.split(`data-group="${group}"`)[1]?.split('</section>')[0] || '';
+    for(const action of actions) {
+      assert.ok(section.includes(action),`${action} missing from ${group}`);
+      assert.equal(tab.split(action).length,2);
+    }
+  }
+});
+
 test('book filter handles apostrophes, sorts Days and keeps results through empty searches',()=>{
   const run=fixture();
   run(`const window={}, results={}, library={}, rows={},document={addEventListener(){},getElementById:id=>({adminVocabSetsList:results,vocabLibrary:library,vocabRows:rows})[id]};

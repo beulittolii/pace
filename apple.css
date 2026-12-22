@@ -44,6 +44,19 @@ body .glass-nav {background:rgb(255 255 255 / 85%)!important;backdrop-filter:sat
 .admin-tabs button[aria-pressed=true] {color:var(--pace-ink);font-weight:700;border-bottom-color:currentColor}
 .glass-nav:has(.admin-tabs:not([hidden])) #headerNavActions {flex:none}
 #adminDataSyncNoticeBanner.hidden ~ [id^=adminTabContent] {margin-top:0}
+.data-groups .admin-row {padding:16px 0;border-top:1px solid var(--pace-line)}
+.data-groups .admin-row:first-of-type {margin-top:16px}
+.data-groups .admin-row:last-child {padding-bottom:0}
+.data-groups h5 {font-size:15px;font-weight:600}
+.data-groups p {font-size:13px;line-height:1.6;color:var(--muted);margin-top:4px;word-break:keep-all}
+.data-groups button {flex:none;min-width:158px}
+.data-groups [data-group=danger] {border:1px solid #f4cdd1}
+.data-groups [data-group=danger] :is(h4,button) {color:#b42537}
+.data-groups [data-group=danger] button {background:#fff1f2}
+.data-groups [data-group=danger] button:hover {background:#ffe0e3}
+@media(max-width:640px){
+  .data-groups .admin-row {align-items:stretch;flex-direction:column}
+}
 .admin-page {font-size:14px;color:var(--pace-ink)}
 .admin-list {max-height:calc(100dvh - 240px);overflow:auto;margin-top:10px}
 .admin-stack {display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr)}
