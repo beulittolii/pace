@@ -2882,7 +2882,7 @@ const App = {
 
   renderAdminExamAction(label, handler, icon, tone = 'indigo', disabled = false) {
     const colors = tone === 'rose' ? 'text-rose-600 hover:bg-rose-50' : 'text-indigo-600 hover:bg-indigo-50';
-    return `<button type="button" onclick="${this.escapeHtml(handler)}" title="${this.escapeHtml(label)}" aria-label="${this.escapeHtml(label)}" class="p-1.5 rounded-lg ${colors} transition disabled:opacity-50" ${disabled ? 'disabled' : ''}><i class="fa-solid ${icon}" aria-hidden="true"></i></button>`;
+    return `<button type="button" onclick="${this.escapeHtml(handler)}" title="${this.escapeHtml(label)}" class="p-1.5 rounded-lg ${colors} transition disabled:opacity-50" ${disabled ? 'disabled' : ''}><i class="fa-solid ${icon}" aria-hidden="true"></i>${this.escapeHtml(label)}</button>`;
   },
 
   renderAdminExamRow(test, options) {
@@ -2894,6 +2894,8 @@ const App = {
     const timeStatus = review ? null : this.getTestTimeStatus(test);
     const cutoff = options.cutoff ?? test.cutoff;
     const score = options.score ?? (test.type === 'PRACTICE' ? test.practiceResult?.score : null) ?? test.score;
+    const title = e(test.title || types[test.type] || '시험');
+    const owner = e(this.examStudentNames?.get(Number(test.studentId)) || '');
     return `<tr class="hover:bg-slate-50/80 transition">
       <td class="py-3.5 px-4 font-semibold text-slate-800 whitespace-nowrap">
         <div class="flex items-center gap-1.5"><span>${e(test.date || '-')}</span>${!review && test.allowLate ? this.renderAdminExamBadge('상시', 'emerald') : timeStatus?.status === 'EXPIRED' ? this.renderAdminExamBadge('마감', 'rose') : ''}</div>
@@ -2901,7 +2903,7 @@ const App = {
         ${!review && test.extendedDate ? `<div class="text-[11px] text-amber-700 mt-0.5">~${e(test.extendedDate)} ${e(test.extendedEndTime || '23:59')} (연장)</div>` : ''}
       </td>
       <td class="py-3.5 px-4 max-w-xs">
-        ${this.adminExamFilters.all ? `<strong class="exam-owner">${e(this.examStudentNames.get(Number(test.studentId)))}</strong>` : ''}
+        ${this.adminExamFilters.all ? `<strong class="exam-owner">${owner}</strong>` : ''}
         <button type="button" onclick="${e(options.open || `App.openTestDetailModal('${test.id}')`)}" class="font-bold text-slate-900 text-sm hover:text-indigo-600 text-left flex items-center gap-1.5">
           <span class="admin-exam-type px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 whitespace-nowrap">${e(types[test.type] || '기존 시험')}</span><span>${e(test.title || types[test.type] || '시험')}</span>
         </button>
@@ -2909,17 +2911,26 @@ const App = {
       </td>
       <td class="py-3.5 px-4 whitespace-nowrap">
         <div class="text-xs text-slate-600">기준: <strong class="text-slate-800">${e(cutoff === '' || cutoff == null ? '-' : cutoff)}</strong></div>
-        <div class="text-xs text-slate-600 mt-0.5">점수: <strong class="${score === '' || score == null ? 'text-slate-400' : 'text-indigo-600'}">${e(score === '' || score == null ? '-' : score)}</strong></div>
+        ${test.type === 'REGULAR' ? `<input type="text" class="exam-score" data-id="${e(test.id)}" aria-label="${owner} ${title} 점수"
+          placeholder="점수" value="${e(this.pendingScores.get(String(test.id))?.value ?? score ?? '')}"
+          onfocus="App.editingExamScore=true" onblur="App.editingExamScore=false"
+          onchange="App.saveAdminScore(this.dataset.id,this.value,this)" onkeydown="App.examScoreKey(event)">`
+          : `<div class="text-xs text-slate-600 mt-0.5">점수: <strong class="${score === '' || score == null ? 'text-slate-400' : 'text-indigo-600'}">${e(score === '' || score == null ? '-' : score)}</strong></div>`}
         ${test.type === 'VOCAB' && test.vocabQuestionCounts ? `<div class="text-[10px] text-slate-500 mt-0.5">문항: ${e(this.getVocabQuestionCountSummary(test))}</div>` : ''}
       </td>
       <td class="py-3.5 px-4 whitespace-nowrap">${options.status}</td>
-      <td class="py-3.5 px-4 text-center whitespace-nowrap"><div class="admin-exam-actions flex items-center justify-center gap-1.5">${options.actions}</div></td>
+      <td class="py-3.5 px-4 text-center whitespace-nowrap">
+        <button type="button" class="exam-more" aria-haspopup="dialog" aria-label="${owner} ${title} 관리" onclick="this.nextElementSibling.showModal()">···</button>
+        <dialog class="admin-exam-actions" aria-label="시험 관리" onclick="if(event.target===this || event.target.closest('button')) this.close()" onclose="App.resumeExamRefresh()">
+          <div><header><strong>${owner} · ${title}</strong><button type="button" aria-label="닫기">×</button></header>${options.actions}</div>
+        </dialog>
+      </td>
     </tr>`;
   },
 
   adminExamFilters: {},
 
-  adminExamGroup(test, tests) {
+  adminExamGroup(test, tests, pendingVocab) {
     if (test.type === 'VOCAB_REVIEW') {
       if (test.status === 'REVIEW_DATA_NEEDED' || ['LOCKED','EXCLUDED'].includes(test.reviewStage)) return null;
       const result = AppData.getWeeklyReviewResult(test.id);
@@ -2935,6 +2946,7 @@ const App = {
       const text = test.type === 'TEXT_MEMORIZE' && AppData.getTextMemorizeResult(test.studentId, test.id);
       if (test.status === 'PASS' || test.retestStatus === 'RETEST_PASS' || text?.passed ||
           (test.type === 'PRACTICE' && test.practiceResult)) return 'completed';
+      if (test.type === 'VOCAB' && pendingVocab?.has(`${test.studentId}:${test.id}`)) return null;
       if (test.status === 'FAIL' || text || ['RETEST_PENDING','RETEST_FAIL'].includes(test.retestStatus)) return 'retest';
     }
     return this.getTestTimeStatus(test).status === 'EXPIRED' ? 'missed' : 'scheduled';
@@ -2961,7 +2973,20 @@ const App = {
     this.renderAdminTestsTab();
   },
 
+  resumeExamRefresh(event) {
+    if (!this.examRefreshPending || event?.currentTarget.contains(event.relatedTarget)) return;
+    requestAnimationFrame(() => {
+      if (this.examRefreshPending && this.state.view === 'admin' && this.state.adminTab === 'tests') this.renderAdminTestsTab();
+    });
+  },
+
   renderAdminTestsTab() {
+    // 실시간 업데이트가 입력 중인 다음 점수나 열린 관리 메뉴를 교체하지 않도록 한다.
+    if (this.editingExamScore || document.activeElement?.matches?.('.admin-exam-actions, .admin-exam-actions *')) {
+      this.examRefreshPending = true;
+      return;
+    }
+    this.examRefreshPending = false;
     const students = AppData.getStudents() || [];
     const current = students.find(s => Number(s.id) === Number(this.state.adminSelectedStudentId)) || students[0];
     if (current) this.state.adminSelectedStudentId = current.id;
@@ -2989,12 +3014,15 @@ const App = {
     const query = filters.query?.trim().toLowerCase();
     const counts = {all:0,scheduled:0,completed:0,retest:0,missed:0};
     const priority = {retest:0, missed:1, scheduled:2, completed:4};
+    const pendingVocab = new Set((AppData.getVocabTestResults() || [])
+      .filter(result => result.waitingGrading && !result.gradedByAdmin)
+      .map(result => `${result.studentId}:${result.testId}`));
     const tests = [];
     for (const test of source) {
       if (filters.date && test.date !== filters.date) continue;
       if (filters.type && (test.type || 'REGULAR') !== filters.type) continue;
       if (query && ![test.title,test.scope].join(' ').toLowerCase().includes(query)) continue;
-      const group = this.adminExamGroup(test, source);
+      const group = this.adminExamGroup(test, source, pendingVocab);
       counts.all++;
       if (group) counts[group]++;
       if (!filters.group || filters.group === group) tests.push({test, group});
@@ -3014,45 +3042,26 @@ const App = {
     tbody.innerHTML = tests.map(({test, group}) => {
       if (test.type === 'VOCAB_REVIEW') return this.renderWeeklyReviewAdminRow(test);
       if (test.type === 'GRAMMAR') return this.renderGrammarAdminRow(test);
+      const action = (label, method, icon, tone) => this.renderAdminExamAction(label, `App.${method}('${test.id}')`, icon, tone);
+      const actions = [];
+      if (test.type === 'PRACTICE') {
+        actions.push(group === 'completed' ? action('답안 확인','viewPracticeTestResultDetail','fa-file-circle-check')
+          : action('문제풀이 열기','startPracticeTest','fa-play'));
+      } else if (test.type === 'TEXT_MEMORIZE') {
+        actions.push(action('본문암기 상세','openTextMemorizeScheduleModal','fa-book-open'));
+      }
+      actions.push(action('시험 일정 이동','openRescheduleModal','fa-calendar-days'),
+        action('마감 시간 연장','openExtendTestModal','fa-clock-rotate-left'),
+        action('수정','openEditTestModal','fa-pen-to-square'), action('삭제','confirmDeleteTest','fa-trash-can','rose'));
       return this.renderAdminExamRow(test, {
         status: test.type === 'PRACTICE'
           ? this.renderAdminExamBadge(labels[group], group === 'completed' ? 'emerald' : group === 'missed' ? 'rose' : 'slate')
-          : `
-              <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-100 text-xs">
-                <button onclick="App.quickUpdateTestStatus('${test.id}', 'SCHEDULED')" class="px-2 py-1 rounded-md font-semibold transition ${test.status === 'SCHEDULED' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">대기</button>
-                <button onclick="App.quickUpdateTestStatus('${test.id}', 'PASS')" class="px-2 py-1 rounded-md font-semibold transition ${test.status === 'PASS' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">통과</button>
-                <button onclick="App.quickUpdateTestStatus('${test.id}', 'FAIL')" class="px-2 py-1 rounded-md font-semibold transition ${test.status === 'FAIL' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">불합격</button>
-              </div>
-            `,
-        actions: `
-              ${test.type === 'PRACTICE' ? `
-                ${test.practiceResult || test.status === 'PASS' ? `
-                  <button type="button" onclick="App.viewPracticeTestResultDetail('${test.id}')" class="p-1.5 rounded-lg text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 transition" title="학생 답안 및 정답·해설 결과 확인">
-                    <i class="fa-solid fa-file-circle-check"></i>
-                  </button>
-                ` : `
-                  <button type="button" onclick="App.startPracticeTest('${test.id}')" class="p-1.5 rounded-lg text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 transition" title="문제풀이 시험 바로 열기 (체험/풀이)">
-                    <i class="fa-solid fa-play"></i>
-                  </button>
-                `}
-              ` : (test.type === 'TEXT_MEMORIZE' ? `
-                <button type="button" onclick="App.openTextMemorizeScheduleModal('${test.id}')" class="p-1.5 rounded-lg text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 transition" title="본문암기 상세">
-                  <i class="fa-solid fa-book-open"></i>
-                </button>
-              ` : '')}
-              <button onclick="App.openRescheduleModal('${test.id}')" class="p-1.5 rounded-lg text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 transition" title="시험 일정 이동">
-                <i class="fa-solid fa-calendar-days"></i>
-              </button>
-              <button onclick="App.openExtendTestModal('${test.id}')" class="p-1.5 rounded-lg text-amber-600 hover:text-amber-800 hover:bg-amber-50 transition" title="마감 시간 연장">
-                <i class="fa-solid fa-clock-rotate-left"></i>
-              </button>
-              <button onclick="App.openEditTestModal('${test.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition" title="수정">
-                <i class="fa-solid fa-pen-to-square"></i>
-              </button>
-              <button onclick="App.confirmDeleteTest('${test.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition" title="삭제">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
-        `
+          : `<select class="exam-status" data-group="${group}" data-id="${e(test.id)}" aria-label="${e(test.title)} 상태"
+                onchange="App.quickUpdateTestStatus(this.dataset.id,this.value)">
+              <option value="" selected disabled>${labels[group] || '채점 대기'}</option>
+              <option value="SCHEDULED">대기로 초기화</option><option value="PASS">통과</option><option value="FAIL">불합격</option>
+            </select>`,
+        actions: actions.join('')
       });
     }).join('');
   },
@@ -3069,11 +3078,49 @@ const App = {
     if (container) container.innerHTML = '';
   },
 
+  pendingScores: new Map(),
+
+  examScoreKey(event) {
+    if (event.isComposing || event.key !== 'Enter') return;
+    event.preventDefault();
+    const inputs = [...document.querySelectorAll('#adminTestsTableBody .exam-score')];
+    const next = inputs[inputs.indexOf(event.target) + 1];
+    if (next) { next.focus(); next.select(); }
+    else event.target.blur();
+  },
+
+  async saveAdminScore(testId, value, input) {
+    const key = String(testId);
+    const test = AppData.getTests().find(t => String(t.id) === key);
+    if (!this.state.isAdminLoggedIn || test?.type !== 'REGULAR') return;
+    const score = String(value).trim();
+    const pending = this.pendingScores.get(key);
+    if (pending?.value === score) return pending.promise;
+    const entry = { value: score };
+    this.pendingScores.set(key, entry);
+    entry.promise = (async () => {
+      if (pending) await pending.promise;
+      const current = AppData.getTests().find(t => String(t.id) === key);
+      if (!this.state.isAdminLoggedIn || current?.type !== 'REGULAR' || current.studentId !== test.studentId) return;
+      if (String(current.score ?? '') !== score) await AppData.updateAdminExam(current, {score});
+    })().catch(() => {
+      if (this.pendingScores.get(key) !== entry) return;
+      const original = AppData.getTests().find(t => String(t.id) === key)?.score ?? '';
+      if (input && input.value.trim() === score) input.value = original;
+      this.toast('점수 저장에 실패했습니다. 연결을 확인한 뒤 다시 입력해 주세요.', 'error');
+    }).finally(() => {
+      if (this.pendingScores.get(key) === entry) this.pendingScores.delete(key);
+    });
+    return entry.promise;
+  },
+
   // 빠른 상태 업데이트
   async quickUpdateTestStatus(testId, newStatus) {
-    const allTests = AppData.getTests();
-    const test = allTests.find(t => t.id === testId);
+    if (!this.state.isAdminLoggedIn || !['SCHEDULED','PASS','FAIL'].includes(newStatus)) return;
+    await this.pendingScores.get(String(testId))?.promise;
+    const test = AppData.getTests().find(t => String(t.id) === String(testId));
     if (!test) return;
+    const fields = {status:newStatus};
 
     try {
       let resetVocabResultCount = 0;
@@ -3081,32 +3128,24 @@ const App = {
       // 대기로 되돌릴 때는 이전 결과가 새 시험에 남지 않도록 초기화한다.
       // 단어 테스트는 방향별 응시 이력도 함께 지워야 다시 처음부터 응시할 수 있다.
       if (newStatus === 'SCHEDULED') {
+        const warning = test.type === 'VOCAB' ? '점수와 단어 응시 기록이 삭제됩니다.' : '점수와 재시험 정보가 초기화됩니다.';
+        if (!window.confirm(`${test.title} 시험을 대기로 되돌릴까요?\n${warning}`)) return;
         if (test.type === 'VOCAB') {
           resetVocabResultCount = await AppData.deleteVocabTestResultsByTestId(testId);
         }
-        test.score = '';
-        test.retestStatus = 'NONE';
-        test.retestDate = '';
-        test.practiceResult = null;
-        test.allowRetest = false;
+        Object.assign(fields,{score:'',retestStatus:'NONE',retestDate:'',practiceResult:null,allowRetest:false});
+      } else {
+        fields.retestStatus = newStatus === 'PASS' ? 'NONE' : 'RETEST_PENDING';
       }
-
-      test.status = newStatus;
-      // 불합격 선택 시 재시험 대기로 자동 편의 설정
-      if (newStatus === 'FAIL' && test.retestStatus === 'NONE') {
-        test.retestStatus = 'RETEST_PENDING';
-      } else if (newStatus === 'PASS') {
-        test.retestStatus = 'NONE';
-      }
-
-      await AppData.saveOrUpdateTest(test);
-      this.renderAdminTestsTab();
+      await AppData.updateAdminExam(test, fields);
       const resetMessage = newStatus === 'SCHEDULED'
         ? ` 대기로 되돌리고${resetVocabResultCount > 0 ? ` 단어 응시 기록 ${resetVocabResultCount}건을` : ' 이전 결과를'} 초기화했습니다.`
         : ' 상태가 업데이트되었습니다.';
       this.toast(`'${test.title}'${resetMessage}`, 'success');
     } catch (error) {
-      console.error(error);
+      this.toast('상태 저장에 실패했습니다. 시험 기록을 확인해 주세요.', 'error');
+    } finally {
+      this.renderAdminTestsTab();
     }
   },
 

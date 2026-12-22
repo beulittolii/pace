@@ -131,6 +131,16 @@ test('admin exam filters distinguish expired, extended, locked and passed retest
   assert.equal(run(`App.adminExamGroup({...expired,type:'PRACTICE',practiceResult:{score:0}},[])`),'completed');
 });
 
+test('a vocabulary submission awaiting grading is not an absence after the deadline',()=>{
+  const run=adminExamFixture();
+  run(`exams.push({id:'v',type:'VOCAB',studentId:7,date:'2020-01-01',title:'DAY 1',status:'SCHEDULED'});
+    AppData.getVocabTestResults=()=>[{testId:'v',studentId:7,direction:4,waitingGrading:true}];
+    App.renderAdminTestsTab()`);
+  assert.match(run('elements.adminTestsTableBody.innerHTML'),/채점 대기/);
+  run(`App.filterAdminExams('group','missed')`);
+  assert.equal(run('elements.adminTestCountBadge.innerText'),'총 0개');
+});
+
 test('admin all-student filters preserve the selected profile and count before status filtering',()=>{
   const run=adminExamFixture();
   run(`FirebaseStore.students.push({id:8,name:'민서'});
@@ -148,6 +158,37 @@ test('admin all-student filters preserve the selected profile and count before s
   run(`App.adminExamFilters.group='missed';App.renderAdminTestsTab()`);
   assert.match(run('elements.adminTestsTableBody.innerHTML'),/조건에 맞는 시험/);
   assert.match(run('elements.adminExamSummary.innerHTML'),/전체[\s\S]*?<strong>2<\/strong>/);
+});
+
+test('admin score edits write only manual scores, retain zero and isolate failed writes',async()=>{
+  const run=adminExamFixture();
+  run(`const writes=[],messages=[];
+    App.toast=msg=>messages.push(msg);
+    FirebaseStore.tests=['REGULAR','REGULAR','VOCAB'].map((type,i)=>({id:'row'+i,type,score:'75',studentId:i+7,date:'2099-01-01'}));
+    window.firebaseDB={};window.firebaseFns={doc:(_,c,id)=>id,updateDoc:async(id,fields)=>{
+      if(fields.score==='bad')throw Error('offline');writes.push({id,fields});
+    }};`);
+  await run(`Promise.all([App.saveAdminScore('row0','0'),App.saveAdminScore('row1','83점'),App.saveAdminScore('row2','85')])`);
+  assert.deepEqual(JSON.parse(run('JSON.stringify(writes)')),[{id:'row0',fields:{score:'0'}},{id:'row1',fields:{score:'83점'}}]);
+  await run(`App.saveAdminScore('row1','bad')`);
+  assert.equal(run('AppData.getTests()[1].score'),'83점');
+  assert.match(run('messages.at(-1)'),/실패/);
+  assert.equal(run('AppData.getTests()[2].score'),'75');
+  run(`App.state.view='admin';App.editingExamScore=true;elements.adminTestsTableBody={innerHTML:'editing'};App.renderAdminTestsTab()`);
+  assert.equal(run('elements.adminTestsTableBody.innerHTML'),'editing');
+});
+
+test('cancelling a return to scheduled keeps attempts and grades intact',async()=>{
+  const run=adminExamFixture();
+  run(`let writes=0; window.confirm=()=>false;
+    FirebaseStore.tests=[{id:'v',date:'2099-01-01',studentId:7,type:'VOCAB',status:'FAIL',score:'62'}];
+    AppData.deleteVocabTestResultsByTestId=async()=>writes++;
+    AppData.saveOrUpdateTest=async()=>writes++;
+    AppData.updateAdminExam=async()=>writes++;
+    App.toast=()=>{};`);
+  await run(`App.quickUpdateTestStatus('v','SCHEDULED')`);
+  assert.equal(run('writes'),0);
+  assert.equal(run('AppData.getTests()[0].score'),'62');
 });
 
 test('admin exam rows share date, title, score, status and action layouts across exam types', () => {

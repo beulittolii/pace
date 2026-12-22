@@ -24,7 +24,7 @@
   <!-- Custom Styles -->
   <link rel="preload" href="kbl-jump-eb-extended.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=20261222_transition" />
-  <link rel="stylesheet" href="pace.css?v=20261219_calendar" />
+  <link rel="stylesheet" href="pace.css?v=20261222_exams" />
   <style>
     /* 시험지 밑줄: 보라색 선 절대 방지, 시험지 표준 진회색 밑줄 강제 */
     u, .font-exam u, .passage-text u {
@@ -66,8 +66,8 @@
   </script>
 <link rel="stylesheet" href="auth.css?v=20261222_invites">
 <link rel="stylesheet" href="passage-paper.css?v=20261221_jump">
-<link rel="stylesheet" href="apple.css?v=21">
-<link rel="stylesheet" href="mobile.css?v=1" media="(max-width: 640px)">
+<link rel="stylesheet" href="apple.css?v=20261222_exams">
+<link rel="stylesheet" href="mobile.css?v=20261222_exams" media="(max-width: 640px)">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
@@ -472,7 +472,7 @@
                   <th class="py-3 px-4 text-center">관리</th>
                 </tr>
               </thead>
-              <tbody id="adminTestsTableBody" class="divide-y divide-slate-100">
+              <tbody id="adminTestsTableBody" class="divide-y divide-slate-100" onfocusout="App.resumeExamRefresh(event)">
                 <!-- Populated by JS -->
               </tbody>
             </table>
@@ -1071,7 +1071,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v3.0.6</p>
+      <p>v3.0.7</p>
     </div>
   </footer>
 
@@ -3569,12 +3569,12 @@
 <script src="weekly_review_logic.js?v=20261110_zero01"></script>
 <script src="grammar_data.js?v=20261113_relative01"></script>
 <script src="grammar_paper.js?v=20261113_relative01"></script>
-<script src="data.js?v=20261220_profile"></script>
+<script src="data.js?v=20261222_exams"></script>
 <script src="grammar_store.js?v=20261113_relative01"></script>
 <script src="weekly_review_store.js?v=20261109_delete01"></script>
 <script src="writing-progress.js?v=20261217_writing"></script>
 <script src="passage-paper.js?v=20261219_lime"></script>
-<script src="app.js?v=20261222_transition"></script>
+<script src="app.js?v=20261222_exams"></script>
 <script src="grammar.js?v=20261219_classic"></script>
 
 <script src="weekly_review.js?v=20261219_classic"></script>

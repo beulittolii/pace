@@ -172,7 +172,22 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
 .exam-sheet td:nth-child(2) button {flex-wrap:wrap;max-width:100%;white-space:normal}
 .exam-sheet td:nth-child(3) {white-space:normal;min-width:110px;max-width:190px}
 #adminTestsTableBody .exam-empty {padding:44px 16px;text-align:center;color:var(--muted)}
-.admin-exam-actions {flex-wrap:wrap}
+.exam-score {width:92px;max-width:100%;padding:7px 9px;border:1px solid var(--pace-line);border-radius:9px;font-size:15px;font-weight:600;margin-top:4px}
+.exam-status {padding:8px;border-radius:9px;font-size:13px;font-weight:600;max-width:125px;cursor:pointer}
+.exam-status[data-group=scheduled] {background:#edf3ff;color:#2456a7}
+.exam-status[data-group=completed] {background:#e7f7f0;color:#12674f}
+.exam-status[data-group=retest] {background:#fff2dd;color:#96530a}
+.exam-status[data-group=missed] {background:#fff0f1;color:#b02e40}
+.exam-more {width:40px;min-height:40px;font-size:19px;font-weight:700;letter-spacing:1px;border-radius:12px}
+.exam-more:hover {background:var(--pace-paper)}
+.admin-exam-actions {margin:auto;padding:0;border:none;border-radius:var(--card);width:min(360px,92vw);max-height:90dvh;text-align:left;white-space:normal;color:var(--pace-ink)}
+.admin-exam-actions::backdrop {background:#10111366}
+.admin-exam-actions>div {padding:14px}
+.admin-exam-actions header {display:flex;align-items:center;justify-content:space-between;font-size:17px;gap:12px;padding-left:10px;margin-bottom:6px}
+.admin-exam-actions header button {font-size:22px;min-width:44px;height:44px;border-radius:50%;background:var(--pace-paper)}
+.admin-exam-actions>div>button {display:flex;align-items:center;gap:12px;padding:12px;width:100%;min-height:44px;font-weight:600;font-size:15px}
+.admin-exam-actions>div>button:hover {background:var(--pace-paper)}
+.admin-exam-actions i {width:18px;text-align:center}
 @media(max-width:1050px) {
   .exam-layout {grid-template-columns:minmax(0,1fr);gap:12px}
   .exam-roster {position:static;display:flex;align-items:center;gap:10px;padding:10px 12px}
@@ -189,7 +204,10 @@ body>main:has(>#landingView:not(.hidden),>#signupView:not([hidden])) {padding:32
   #adminTestsTableBody td:nth-child(1) {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   #adminTestsTableBody td:nth-child(2) {grid-area:2/1/3/-1}
   #adminTestsTableBody td:nth-child(4)>div {flex-wrap:wrap}
-  #adminTestsTableBody td:nth-child(5) {grid-column:1/-1}
+  #adminTestsTableBody td:nth-child(5) {grid-area:1/2;justify-self:end}
+  #adminTestsTableBody td:first-child:not([colspan]) {grid-column:1}
+  #adminTestsTableBody td:nth-child(4) {align-self:center;max-width:46vw}
+  .exam-status,.exam-score {min-height:44px;font-size:16px}
   #adminExamSummary {gap:6px}
   #adminExamSummary button {padding:12px 6px;justify-items:center;font-size:12px}
   #adminExamSummary strong {font-size:22px}

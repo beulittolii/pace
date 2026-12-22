@@ -1903,6 +1903,16 @@ const AppData = {
   // 시험 추가 또는 수정
   // ======================================================
 
+  // 표에서 수정한 필드만 저장한다. 다른 수업 정보와 응시 결과는 덮어쓰지 않는다.
+  async updateAdminExam(test, fields) {
+    if (!this.isFirebaseReady()) throw Error('Firebase가 준비되지 않았습니다.');
+    const { doc, updateDoc } = window.firebaseFns;
+    await updateDoc(doc(window.firebaseDB, 'tests', String(test.id)), fields);
+    // 실시간 구독이 더 최신 문서로 교체한 경우 그 값을 유지한다.
+    if (FirebaseStore.tests.includes(test)) Object.assign(test, fields);
+    this.queueWeeklyReviews?.();
+  },
+
   async saveOrUpdateTest(testData) {
 
     if (!shouldKeepTest(testData)) {

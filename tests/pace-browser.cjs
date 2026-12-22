@@ -401,6 +401,10 @@ const server = http.createServer((req, res) => {
   await page.waitForFunction(() => document.getElementById('adminTestFormModal').classList.contains('hidden'));
   const vocabRow = page.locator('#adminTestsTableBody tr').filter({ hasText: 'VOCAB 일정' });
   assert.equal(await vocabRow.locator('.admin-exam-type').innerText(), '단어');
+  await vocabRow.locator('.exam-more').click();
+  assert.equal(await vocabRow.getByRole('button',{name:'마감 시간 연장'}).isVisible(),true);
+  await page.keyboard.press('Escape');
+  assert.equal(await vocabRow.locator('dialog').isVisible(),false);
   assert.deepEqual(await page.locator('#adminTestsTableBody tr').evaluateAll(rows => rows.map(row => row.cells.length)), await page.locator('#adminTestsTableBody tr').evaluateAll(rows => rows.map(() => 5)));
   assert.deepEqual(await page.locator('#adminTabContentTests thead th').allTextContents(), ['일시', '시험명 & 범위', '기준 / 점수', '상태', '관리']);
   for (const width of [320, 390, 768, 1440]) {

@@ -267,6 +267,7 @@ async function loadApp(page) {
   // Delete a completed real review from the administrator list as well.
   await page.evaluate(()=>App.showAdminDashboard());
   const reviewRow=page.locator('#adminTestsTableBody tr').filter({has:page.locator(`button[onclick="App.openWeeklyReviewModal('${id}')"]`)});
+  await reviewRow.locator('.exam-more').click();
   page.once('dialog',dialog=>dialog.accept());
   await reviewRow.getByRole('button',{name:'주간 복습 삭제',exact:true}).click();
   await page.waitForFunction(id=>!AppData.getTests().some(t=>t.id===id),id);
