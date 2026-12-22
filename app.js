@@ -2888,7 +2888,7 @@ const App = {
   renderAdminExamRow(test, options) {
     const e = value => this.escapeHtml(String(value ?? ''));
     const review = test.type === 'VOCAB_REVIEW';
-    const types = { VOCAB: '단어', TEXT_MEMORIZE: '본문암기', PRACTICE: '문제풀이', GRAMMAR: '문법', VOCAB_REVIEW: '주간 복습' };
+    const types = { REGULAR: '일반 시험', VOCAB: '단어', TEXT_MEMORIZE: '본문암기', PRACTICE: '문제풀이', GRAMMAR: '문법', VOCAB_REVIEW: '주간 복습' };
     const allDay = !test.time || test.time === '00:00' || test.time === '18:00';
     const time = review ? '마감 없음' : allDay ? '하루종일' : `${test.time}${test.endTime ? ` ~ ${test.endTime}` : ''}`;
     const timeStatus = review ? null : this.getTestTimeStatus(test);
@@ -2901,6 +2901,7 @@ const App = {
         ${!review && test.extendedDate ? `<div class="text-[11px] text-amber-700 mt-0.5">~${e(test.extendedDate)} ${e(test.extendedEndTime || '23:59')} (연장)</div>` : ''}
       </td>
       <td class="py-3.5 px-4 max-w-xs">
+        ${this.adminExamFilters.all ? `<strong class="exam-owner">${e(this.examStudentNames.get(Number(test.studentId)))}</strong>` : ''}
         <button type="button" onclick="${e(options.open || `App.openTestDetailModal('${test.id}')`)}" class="font-bold text-slate-900 text-sm hover:text-indigo-600 text-left flex items-center gap-1.5">
           <span class="admin-exam-type px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 whitespace-nowrap">${e(types[test.type] || '기존 시험')}</span><span>${e(test.title || types[test.type] || '시험')}</span>
         </button>
@@ -2916,77 +2917,106 @@ const App = {
     </tr>`;
   },
 
+  adminExamFilters: {},
+
+  adminExamGroup(test, tests) {
+    if (test.type === 'VOCAB_REVIEW') {
+      if (test.status === 'REVIEW_DATA_NEEDED' || ['LOCKED','EXCLUDED'].includes(test.reviewStage)) return null;
+      const result = AppData.getWeeklyReviewResult(test.id);
+      if (result?.completed || test.reviewStage === 'NO_ERRORS') return 'completed';
+      return result ? null : 'scheduled';
+    }
+    if (test.type === 'GRAMMAR') {
+      const states = test.grammarParts.map(part => GrammarLogic.schedulePartState(test, part, tests));
+      if (states.every(s => s === 'PASS')) return 'completed';
+      if (states.includes('FAIL')) return 'retest';
+      if (states.some(s => s === 'IN_PROGRESS' || s === 'PENDING')) return null;
+    } else {
+      const text = test.type === 'TEXT_MEMORIZE' && AppData.getTextMemorizeResult(test.studentId, test.id);
+      if (test.status === 'PASS' || test.retestStatus === 'RETEST_PASS' || text?.passed ||
+          (test.type === 'PRACTICE' && test.practiceResult)) return 'completed';
+      if (test.status === 'FAIL' || text || ['RETEST_PENDING','RETEST_FAIL'].includes(test.retestStatus)) return 'retest';
+    }
+    return this.getTestTimeStatus(test).status === 'EXPIRED' ? 'missed' : 'scheduled';
+  },
+
+  filterExamStudents(value) {
+    this.examStudentQuery = value.trim().toLowerCase();
+    const items = document.querySelectorAll('#adminStudentPills [data-name]');
+    let matches = 0;
+    for (const item of items) {
+      item.hidden = !item.dataset.name.toLowerCase().includes(this.examStudentQuery);
+      if (!item.hidden) matches++;
+    }
+    document.getElementById('adminNoStudentMatch').hidden = matches > 0 || !this.examStudentQuery;
+  },
+
+  filterAdminExams(key, value) {
+    this.adminExamFilters[key] = value;
+    this.renderAdminTestsTab();
+  },
+
+  resetExamFilters() {
+    this.adminExamFilters = { all: this.adminExamFilters.all };
+    this.renderAdminTestsTab();
+  },
+
   renderAdminTestsTab() {
-    const students = AppData.getStudents();
+    const students = AppData.getStudents() || [];
+    const current = students.find(s => Number(s.id) === Number(this.state.adminSelectedStudentId)) || students[0];
+    if (current) this.state.adminSelectedStudentId = current.id;
+    const filters = this.adminExamFilters;
+    const e = value => this.escapeHtml(String(value ?? ''));
+    this.examStudentNames = new Map(students.map(s => [Number(s.id), s.name]));
+    const allTests = AppData.getTests().filter(t => this.examStudentNames.has(Number(t.studentId)));
+    const totals = new Map();
+    for (const test of allTests) {
+      const id = Number(test.studentId);
+      totals.set(id, (totals.get(id) || 0) + 1);
+    }
     const pills = document.getElementById('adminStudentPills');
-    if (!students || students.length === 0) {
-      if (pills) pills.innerHTML = '<p class="text-xs text-slate-400">등록된 학생이 없습니다.</p>';
-      document.getElementById('adminSelectedStudentInfo').innerHTML = '';
-      document.getElementById('adminTableTitle').innerText = '등록된 시험 일정 목록';
-      document.getElementById('adminTestCountBadge').innerText = '총 0개';
-      document.getElementById('adminTestsTableBody').innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">등록된 학생이 없습니다.</td></tr>';
-      return;
+    document.getElementById('adminRosterCount').textContent = `${students.length}명`;
+    pills.innerHTML = `<button type="button" aria-pressed="${!!filters.all}" onclick="App.filterAdminExams('all',true)">전체 학생 <small>${allTests.length}</small></button>` + students.map(s => `
+      <button type="button" data-name="${e(s.name)}" aria-pressed="${!filters.all && s === current}" onclick="App.setAdminSelectedStudent(${Number(s.id)})">
+        <span class="exam-avatar">${e(s.name?.[0])}</span><span>${e(s.name)}</span><small>${totals.get(Number(s.id)) || 0}</small>
+      </button>`).join('');
+    if (this.examStudentQuery) this.filterExamStudents(this.examStudentQuery);
+    document.getElementById('adminTableTitle').innerText = filters.all ? '전체 학생' : current?.name || '시험 일정';
+    document.getElementById('adminSelectedStudentInfo').innerHTML = current && !filters.all
+      ? `<button type="button" onclick="App.selectStudent(${Number(current.id)})">학생 캘린더 미리보기 ↗</button>` : '';
+
+    const source = filters.all ? allTests : current ? AppData.getTestsByStudentId(current.id) : [];
+    const query = filters.query?.trim().toLowerCase();
+    const counts = {all:0,scheduled:0,completed:0,retest:0,missed:0};
+    const priority = {retest:0, missed:1, scheduled:2, completed:4};
+    const tests = [];
+    for (const test of source) {
+      if (filters.date && test.date !== filters.date) continue;
+      if (filters.type && (test.type || 'REGULAR') !== filters.type) continue;
+      if (query && ![test.title,test.scope].join(' ').toLowerCase().includes(query)) continue;
+      const group = this.adminExamGroup(test, source);
+      counts.all++;
+      if (group) counts[group]++;
+      if (!filters.group || filters.group === group) tests.push({test, group});
     }
-
-    let currentStudent = AppData.getStudentById(this.state.adminSelectedStudentId);
-    if (!currentStudent) {
-      this.state.adminSelectedStudentId = students[0].id;
-      currentStudent = students[0];
-    }
-
-    // 학생 선택 필 렌더링
-    pills.innerHTML = students.map(s => {
-      const isSelected = s.id === this.state.adminSelectedStudentId;
-      return `
-        <button onclick="App.setAdminSelectedStudent(${s.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-2 whitespace-nowrap ${isSelected ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
-          <span class="w-5 h-5 rounded-full bg-slate-300 flex items-center justify-center text-[10px] text-white inline-flex"><i class="fa-solid fa-user"></i></span>
-          <span>${this.escapeHtml(s.name)}</span>
-        </button>
-      `;
-    }).join('');
-
-    // 선택된 학생 정보 바
-    const infoBar = document.getElementById('adminSelectedStudentInfo');
-    infoBar.innerHTML = `
-      <div class="flex items-center justify-between flex-wrap gap-4">
-        <div class="flex items-center space-x-3">
-          <div class="w-12 h-12 rounded-full bg-gradient-to-b from-slate-300 to-slate-400 text-white flex items-center justify-center text-lg shadow flex-shrink-0 border border-slate-200">
-            <i class="fa-solid fa-user text-white/90"></i>
-          </div>
-          <div>
-            <h4 class="font-extrabold text-slate-900 text-base">${this.escapeHtml(currentStudent.name)} 학생 시험 관리</h4>
-          </div>
-        </div>
-        <button onclick="App.selectStudent(${currentStudent.id})" class="px-3.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5">
-          <i class="fa-solid fa-eye text-indigo-600"></i>
-          <span>학생 캘린더 뷰 미리보기</span>
-        </button>
-      </div>
-    `;
-
-    // 테이블 렌더링
-    const tests = AppData.getTestsByStudentId(currentStudent.id);
-    document.getElementById('adminTableTitle').innerText = `${currentStudent.name} 학생의 시험 일정 (${tests.length}건)`;
+    const labels = {all:'전체',scheduled:'예정',completed:'응시 완료',retest:'재시험',missed:'미응시'};
+    document.getElementById('adminExamSummary').innerHTML = Object.keys(labels).map(key =>
+      `<button type="button" data-group="${key}" aria-pressed="${(filters.group || 'all') === key}" onclick="App.filterAdminExams('group','${key === 'all' || key === filters.group ? '' : key}')"><span>${labels[key]}</span><strong>${counts[key]}</strong></button>`).join('');
     document.getElementById('adminTestCountBadge').innerText = `총 ${tests.length}개`;
-
     const tbody = document.getElementById('adminTestsTableBody');
-    if (tests.length === 0) {
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="5" class="py-8 text-center text-slate-400">
-            등록된 시험 일정이 없습니다. 우측 상단의 '새 시험 일정 추가' 버튼을 눌러보세요!
-          </td>
-        </tr>
-      `;
+    if (!tests.length) {
+      const message = !students.length ? '등록된 학생이 없습니다.' : !source.length ? '등록된 시험 일정이 없습니다.' : '조건에 맞는 시험이 없습니다.';
+      tbody.innerHTML = `<tr><td colspan="5" class="exam-empty">${message}</td></tr>`;
       return;
     }
-
-    tbody.innerHTML = tests.map(test => {
+    tests.sort((a,b) => (priority[a.group] ?? 3) - (priority[b.group] ?? 3) ||
+      (a.group === 'scheduled' ? 1 : -1) * String(a.test.date).localeCompare(String(b.test.date)));
+    tbody.innerHTML = tests.map(({test, group}) => {
       if (test.type === 'VOCAB_REVIEW') return this.renderWeeklyReviewAdminRow(test);
       if (test.type === 'GRAMMAR') return this.renderGrammarAdminRow(test);
       return this.renderAdminExamRow(test, {
         status: test.type === 'PRACTICE'
-          ? this.renderAdminExamBadge(test.practiceResult || test.status === 'PASS' ? '응시 완료' : '미응시', test.practiceResult || test.status === 'PASS' ? 'emerald' : 'slate')
+          ? this.renderAdminExamBadge(labels[group], group === 'completed' ? 'emerald' : group === 'missed' ? 'rose' : 'slate')
           : `
               <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-100 text-xs">
                 <button onclick="App.quickUpdateTestStatus('${test.id}', 'SCHEDULED')" class="px-2 py-1 rounded-md font-semibold transition ${test.status === 'SCHEDULED' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">대기</button>
@@ -3028,6 +3058,7 @@ const App = {
   },
 
   setAdminSelectedStudent(studentId) {
+    this.adminExamFilters.all = false;
     this.state.adminSelectedStudentId = Number(studentId);
     this.renderAdminTestsTab();
   },

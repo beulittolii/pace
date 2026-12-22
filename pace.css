@@ -139,15 +139,6 @@ body{background:var(--pace-paper)!important;color:var(--pace-ink);}
 #detailModalBody .weekly-review-weekday-count{margin-top:20px;font-weight:500;}
 
 
-/* Exam type controls and admin tables keep labels intact at narrow widths. */
-#adminTabContentTests table{min-width:1100px;}
-#adminTabContentTests th,#adminTabContentTests button,#adminTestCountBadge{white-space:nowrap;flex-shrink:0;}
-#adminTestsTableBody td:nth-child(2){min-width:260px;max-width:360px;}
-#adminTestsTableBody td:nth-child(2)>div:first-child{align-items:flex-start;}
-#adminTestsTableBody td:nth-child(2)>div:first-child>span:first-child{white-space:nowrap;flex-shrink:0;}
-#adminTestsTableBody td:nth-child(2)>div:first-child>span:last-child{min-width:0;word-break:keep-all;overflow-wrap:anywhere;}
-#adminSelectedStudentInfo button{white-space:nowrap;flex-shrink:0;}
-
 .test-type-options label:has(input:disabled){opacity:.45;cursor:not-allowed;}
 .grammar-study-download{display:flex;align-items:center;gap:11px;padding:15px 16px;min-height:60px;width:100%;border:1px solid #d7e0d2;border-radius:9px;background:#edf1e7;color:#315441;text-decoration:none;box-sizing:border-box;}
 .grammar-study-download>span{flex:1;min-width:0;}

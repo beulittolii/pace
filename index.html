@@ -434,38 +434,36 @@
       </div>
 
       <!-- ================= Admin Tab 1: Tests Management ================= -->
-      <div id="adminTabContentTests" class="space-y-6">
-        <!-- Student Selection Pills -->
-        <div class="glass-card rounded-2xl p-4 flex items-center justify-between flex-wrap gap-4">
-          <div class="flex items-center gap-2 overflow-x-auto" id="adminStudentPills">
-            <!-- Populated by JS -->
-          </div>
-          <div class="flex flex-wrap gap-2">
-          <button onclick="App.openAddTestModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-xs sm:text-sm hover:bg-indigo-700 shadow-md shadow-indigo-200 transition flex items-center gap-2 whitespace-nowrap">
-            <i class="fa-solid fa-plus"></i>
-            <span>새 시험 일정 추가</span>
-          </button>
-          </div>
+      <div id="adminTabContentTests">
+        <div class="exam-heading">
+          <h3>시험 &amp; 성적 관리</h3>
+          <button type="button" onclick="App.openAddTestModal()">＋ 새 시험 일정 추가</button>
         </div>
-
-        <!-- Selected Student Summary Card -->
-        <div id="adminSelectedStudentInfo" class="glass-card rounded-2xl p-5 border-l-4 border-indigo-600">
-          <!-- Populated by JS -->
-        </div>
-
-        <!-- Tests Table Card -->
-        <div class="glass-card rounded-2xl p-5 overflow-hidden shadow-sm">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
-              <i class="fa-solid fa-calendar-check text-indigo-600"></i>
-              <span id="adminTableTitle">등록된 시험 일정 목록</span>
-            </h3>
-            <span class="text-xs text-slate-500 font-medium" id="adminTestCountBadge">총 0개 시험</span>
-          </div>
-
-          <div class="overflow-x-auto -mx-5">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-100/75 text-slate-600 font-semibold border-y border-slate-200">
+        <div class="exam-layout">
+          <aside class="exam-roster">
+            <h4>학생 <span id="adminRosterCount"></span></h4>
+            <input type="search" placeholder="학생 검색" aria-label="학생 검색" oninput="App.filterExamStudents(this.value)">
+            <div id="adminStudentPills"></div>
+            <p id="adminNoStudentMatch" hidden>일치하는 학생이 없습니다.</p>
+          </aside>
+          <div class="exam-content">
+            <div id="adminExamSummary" aria-label="시험 상태 필터"></div>
+            <div class="exam-sheet">
+              <div class="exam-student-heading">
+                <h4 id="adminTableTitle"></h4><span id="adminTestCountBadge" aria-live="polite"></span>
+                <div id="adminSelectedStudentInfo"></div>
+              </div>
+              <form class="exam-tools" onsubmit="event.preventDefault()" onreset="App.resetExamFilters()">
+                <input type="search" aria-label="시험명 또는 범위 검색" placeholder="시험명 · 범위 검색" oninput="App.filterAdminExams('query',this.value)">
+                <select aria-label="시험 종류" onchange="App.filterAdminExams('type',this.value)">
+                  <option value="">모든 종류</option><option value="REGULAR">일반 시험</option><option value="VOCAB">단어</option>
+                  <option value="GRAMMAR">문법</option><option value="PRACTICE">문제풀이</option><option value="TEXT_MEMORIZE">본문암기</option><option value="VOCAB_REVIEW">주간 복습</option>
+                </select>
+                <input type="date" aria-label="시험 날짜" onchange="App.filterAdminExams('date',this.value)">
+                <button type="reset">↻ 초기화</button>
+              </form>
+              <table aria-label="시험과 성적" class="w-full text-left">
+              <thead>
                 <tr>
                   <th class="py-3 px-4">일시</th>
                   <th class="py-3 px-4">시험명 & 범위</th>
@@ -478,6 +476,7 @@
                 <!-- Populated by JS -->
               </tbody>
             </table>
+            </div>
           </div>
         </div>
       </div>
@@ -1072,7 +1071,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v3.0.5</p>
+      <p>v3.0.6</p>
     </div>
   </footer>
 

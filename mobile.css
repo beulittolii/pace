@@ -148,7 +148,17 @@ body>div.fixed[id$='Modal']>:is(.modal-content,.glass-card,.pace-dialog-shell) {
 #adminDashboardView .glass-card {min-width:0;overflow-wrap:anywhere}
 #adminStudentPills {max-width:100%;padding-bottom:2px;scroll-snap-type:x proximity}
 #adminStudentPills button {scroll-snap-align:start}
-#adminDashboardView .admin-exam-actions {gap:6px}
+.exam-roster {display:block}
+.exam-roster input[type=search] {width:100%;margin-bottom:8px}
+.exam-heading {margin-bottom:12px}
+.exam-heading button {font-size:12px;padding:8px 10px}
+.exam-tools,.exam-student-heading {gap:6px;padding-inline:12px}
+.exam-tools input[type=search] {flex-basis:100%}
+.exam-tools :is(select,input[type=date],button) {padding:7px 5px;font-size:12px;min-height:44px}
+.exam-tools input[type=date] {flex:1}
+#adminExamSummary {gap:4px;margin-bottom:12px}
+#adminExamSummary button {font-size:11px;padding:11px 0;border-radius:12px}
+#adminExamSummary button:not(:first-child) span:before {display:none}
 :is(#adminDashboardView,#paceReportView,.modal-content) .overflow-x-auto {max-width:100%;overscroll-behavior-inline:contain;scroll-padding-inline:12px}
 :is(#adminDashboardView,#paceReportView) table {font-size:13px;line-height:1.5}
 @media(max-width:360px) {

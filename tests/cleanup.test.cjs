@@ -117,6 +117,39 @@ function adminExamFixture() {
   return run;
 }
 
+test('admin exam filters distinguish expired, extended, locked and passed retests',()=>{
+  const run=adminExamFixture();
+  run(`const original={id:'g',type:'GRAMMAR',studentId:7,grammarParts:['concept'],grammarResults:{concept:{passed:false}},grammarUnitId:'unit'};
+    const retry={...original,id:'retry',grammarSequence:2,grammarRootId:'g',grammarResults:{concept:{passed:true}}};
+    const expired={date:'2020-01-01',type:'REGULAR',status:'SCHEDULED'};`);
+  assert.equal(run('App.adminExamGroup(expired,[])'),'missed');
+  assert.equal(run(`App.adminExamGroup({...expired,extendedDate:'2099-01-01'},[])`),'scheduled');
+  assert.equal(run(`App.adminExamGroup({...expired,allowLate:true},[])`),'scheduled');
+  assert.equal(run('App.adminExamGroup(original,[original])'),'retest');
+  assert.equal(run('App.adminExamGroup(original,[original,retry])'),'completed');
+  assert.equal(run(`App.adminExamGroup({...expired,type:'VOCAB_REVIEW',reviewStage:'LOCKED'},[])`),null);
+  assert.equal(run(`App.adminExamGroup({...expired,type:'PRACTICE',practiceResult:{score:0}},[])`),'completed');
+});
+
+test('admin all-student filters preserve the selected profile and count before status filtering',()=>{
+  const run=adminExamFixture();
+  run(`FirebaseStore.students.push({id:8,name:'민서'});
+    const sample={type:'REGULAR',date:'2099-01-01',scope:'Day 12',studentId:7,status:'SCHEDULED'};
+    exams.push({...sample,id:'one',title:'예정시험'}, {...sample,id:'two',studentId:8,title:'다시보기',status:'FAIL'},
+      {...sample,id:'three',title:'다른날',date:'2099-01-02'}, {...sample,id:'four',title:'다른과목',type:'VOCAB'});
+    AppData.getTests=()=>exams;
+    App.adminExamFilters={all:true,query:'day 12',type:'REGULAR',date:'2099-01-01'};
+    App.renderAdminTestsTab()`);
+  const html=run('elements.adminTestsTableBody.innerHTML');
+  assert.match(html,/민서/);
+  assert.ok(html.indexOf('다시보기') < html.indexOf('예정시험'));
+  assert.doesNotMatch(html,/다른날|다른과목/);
+  assert.equal(run('App.state.adminSelectedStudentId'),7);
+  run(`App.adminExamFilters.group='missed';App.renderAdminTestsTab()`);
+  assert.match(run('elements.adminTestsTableBody.innerHTML'),/조건에 맞는 시험/);
+  assert.match(run('elements.adminExamSummary.innerHTML'),/전체[\s\S]*?<strong>2<\/strong>/);
+});
+
 test('admin exam rows share date, title, score, status and action layouts across exam types', () => {
   const run = adminExamFixture();
   run(`for(const type of ['VOCAB','TEXT_MEMORIZE','PRACTICE','GRAMMAR','VOCAB_REVIEW','OTHER'])
@@ -152,8 +185,9 @@ test('admin score column preserves zero scores and keeps weekly review progress 
     assert.match(cells[2][1], />[^<]*0(?:점)?</);
     assert.doesNotMatch(cells[3][1], /0점/);
   }
-  assert.match(rows[3], /남은 1개/);
-  assert.doesNotMatch(rows[3], /마감<|회차/);
+  const review = rows.find(row => row.includes('주간 복습'));
+  assert.match(review, /남은 1개/);
+  assert.doesNotMatch(review, /마감<|회차/);
 });
 
 test('admin list shows explicit timed deadlines and clears stale rows when students disappear', () => {
