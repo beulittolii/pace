@@ -141,6 +141,15 @@ test('a vocabulary submission awaiting grading is not an absence after the deadl
   assert.equal(run('elements.adminTestCountBadge.innerText'),'총 0개');
 });
 
+test('upcoming grammar and weekly review rows match their scheduled summary label',()=>{
+  const run=adminExamFixture();
+  run(`exams.push({id:'grammar',type:'GRAMMAR',studentId:7,date:'2099-01-01',grammarParts:['concept']},
+    {id:'review',type:'VOCAB_REVIEW',studentId:7,date:'2099-01-01',questions:[]});App.renderAdminTestsTab()`);
+  const rows=run('elements.adminTestsTableBody.innerHTML');
+  assert.equal((rows.match(/>예정</g)||[]).length,2);
+  assert.doesNotMatch(rows,/미응시/);
+});
+
 test('admin all-student filters preserve the selected profile and count before status filtering',()=>{
   const run=adminExamFixture();
   run(`FirebaseStore.students.push({id:8,name:'민서'});

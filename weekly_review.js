@@ -165,7 +165,7 @@ Object.assign(App, {
   },
   renderWeeklyReviewAdminRow(test) {
     const result = AppData.getWeeklyReviewResult(test.id), blocked = test.status === 'REVIEW_DATA_NEEDED';
-    const label = blocked ? '자료 확인 필요' : test.reviewStage === 'LOCKED' ? '응시 잠김' : test.reviewStage === 'EXCLUDED' ? '전체 요일 제외' : test.reviewStage === 'NO_ERRORS' ? '오답 없음 · 복습 완료' : result?.completed ? '복습 완료' : result ? '진행 중' : '미응시';
+    const label = blocked ? '자료 확인 필요' : test.reviewStage === 'LOCKED' ? '응시 잠김' : test.reviewStage === 'EXCLUDED' ? '전체 요일 제외' : test.reviewStage === 'NO_ERRORS' ? '오답 없음 · 복습 완료' : result?.completed ? '복습 완료' : result ? '진행 중' : '예정';
     const tone = blocked ? 'amber' : result?.completed || test.reviewStage === 'NO_ERRORS' ? 'emerald' : result ? 'blue' : 'slate';
     const progress = test.reviewStage === 'LOCKED' ? `${test.completedDays || 0}/${test.requiredDays ?? 5}일 완료 · 완수 후 출제` : result ? `남은 ${result.remainingIds.length}개` : `${test.questions?.length || 0}개 단어`;
     const latest = result?.rounds?.[result.rounds.length - 1];

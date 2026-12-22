@@ -505,7 +505,8 @@ Object.assign(App, {
     this.showModal('grammarResultModal');
   },
   renderGrammarAdminRow(test) {
-    const labels = { UNASSIGNED: '미배정', SCHEDULED: '미응시', IN_PROGRESS: '응시 중', PENDING: '채점 대기', PASS: '통과', FAIL: '불합격' };
+    const scheduled = this.getTestTimeStatus(test).status === 'EXPIRED' ? '미응시' : '예정';
+    const labels = { UNASSIGNED: '미배정', SCHEDULED: scheduled, IN_PROGRESS: '응시 중', PENDING: '채점 대기', PASS: '통과', FAIL: '불합격' };
     const tones = { IN_PROGRESS: 'blue', PENDING: 'amber', PASS: 'emerald', FAIL: 'rose' };
     return this.renderAdminExamRow(test, {
       open: `App.openGrammarTestModal('${test.id}')`,
