@@ -66,7 +66,7 @@
   </script>
 <link rel="stylesheet" href="auth.css?v=20261222_invites">
 <link rel="stylesheet" href="passage-paper.css?v=20261221_jump">
-<link rel="stylesheet" href="apple.css?v=20261223_grade">
+<link rel="stylesheet" href="apple.css?v=20261223_report">
 <link rel="stylesheet" href="mobile.css?v=20261222_nav" media="(max-width: 640px)">
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
@@ -581,141 +581,9 @@
       </div>
 
       <!-- ================= Admin Tab 7: School Grade Management ================= -->
-      <div id="adminTabContentSchoolGrade" class="hidden space-y-6">
-        <div class="glass-card rounded-2xl p-4 flex items-center justify-between flex-wrap gap-4">
-          <div class="flex items-center gap-2 overflow-x-auto" id="adminGradeStudentPills">
-            <!-- Populated by JS -->
-          </div>
-          <button onclick="AcademicManager.openSchoolGradeModal(null, true)" class="px-4 py-2 rounded-xl bg-violet-600 text-white font-semibold text-xs sm:text-sm hover:bg-violet-700 shadow-md shadow-violet-200 transition flex items-center gap-2 whitespace-nowrap">
-            <i class="fa-solid fa-plus"></i>
-            <span>과목 & 내신 성적 설정</span>
-          </button>
-        </div>
-
-        <!-- Grade Term & Summary Bar -->
-        <div class="glass-card rounded-2xl p-5 border-l-4 border-violet-600 space-y-4">
-          <div class="flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <h4 class="font-black text-slate-900 text-base flex items-center gap-2">
-                <span id="adminGradeSelectedStudentName">학생</span>
-                <span class="text-xs font-bold text-violet-700 bg-violet-50 px-2.5 py-0.5 rounded-full border border-violet-200">학교 내신 성적표</span>
-              </h4>
-              <p class="text-xs text-slate-500 mt-1">학기별 과목 성적을 등록하고 단위수 가중평균 등급을 산출합니다.</p>
-            </div>
-            <div class="flex items-center gap-1.5 overflow-x-auto" id="adminGradeTermPills">
-              <!-- Populated by JS -->
-            </div>
-          </div>
-        </div>
-
-        <!-- Summary Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="adminGradeSummaryGrid">
-          <!-- Populated by JS -->
-        </div>
-
-        <!-- 1) 관리자 상대평가 과목 성적표 카드 (석차 5등급제) -->
-        <div class="glass-card rounded-2xl p-5 shadow-sm overflow-hidden space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
-                <i class="fa-solid fa-chart-column text-violet-600"></i>
-                <span>상대평가 과목 성적표 (석차 5등급제)</span>
-              </h4>
-              <p class="text-[11px] text-slate-400 mt-0.5">석차 1~5등급 산출 교과목입니다. (2022 개정 5등급제 기준)</p>
-            </div>
-            <span class="text-xs font-bold text-violet-700 bg-violet-50 px-3 py-1 rounded-full border border-violet-200" id="adminGradeWeightedBadge">
-              상대평가 가중평균: - (5등급제)
-            </span>
-          </div>
-          <div class="overflow-x-auto -mx-5 border-t border-slate-100">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-center">
-                <tr>
-                  <th class="py-3 px-3 text-left">과목명</th>
-                  <th class="py-3 px-2">단위</th>
-                  <th class="py-3 px-2">중간고사</th>
-                  <th class="py-3 px-2">기말고사</th>
-                  <th class="py-3 px-2 bg-emerald-50/50 text-emerald-900 font-semibold">수행평가 1</th>
-                  <th class="py-3 px-2 bg-teal-50/50 text-teal-900 font-semibold">수행평가 2</th>
-                  <th class="py-3 px-2">최종 원점수</th>
-                  <th class="py-3 px-2">과목평균</th>
-                  <th class="py-3 px-2">전교석차</th>
-                  <th class="py-3 px-2 bg-violet-50/70 text-violet-900 font-black">석차등급</th>
-                  <th class="py-3 px-2">성취도</th>
-                  <th class="py-3 px-2">관리</th>
-                </tr>
-              </thead>
-              <tbody id="adminGradeTableBody" class="divide-y divide-slate-100 text-center">
-                <!-- Populated by JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 2) 관리자 절대평가 과목 성적표 카드 (성취평가제 / 진로선택) -->
-        <div class="glass-card rounded-2xl p-5 shadow-sm overflow-hidden space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
-                <i class="fa-solid fa-star text-emerald-500"></i>
-                <span>절대평가 과목 성적표 (성취평가제 / 진로선택)</span>
-              </h4>
-              <p class="text-[11px] text-slate-400 mt-0.5">지필평가(시험) 없이 수행·활동 평가로 성취도(A·B·C)를 산출하는 절대평가 교과목입니다.</p>
-            </div>
-            <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200" id="adminGradeAbsoluteBadge">
-              절대평가 이수: -
-            </span>
-          </div>
-          <div class="overflow-x-auto -mx-5 border-t border-slate-100">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-center">
-                <tr>
-                  <th class="py-3 px-3 text-left">과목명</th>
-                  <th class="py-3 px-2">단위</th>
-                  <th class="py-3 px-2 bg-emerald-50/50 text-emerald-900 font-semibold">받은 점수</th>
-                  <th class="py-3 px-2 bg-emerald-50/80 text-emerald-950 font-black">합계</th>
-                  <th class="py-3 px-2 bg-emerald-50/70 text-emerald-900 font-black">성취도 (A·B·C)</th>
-                  <th class="py-3 px-2">관리</th>
-                </tr>
-              </thead>
-              <tbody id="adminGradeAbsoluteTableBody" class="divide-y divide-slate-100 text-center">
-                <!-- Populated by JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 3) 관리자 교양 과목 성적표 카드 (이수 교과 / P·F) -->
-        <div class="glass-card rounded-2xl p-5 shadow-sm overflow-hidden space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
-                <i class="fa-solid fa-book-open-reader text-indigo-500"></i>
-                <span>교양 과목 성적표 (이수 교과 / P·F)</span>
-              </h4>
-              <p class="text-[11px] text-slate-400 mt-0.5">석차등급 및 성취도 평가 없이 이수 여부(P)만 기록되는 교양 교과목입니다. (예: 철학, 심리학, 보건, 환경, 논술)</p>
-            </div>
-            <span class="text-xs font-bold text-indigo-800 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200" id="adminGradeGeneralBadge">
-              교양 이수: -
-            </span>
-          </div>
-          <div class="overflow-x-auto -mx-5 border-t border-slate-100">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-center">
-                <tr>
-                  <th class="py-3 px-3 text-left">과목명</th>
-                  <th class="py-3 px-2">단위</th>
-                  <th class="py-3 px-2 bg-indigo-50/70 text-indigo-900 font-black">이수 여부 (P / Pass)</th>
-                  <th class="py-3 px-2">비고</th>
-                  <th class="py-3 px-2">관리</th>
-                </tr>
-              </thead>
-              <tbody id="adminGradeGeneralTableBody" class="divide-y divide-slate-100 text-center">
-                <!-- Populated by JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
+      <div id="adminTabContentSchoolGrade" class="hidden">
+        <div id="adminGradeStudentPills" aria-label="학생 선택"></div>
+        <div id="adminGradeReport" class="school-report"></div>
       </div>
       <!-- ================= Admin Tab 9: Target Univ Management ================= -->
       <div id="adminTabContentTargetUniv" class="hidden space-y-6">
@@ -789,146 +657,7 @@
         <button type="button" id="reportSchool" aria-pressed="false" aria-controls="stuContentSchoolGrade" onclick="App.switchReport('school')">학교 내신</button>
       </div>
       <div id="vocabReport" class="pace-report"></div>
-      <div id="stuContentSchoolGrade" class="hidden space-y-6" role="region" aria-label="내신 성적표">
-        <div class="glass-card rounded-2xl p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
-                <i class="fa-solid fa-chart-column text-violet-600"></i>
-                <span>학교 내신 성적표</span>
-              </h3>
-              <p class="text-xs text-slate-500 mt-0.5">학기별 내신 성적을 기록하고, 이수단위 가중평균 등급을 실시간으로 확인하세요.</p>
-            </div>
-            <button onclick="AcademicManager.openSchoolGradeModal()" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-md shadow-violet-200">
-              <i class="fa-solid fa-plus"></i>
-              <span>과목 & 내신 성적 설정</span>
-            </button>
-          </div>
-
-          <!-- Semester Selector Tabs -->
-          <div class="flex items-center gap-2 overflow-x-auto pt-2 border-t border-slate-100" id="stuGradeTermPills">
-            <!-- Populated by JS -->
-          </div>
-        </div>
-
-        <!-- Grade Summary Stats Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="stuGradeSummaryGrid">
-          <!-- Populated by JS -->
-        </div>
-
-        <!-- 1) 상대평가 과목 성적표 카드 (석차 5등급제) -->
-        <div class="glass-card rounded-2xl p-5 shadow-sm overflow-hidden space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2" id="stuGradeTableTitle">
-                <i class="fa-solid fa-chart-column text-violet-600"></i>
-                <span>상대평가 과목 성적표 (석차 5등급제)</span>
-              </h4>
-              <p class="text-[11px] text-slate-400 mt-0.5">석차 1~5등급이 산출되며 대입 가중평균 GPA에 반영되는 교과목입니다. (2022 개정 5등급제 기준)</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-violet-700 bg-violet-50 px-3 py-1 rounded-full border border-violet-200 shadow-2xs" id="stuGradeWeightedBadge">
-                상대평가 가중평균: - (5등급제)
-              </span>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto -mx-5 border-t border-slate-100">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-center">
-                <tr>
-                  <th class="py-3 px-3 text-left">과목명</th>
-                  <th class="py-3 px-2">단위</th>
-                  <th class="py-3 px-2">중간고사 (1차)</th>
-                  <th class="py-3 px-2">기말고사 (2차)</th>
-                  <th class="py-3 px-2 bg-emerald-50/50 text-emerald-900 font-semibold">수행평가 1</th>
-                  <th class="py-3 px-2 bg-teal-50/50 text-teal-900 font-semibold">수행평가 2</th>
-                  <th class="py-3 px-2">학기 최종 원점수</th>
-                  <th class="py-3 px-2">과목평균</th>
-                  <th class="py-3 px-2">전교석차</th>
-                  <th class="py-3 px-2 bg-violet-50/70 text-violet-900 font-black">석차등급</th>
-                  <th class="py-3 px-2">성취도</th>
-                  <th class="py-3 px-2">관리</th>
-                </tr>
-              </thead>
-              <tbody id="stuGradeTableBody" class="divide-y divide-slate-100 text-center">
-                <!-- Populated by JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 2) 절대평가 과목 성적표 카드 (성취평가제 / 진로선택 교과) -->
-        <div class="glass-card rounded-2xl p-5 shadow-sm overflow-hidden space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
-                <i class="fa-solid fa-star text-emerald-500"></i>
-                <span>절대평가 과목 성적표 (성취평가제 / 진로선택)</span>
-              </h4>
-              <p class="text-[11px] text-slate-400 mt-0.5">지필평가(시험) 없이 수행·활동 평가로 성취도(A·B·C)를 산출하는 절대평가 교과목입니다.</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 shadow-2xs" id="stuGradeAbsoluteBadge">
-                절대평가 이수: -
-              </span>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto -mx-5 border-t border-slate-100">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-center">
-                <tr>
-                  <th class="py-3 px-3 text-left">과목명</th>
-                  <th class="py-3 px-2">단위</th>
-                  <th class="py-3 px-2 bg-emerald-50/50 text-emerald-900 font-semibold">받은 점수</th>
-                  <th class="py-3 px-2 bg-emerald-50/80 text-emerald-950 font-black">합계</th>
-                  <th class="py-3 px-2 bg-emerald-50/70 text-emerald-900 font-black">성취도 (A·B·C)</th>
-                  <th class="py-3 px-2">관리</th>
-                </tr>
-              </thead>
-              <tbody id="stuGradeAbsoluteTableBody" class="divide-y divide-slate-100 text-center">
-                <!-- Populated by JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 3) 교양 과목 성적표 카드 (이수 교과 / P·F) -->
-        <div class="glass-card rounded-2xl p-5 shadow-sm overflow-hidden space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <h4 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
-                <i class="fa-solid fa-book-open-reader text-indigo-500"></i>
-                <span>교양 과목 성적표 (이수 교과 / P·F)</span>
-              </h4>
-              <p class="text-[11px] text-slate-400 mt-0.5">석차등급 및 성취도 평가 없이 이수 여부(P)만 기록되는 교양 교과목입니다. (예: 철학, 심리학, 보건, 환경, 논술)</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold text-indigo-800 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-200 shadow-2xs" id="stuGradeGeneralBadge">
-                교양 이수: -
-              </span>
-            </div>
-          </div>
-
-          <div class="overflow-x-auto -mx-5 border-t border-slate-100">
-            <table class="w-full text-left text-xs sm:text-sm">
-              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200 text-center">
-                <tr>
-                  <th class="py-3 px-3 text-left">과목명</th>
-                  <th class="py-3 px-2">단위</th>
-                  <th class="py-3 px-2 bg-indigo-50/70 text-indigo-900 font-black">이수 여부 (P / Pass)</th>
-                  <th class="py-3 px-2">비고</th>
-                  <th class="py-3 px-2">관리</th>
-                </tr>
-              </thead>
-              <tbody id="stuGradeGeneralTableBody" class="divide-y divide-slate-100 text-center">
-                <!-- Populated by JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+      <div id="stuContentSchoolGrade" class="hidden school-report" role="region" aria-label="내신 성적표"></div>
     </section>
     <section id="grammarCompletionView" class="hidden grammar-result-page" aria-label="문법 테스트 성적"></section>
     <section id="grammarTestView" class="hidden space-y-6">
@@ -948,7 +677,7 @@
 
   <footer class="mt-auto border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex items-center justify-center">
-      <p>v3.0.17</p>
+      <p>v3.0.18</p>
     </div>
   </footer>
 
@@ -7073,35 +6802,7 @@ const AcademicManager = {
   },
 
   renderStudentSchoolGrades() {
-    const studentId = Number(App.state.selectedStudentId);
-    const allGrades = this.getSchoolGrades().filter(g => Number(g.studentId) === studentId);
-
-    // 학기 탭 렌더링
-    const terms = ['1-1', '1-2', '2-1', '2-2', '3-1', '3-2'];
-    const termNames = {
-      '1-1': '1학년 1학기', '1-2': '1학년 2학기',
-      '2-1': '2학년 1학기', '2-2': '2학년 2학기',
-      '3-1': '3학년 1학기', '3-2': '3학년 2학기'
-    };
-
-    const termPills = document.getElementById('stuGradeTermPills');
-    if (termPills) {
-      termPills.innerHTML = terms.map(t => {
-        const hasData = allGrades.some(g => g.term === t);
-        const isSelected = (t === this.selectedGradeTerm);
-        return `
-          <button onclick="AcademicManager.selectStudentGradeTerm('${t}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 ${isSelected ? 'bg-violet-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-            <span>${termNames[t]}</span>
-            ${hasData ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span>' : ''}
-          </button>
-        `;
-      }).join('');
-    }
-
-    const currentGrade = allGrades.find(g => g.term === this.selectedGradeTerm);
-    const allSubjects = currentGrade ? (currentGrade.subjects || []) : [];
-    const stats = this.gradeStatistics(allSubjects);
-    this.renderGradeDetails(studentId, currentGrade, termNames, stats);
+    this.renderSchoolReport(Number(App.state.selectedStudentId), false);
   },
 
   gradeStatistics(allSubjects) {
@@ -7152,332 +6853,169 @@ const AcademicManager = {
     return {relativeSubjects, absoluteSubjects, generalSubjects, relUnits, majorUnits, weightedGpa, majorGpa};
   },
 
-  renderGradeDetails(studentId, currentGrade, termNames, stats) {
-    const {relativeSubjects, absoluteSubjects, generalSubjects, relUnits, majorUnits, weightedGpa, majorGpa} = stats;
-    // 절대평가 통계 계산
-    let absUnits = 0;
-    let aCount = 0, bCount = 0, cCount = 0;
-    absoluteSubjects.forEach(s => {
-      const hasScores = (s.rawScore != null && s.rawScore !== '') ||
-                        (s.obtainedScore != null && s.obtainedScore !== '');
-      const u = Number(s.unit) || 0;
-      const ach = s.achievement || '';
-      if (u > 0) absUnits += u;
-      if (hasScores && ach === 'A') aCount++;
-      else if (hasScores && ach === 'B') bCount++;
-      else if (hasScores && ach === 'C') cCount++;
+  renderSchoolReport(studentId, isAdmin) {
+    const root = document.getElementById(isAdmin ? 'adminGradeReport' : 'stuContentSchoolGrade');
+    if (!root) return;
+    const prefix = isAdmin ? 'adminGrade' : 'stuGrade';
+    const term = isAdmin ? this.adminSelectedGradeTerm : this.selectedGradeTerm;
+    const terms = ['1-1','1-2','2-1','2-2','3-1','3-2'];
+    const records = this.getSchoolGrades().filter(g => Number(g.studentId) === studentId);
+    const history = terms.map(key => {
+      const record = records.find(g => g.term === key);
+      const subjects = record?.subjects || [];
+      return {key, record, subjects, stats:this.gradeStatistics(subjects)};
     });
-
-    // 교양 교과(P/F) 통계 계산
-    let genUnits = 0;
-    let pCount = 0;
-    let fCount = 0;
-    generalSubjects.forEach(s => {
-      const u = Number(s.unit) || 0;
-      if (u > 0) genUnits += u;
-      const isP = s.isPass !== false && (s.achievement === 'P' || s.isPass === true);
-      if (isP) pCount++;
-      else fCount++;
+    const index = terms.indexOf(term);
+    const {record, subjects, stats} = history[index];
+    const {weightedGpa, majorGpa, relUnits, majorUnits, absoluteSubjects, generalSubjects} = stats;
+    const prior = history[index-1]?.stats.weightedGpa;
+    const change = prior && prior !== '-' && weightedGpa !== '-' ? Math.round((Number(prior)-Number(weightedGpa))*100) : null;
+    const trendText = change == null ? `상대평가 ${relUnits}단위 반영` : change === 0 ? '지난 학기와 동일' :
+      `지난 학기보다 ${(Math.abs(change)/100).toFixed(2)}등급 ${change > 0 ? '상승' : '하락'}`;
+    const units = list => list.reduce((sum,s) => sum + (Number(s.unit) || 0), 0);
+    const total = relUnits + units(absoluteSubjects) + units(generalSubjects);
+    const absolute = absoluteSubjects.filter(s => [s.rawScore,s.obtainedScore].some(v => v != null && v !== ''));
+    const counts = ['A','B','C'].map(letter => [letter,absolute.filter(s => s.achievement === letter).length]);
+    const achievements = counts.filter(([,n]) => n).map(([letter,n]) => `${letter} ${n}`).join(' · ');
+    const metrics = [
+      ['가중평균 등급', weightedGpa, '등급', trendText],
+      ['국·영·수 평균', majorGpa, '등급', `주요 교과 ${majorUnits}단위 반영`],
+      ['총 이수 단위', total, '단위', `${subjects.length}과목 · 상대평가 ${relUnits}단위`],
+      ['절대평가', achievements || '—', '', `${absoluteSubjects.length}과목 · ${units(absoluteSubjects)}단위`]
+    ];
+    const filters = {all:'전체', relative:'상대평가', absolute:'절대평가', general:'교양'};
+    const sameReport = root.dataset.selection === `${studentId}/${term}`;
+    const active = sameReport ? root.querySelector('[data-filter][aria-pressed=true]')?.dataset.filter : 'all';
+    const expanded = root.querySelector('.sr-trend')?.open ?? !matchMedia('(max-width:760px)').matches;
+    root.dataset.selection = `${studentId}/${term}`;
+    const student = isAdmin ? AppData.getStudentById(studentId) : null;
+    root.innerHTML = `
+      <div class="sr-top">
+        <div>${student ? `<small>${this.escapeHtml(student.name)} 학생</small>` : ''}<h3>학교 내신 성적표</h3></div>
+        <div class="sr-actions">
+          <select class="sr-term" aria-label="학기 선택">${history.map(({key,subjects}) =>
+            `<option value="${key}" ${key===term?'selected':''}>${key[0]}학년 ${key[2]}학기${subjects.length?' · 기록 있음':''}</option>`).join('')}</select>
+          <button type="button" class="sr-primary">성적 ${record?'수정':'등록'} ↗</button>
+        </div>
+      </div>
+      <div class="sr-metrics" id="${prefix}SummaryGrid">${metrics.map(([label,value,unit,hint]) => `
+        <div class="sr-metric"><span>${label}</span><div><b>${value}</b> ${unit}</div><small>${hint}</small></div>`).join('')}
+      </div>
+      <details class="sr-trend" ${expanded?'open':''}>
+        <summary>학기별 등급 추이</summary>
+        ${this.gradeTrend(history,index,prefix)}
+      </details>
+      <div class="sr-toolbar">
+        <div><h4>과목별 성적</h4><small aria-live="polite"></small></div>
+        <div class="sr-filters" role="group" aria-label="평가 유형">${Object.entries(filters).map(([key,title]) =>
+          `<button type="button" data-filter="${key}">${title}</button>`).join('')}</div>
+      </div>
+      <div class="sr-list">
+        <div class="sr-columns"><span>과목</span><span>과목 평균</span><span>전교 석차</span><span>성취도</span><span>원점수</span><span>등급·이수</span></div>
+        <p class="sr-empty"></p>
+      </div>`;
+    const switchTerm = value => isAdmin ? this.adminSelectGradeTerm(value) : this.selectStudentGradeTerm(value);
+    root.querySelector('.sr-term').onchange = e => switchTerm(e.target.value);
+    root.querySelectorAll('[data-term]').forEach(btn => btn.onclick = () => switchTerm(btn.dataset.term));
+    const edit = i => this.openSchoolGradeModal(record?.id, isAdmin, i);
+    root.querySelector('.sr-primary').onclick = () => edit(0);
+    const list = root.querySelector('.sr-list');
+    const rows = subjects.map((subject,i) => {
+      const kind = generalSubjects.includes(subject) ? 'general' : absoluteSubjects.includes(subject) ? 'absolute' : 'relative';
+      const row = this.gradeReportRow(subject, kind, filters[kind], studentId, term);
+      row.querySelector('.sr-edit').onclick = () => edit(i);
+      list.append(row);
+      return row;
     });
-
-    const totalUnits = relUnits + absUnits + genUnits;
-
-    // 서머리 위젯 렌더링 (4개 카드)
-    const summaryGrid = document.getElementById('stuGradeSummaryGrid');
-    if (summaryGrid) {
-      summaryGrid.innerHTML = `
-        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
-          <span class="text-xs text-slate-400 font-medium">상대평가 가중평균 등급</span>
-          <div class="mt-2">
-            <span class="text-2xl font-black text-violet-700">${weightedGpa}</span>
-            <span class="text-xs text-slate-500 font-bold ml-1">등급</span>
-          </div>
-          <span class="text-[10px] text-slate-400 mt-1">상대평가 ${relUnits}단위 반영</span>
-        </div>
-        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
-          <span class="text-xs text-slate-400 font-medium">주요교과 (국영수) 평균</span>
-          <div class="mt-2">
-            <span class="text-2xl font-black text-indigo-600">${majorGpa}</span>
-            <span class="text-xs text-slate-500 font-bold ml-1">등급</span>
-          </div>
-          <span class="text-[10px] text-slate-400 mt-1">국·영·수 ${majorUnits}단위 반영</span>
-        </div>
-        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
-          <span class="text-xs text-slate-400 font-medium">총 이수 단위수</span>
-          <div class="mt-2">
-            <span class="text-2xl font-black text-slate-800">${totalUnits}</span>
-            <span class="text-xs text-slate-500 font-bold ml-1">단위</span>
-          </div>
-          <span class="text-[10px] text-slate-400 mt-1">상대 ${relUnits} + 절대 ${absUnits} + 교양 ${genUnits}단위</span>
-        </div>
-        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
-          <span class="text-xs text-slate-400 font-medium">절대평가 이수 현황</span>
-          <div class="mt-2">
-            <span class="text-xl font-black text-emerald-600">${(aCount + bCount + cCount > 0) ? `A ${aCount} · B ${bCount}` : '성적 입력 대기'}</span>
-          </div>
-          <span class="text-[10px] text-slate-400 mt-1">총 ${absoluteSubjects.length}과목 (${absUnits}단위)</span>
-        </div>
-      `;
-    }
-
-    const badge = document.getElementById('stuGradeWeightedBadge');
-    if (badge) badge.textContent = `상대평가 가중평균: ${weightedGpa}등급 (5등급제 / ${relUnits}단위)`;
-
-    const absBadge = document.getElementById('stuGradeAbsoluteBadge');
-    if (absBadge) absBadge.textContent = (aCount + bCount + cCount > 0)
-      ? `이수 현황: A ${aCount}개 · B ${bCount}개 · C ${cCount}개 (${absUnits}단위)`
-      : `절대평가 현황: ${absUnits}단위 (성적 대기)`;
-
-    const titleEl = document.getElementById('stuGradeTableTitle');
-    if (titleEl) titleEl.innerHTML = `<i class="fa-solid fa-chart-column text-violet-600"></i> <span>${termNames[this.selectedGradeTerm]} 상대평가 성적표 (석차 5등급제)</span>`;
-
-    const formatExamScore = (val) => {
-      if (val == null || val === '') return null;
-      const n = Number(val);
-      if (isNaN(n)) return val;
-      return Number.isInteger(n) ? n : Number(n.toFixed(1));
+    const buttons = root.querySelectorAll('[data-filter]');
+    const filter = key => {
+      buttons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.filter === key)));
+      rows.forEach(row => row.hidden = key !== 'all' && key !== row.dataset.kind);
+      const count = rows.filter(row => !row.hidden).length;
+      root.querySelector('.sr-toolbar small').textContent = `${count}과목`;
+      const empty = list.querySelector('.sr-empty');
+      empty.hidden = count > 0;
+      empty.textContent = subjects.length ? `등록된 ${filters[key]} 과목이 없습니다.` : '이번 학기에 등록된 성적이 없습니다.';
     };
+    buttons.forEach(btn => btn.onclick = () => filter(btn.dataset.filter));
+    filter(active || 'all');
+  },
 
-    const formatRankBadge = (val) => {
-      if (val == null || val === '') return `<span class="text-xs text-slate-400 font-semibold">-</span>`;
-      const str = String(val).trim();
-      if (!str || str === '-') return `<span class="text-xs text-slate-400 font-semibold">-</span>`;
-      const displayStr = /^\d+$/.test(str) ? `${str}등` : str;
-      return `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs">${this.escapeHtml(displayStr)}</span>`;
-    };
+  gradeTrend(history, index, prefix) {
+    const values = history.map(({stats}) => stats.weightedGpa === '-' ? null : Number(stats.weightedGpa));
+    const first = values.findIndex(v => v != null);
+    const current = values[index];
+    const comparison = first >= 0 && first < index && current != null;
+    const x = i => 40 + i*80;
+    const y = v => 32 + (v-1)*27;
+    const points = values.map((v,i) => {
+      if (v == null) return '';
+      const previous = values[i-1];
+      return `${previous == null ? '' : `<line data-segment x1="${x(i-1)}" y1="${y(previous)}" x2="${x(i)}" y2="${y(v)}"/>`}
+        <circle cx="${x(i)}" cy="${y(v)}" r="${i===index?7:5}" fill="${i===index?'#c5ed67':'white'}"/>
+        <text x="${x(i)}" y="${y(v)-13}" text-anchor="middle">${v.toFixed(2)}</text>`;
+    }).join('');
+    return `<div class="sr-chart">
+      <div><small>${comparison ? `${history[first].key} → ${history[index].key} 등급 변화` : '선택 학기 가중평균'}</small>
+        <p>${comparison ? `${values[first].toFixed(2)} → ` : ''}${current?.toFixed(2) ?? '—'}</p>
+        <small>${first < 0 ? '산출된 등급이 없습니다.' : '5등급제 · 1등급이 가장 높아요.'}</small>
+      </div>
+      <div>
+        <svg viewBox="0 0 480 155" aria-hidden="true">
+          ${[1,3,5].map(v => `<line x1="10" x2="470" y1="${y(v)}" y2="${y(v)}"/>`).join('')}${points}
+        </svg>
+        <div class="sr-terms" id="${prefix}TermPills">${history.map(({key},i) =>
+          `<button type="button" data-term="${key}" aria-pressed="${i===index}" aria-label="${key[0]}학년 ${key[2]}학기 ${values[i]==null?'미산출':values[i].toFixed(2)+'등급'}">${key}</button>`).join('')}</div>
+      </div>
+    </div>`;
+  },
 
-    // 1) 상대평가 표 렌더링 (전교석차 포함, 수행1·수행2 분리, 12열)
-    const relTbody = document.getElementById('stuGradeTableBody');
-    if (relTbody) {
-      if (relativeSubjects.length === 0) {
-        relTbody.innerHTML = `
-          <tr>
-            <td colspan="12" class="py-8 text-center text-slate-400">
-              ${termNames[this.selectedGradeTerm]}에 등록된 상대평가 과목이 없습니다.<br/>
-              <button onclick="AcademicManager.openSchoolGradeModal()" class="mt-2 px-3 py-1.5 rounded-xl bg-violet-600 text-white font-bold text-xs hover:bg-violet-700 transition cursor-pointer">
-                + 상대평가 과목 등록하기
-              </button>
-            </td>
-          </tr>
-        `;
-      } else {
-        relTbody.innerHTML = relativeSubjects.map(s => {
-          const hasScores = (s.rawScore != null && s.rawScore !== '') ||
-                            (s.midScore != null && s.midScore !== '') ||
-                            (s.finalScore != null && s.finalScore !== '') ||
-                            (s.assess1Score != null && s.assess1Score !== '') ||
-                            (s.assess2Score != null && s.assess2Score !== '') ||
-                            (s.assessScore != null && s.assessScore !== '') ||
-                            (s.schoolRank != null && s.schoolRank !== '');
-          const gNum = Number(s.grade);
-          const hasValidGrade = hasScores && s.grade != null && s.grade !== '' && s.grade !== '-' && s.grade !== '미산출' && gNum >= 1 && gNum <= 5;
-
-          let gradeBadge = `<span class="text-xs text-slate-400 font-semibold">-</span>`;
-          if (hasValidGrade) {
-            const gradeColor = gNum === 1
-              ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-              : (gNum === 2
-                ? 'bg-blue-100 text-blue-800 border border-blue-300'
-                : (gNum === 3
-                  ? 'bg-violet-100 text-violet-800 border border-violet-300'
-                  : (gNum === 4
-                    ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                    : 'bg-rose-100 text-rose-800 border border-rose-300')));
-            gradeBadge = `<span class="px-2 py-0.5 rounded-full text-xs font-black ${gradeColor}">${gNum}등급</span>`;
-          }
-
-          const hasValidAchieve = hasScores && s.achievement && s.achievement !== '-' && s.achievement !== '미산출';
-          const achieveText = hasValidAchieve
-            ? `<span class="font-bold text-slate-700">${this.escapeHtml(s.achievement)}</span>`
-            : `<span class="text-xs text-slate-400 font-semibold">-</span>`;
-
-          const midScoreFormatted = formatExamScore(s.midScore);
-          const finalScoreFormatted = formatExamScore(s.finalScore);
-          const ass1ScoreVal = s.assess1Score != null && s.assess1Score !== '' ? s.assess1Score : (s.assessScore != null && s.assessScore !== '' ? s.assessScore : null);
-          const ass2ScoreVal = s.assess2Score != null && s.assess2Score !== '' ? s.assess2Score : null;
-
-          const ass1Obj = this.getLinkedAssessmentForSubject(studentId, this.selectedGradeTerm, s.name, 'assess1');
-          const ass2Obj = this.getLinkedAssessmentForSubject(studentId, this.selectedGradeTerm, s.name, 'assess2');
-
-          const midText = midScoreFormatted != null ? `${midScoreFormatted}점 <span class="text-[10px] text-slate-400 font-normal">(${s.midRatio != null ? s.midRatio : 30}%)</span>` : '-';
-          const finalText = finalScoreFormatted != null ? `${finalScoreFormatted}점 <span class="text-[10px] text-slate-400 font-normal">(${s.finalRatio != null ? s.finalRatio : 30}%)</span>` : '-';
-          const ass1Text = ass1ScoreVal != null ? `${ass1ScoreVal}점 <span class="text-[10px] text-slate-400 font-normal">(${s.assess1Ratio != null ? s.assess1Ratio : 20}%)</span>` : '-';
-          const ass2Text = ass2ScoreVal != null ? `${ass2ScoreVal}점 <span class="text-[10px] text-slate-400 font-normal">(${s.assess2Ratio != null ? s.assess2Ratio : 20}%)</span>` : '-';
-          const rawScoreVal = (hasScores && s.rawScore != null && s.rawScore !== '') ? Math.round(Number(s.rawScore)) : '-';
-          const avgVal = (s.avg != null && s.avg !== '') ? s.avg : '-';
-
-          return `
-            <tr class="hover:bg-slate-50 transition">
-              <td class="py-3 px-3 font-bold text-slate-900 text-left">${this.escapeHtml(s.name)}</td>
-              <td class="py-3 px-2 text-center font-bold text-slate-700">${s.unit}</td>
-              <td class="py-3 px-2 text-center font-semibold text-blue-700">${midText}</td>
-              <td class="py-3 px-2 text-center font-semibold text-indigo-700">${finalText}</td>
-              <td class="py-3 px-2 text-center font-semibold text-emerald-700">
-                <div>${ass1Text}</div>
-                ${ass1Obj ? `
-                  <div class="mt-0.5 flex items-center justify-center">
-                    <button type="button" onclick="AcademicManager.openAssessmentDetailModal('${ass1Obj.id}'); event.stopPropagation();" 
-                            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-3xs cursor-pointer truncate max-w-[120px] transition" 
-                            title="수행평가 1: ${this.escapeHtml(ass1Obj.title)} (클릭 시 상세/점수 확인)">
-                      <i class="fa-solid fa-list-check text-[9px] text-emerald-600 flex-shrink-0"></i>
-                      <span class="truncate">${this.escapeHtml(ass1Obj.title)}</span>
-                    </button>
-                  </div>
-                ` : ''}
-              </td>
-              <td class="py-3 px-2 text-center font-semibold text-teal-700">
-                <div>${ass2Text}</div>
-                ${ass2Obj ? `
-                  <div class="mt-0.5 flex items-center justify-center">
-                    <button type="button" onclick="AcademicManager.openAssessmentDetailModal('${ass2Obj.id}'); event.stopPropagation();" 
-                            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 shadow-3xs cursor-pointer truncate max-w-[120px] transition" 
-                            title="수행평가 2: ${this.escapeHtml(ass2Obj.title)} (클릭 시 상세/점수 확인)">
-                      <i class="fa-solid fa-list-check text-[9px] text-teal-600 flex-shrink-0"></i>
-                      <span class="truncate">${this.escapeHtml(ass2Obj.title)}</span>
-                    </button>
-                  </div>
-                ` : ''}
-              </td>
-              <td class="py-3 px-2 text-center font-black text-violet-950 bg-violet-50/50">${rawScoreVal}</td>
-              <td class="py-3 px-2 text-center text-slate-500">${avgVal}</td>
-              <td class="py-3 px-2 text-center">
-                ${formatRankBadge(s.schoolRank)}
-              </td>
-              <td class="py-3 px-2 text-center">
-                ${gradeBadge}
-              </td>
-              <td class="py-3 px-2 text-center">
-                ${achieveText}
-              </td>
-              <td class="py-3 px-2 text-center">
-                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}', false, ${currentGrade ? currentGrade.subjects.indexOf(s) : 0})" class="px-2 py-1 rounded text-xs font-bold text-violet-600 hover:bg-violet-50 transition cursor-pointer">
-                  수정
-                </button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-    }
-
-    // 2) 절대평가 표 렌더링 (받은 점수, 합계, 성취도 6열)
-    const absTbody = document.getElementById('stuGradeAbsoluteTableBody');
-    if (absTbody) {
-      if (absoluteSubjects.length === 0) {
-        absTbody.innerHTML = `
-          <tr>
-            <td colspan="6" class="py-8 text-center text-slate-400">
-              ${termNames[this.selectedGradeTerm]}에 등록된 절대평가(진로선택) 과목이 없습니다.<br/>
-              <button onclick="AcademicManager.openSchoolGradeModal()" class="mt-2 px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 transition cursor-pointer">
-                + 절대평가 과목 등록하기
-              </button>
-            </td>
-          </tr>
-        `;
-      } else {
-        absTbody.innerHTML = absoluteSubjects.map(s => {
-          const obtainedVal = s.obtainedScore != null && s.obtainedScore !== ''
-            ? s.obtainedScore
-            : (s.rawScore != null && s.rawScore !== '' ? s.rawScore : null);
-          const hasScores = (obtainedVal != null) || (s.rawScore != null && s.rawScore !== '');
-          const hasValidAchieve = hasScores && s.achievement && s.achievement !== '-' && s.achievement !== '미산출';
-
-          let achBadge = `<span class="text-xs text-slate-400 font-semibold">-</span>`;
-          if (hasValidAchieve) {
-            const achColor = s.achievement === 'A' ? 'bg-emerald-100 text-emerald-800' : (s.achievement === 'B' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-700');
-            achBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-black ${achColor}">${s.achievement}</span>`;
-          }
-
-          const obtainedFormatted = formatExamScore(obtainedVal);
-          const obtainedText = obtainedFormatted != null ? `${obtainedFormatted}점` : '-';
-          const totalVal = s.rawScore != null && s.rawScore !== ''
-            ? Math.round(Number(s.rawScore))
-            : (obtainedVal != null ? Math.round(Number(obtainedVal)) : null);
-          const totalText = totalVal != null ? `${totalVal}점` : '-';
-
-          const absAssObj = this.getLinkedAssessmentForSubject(studentId, this.selectedGradeTerm, s.name, 'obtained') || this.getLinkedAssessmentForSubject(studentId, this.selectedGradeTerm, s.name, 'assess1');
-
-          return `
-            <tr class="hover:bg-slate-50 transition">
-              <td class="py-3 px-3 font-bold text-slate-900 text-left flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                <span>${this.escapeHtml(s.name)}</span>
-              </td>
-              <td class="py-3 px-2 text-center font-bold text-slate-700">${s.unit}</td>
-              <td class="py-3 px-2 text-center font-semibold text-emerald-800">
-                <div>${obtainedText}</div>
-                ${absAssObj ? `
-                  <div class="mt-0.5 flex items-center justify-center">
-                    <button type="button" onclick="AcademicManager.openAssessmentDetailModal('${absAssObj.id}'); event.stopPropagation();" 
-                            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-3xs cursor-pointer truncate max-w-[120px] transition" 
-                            title="수행평가: ${this.escapeHtml(absAssObj.title)} (클릭 시 상세/점수 확인)">
-                      <i class="fa-solid fa-list-check text-[9px] text-emerald-600 flex-shrink-0"></i>
-                      <span class="truncate">${this.escapeHtml(absAssObj.title)}</span>
-                    </button>
-                  </div>
-                ` : ''}
-              </td>
-              <td class="py-3 px-2 text-center font-black text-emerald-950 bg-emerald-50/50">${totalText}</td>
-              <td class="py-3 px-2 text-center">
-                ${achBadge}
-              </td>
-              <td class="py-3 px-2 text-center">
-                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}', false, ${currentGrade ? currentGrade.subjects.indexOf(s) : 0})" class="px-2 py-1 rounded text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition cursor-pointer">
-                  수정
-                </button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-    }
-
-    // 3) 교양 과목(P/F) 표 렌더링 (4열)
-    const genBadge = document.getElementById('stuGradeGeneralBadge');
-    if (genBadge) {
-      genBadge.textContent = generalSubjects.length > 0
-        ? `이수(P) ${pCount}과목 · 미이수(F) ${fCount}과목 (${genUnits}단위)`
-        : `교양 과목: ${genUnits}단위`;
-    }
-
-    const genTbody = document.getElementById('stuGradeGeneralTableBody');
-    if (genTbody) {
-      if (generalSubjects.length === 0) {
-        genTbody.innerHTML = `
-          <tr>
-            <td colspan="4" class="py-8 text-center text-slate-400">
-              ${termNames[this.selectedGradeTerm]}에 등록된 교양(P/F) 과목이 없습니다.<br/>
-              <button onclick="AcademicManager.openSchoolGradeModal()" class="mt-2 px-3 py-1.5 rounded-xl bg-amber-600 text-white font-bold text-xs hover:bg-amber-700 transition cursor-pointer">
-                + 교양 과목(P/F) 등록하기
-              </button>
-            </td>
-          </tr>
-        `;
-      } else {
-        genTbody.innerHTML = generalSubjects.map(s => {
-          const isP = s.isPass !== false && (s.achievement === 'P' || s.isPass === true);
-          const passBadge = isP
-            ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-300">P (이수)</span>`
-            : `<span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-100 text-rose-800 border border-rose-300">F (미이수)</span>`;
-
-          return `
-            <tr class="hover:bg-slate-50 transition">
-              <td class="py-3 px-3 font-bold text-slate-900 text-left flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                <span>${this.escapeHtml(s.name)}</span>
-              </td>
-              <td class="py-3 px-2 text-center font-bold text-slate-700">${s.unit}</td>
-              <td class="py-3 px-2 text-center">${passBadge}</td>
-              <td class="py-3 px-2 text-center">
-                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}', false, ${currentGrade ? currentGrade.subjects.indexOf(s) : 0})" class="px-2 py-1 rounded text-xs font-bold text-amber-700 hover:bg-amber-50 transition cursor-pointer">
-                  수정
-                </button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-    }
+  gradeReportRow(s, kind, title, studentId, term) {
+    const row = document.createElement('details');
+    row.className = 'sr-subject';
+    row.dataset.kind = kind;
+    const relative = kind === 'relative', general = kind === 'general';
+    const valid = v => v != null && v !== '' && Number.isFinite(Number(v));
+    const format = (v, suffix='') => valid(v) ? Number(Number(v).toFixed(1)) + suffix : '—';
+    const obtained = valid(s.obtainedScore) ? s.obtainedScore : s.rawScore;
+    const raw = valid(s.rawScore) ? s.rawScore : relative ? null : obtained;
+    const rank = String(s.schoolRank ?? '').trim();
+    const rankText = /^\d+$/.test(rank) ? `${rank}등` : this.escapeHtml(rank) || '—';
+    const assessments = [
+      ['중간고사',s.midScore,s.midRatio ?? 30], ['기말고사',s.finalScore,s.finalRatio ?? 30],
+      ['수행평가 1',valid(s.assess1Score) ? s.assess1Score : s.assessScore,s.assess1Ratio ?? 20],
+      ['수행평가 2',s.assess2Score,s.assess2Ratio ?? 20]
+    ];
+    const hasScore = valid(raw) || (relative && (rank || assessments.some(([,score]) => valid(score))));
+    const achievement = hasScore && s.achievement && !['미산출','-'].includes(s.achievement) ? this.escapeHtml(s.achievement) : '—';
+    const pass = s.isPass !== false && (s.achievement === 'P' || s.isPass === true);
+    const grade = hasScore && Number(s.grade)>=1 && Number(s.grade)<=5 ? `${Number(s.grade)}등급` : '—';
+    const result = general ? (pass?'P':'F') : relative ? grade : achievement;
+    const details = relative ? [
+      ...assessments.map(([label,score,weight]) => [`${label} · ${format(weight,'%')}`, format(score,'점')]),
+      ['과목 평균',format(s.avg,'점')],['전교 석차',rankText],['성취도',achievement]
+    ] : general ? [['이수 여부',pass?'P · 이수':'F · 미이수']] : [['취득 점수',format(obtained,'점')],['성취도',achievement]];
+    row.innerHTML = `
+      <summary class="sr-columns">
+        <span><b>${this.escapeHtml(s.name)}</b><small>${title} · ${format(s.unit,'단위')}</small></span>
+        <span>${relative ? format(s.avg) : '—'}</span><span>${relative ? rankText : '—'}</span><span>${relative ? achievement : '—'}</span>
+        <span class="sr-score">${general || !valid(raw) ? '—' : Math.round(Number(raw))}</span><span class="sr-badge">${result}</span>
+        <span class="sr-chevron" aria-hidden="true">›</span>
+      </summary>
+      <div class="sr-detail">${details.map(([key,val]) => `<div><small>${key}</small><b>${val}</b></div>`).join('')}
+        <button type="button" class="sr-edit">수정 ↗</button>
+      </div>`;
+    const find = type => this.getLinkedAssessmentForSubject(studentId, term, s.name, type);
+    const links = relative ? [find('assess1'),find('assess2')] : general ? [] : [find('obtained') || find('assess1')];
+    links.forEach((item,i) => {
+      if (!item) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = `수행평가 ${relative ? i+1 : ''} · ${item.title} ↗`;
+      button.onclick = () => this.openAssessmentDetailModal(item.id);
+      row.querySelector('.sr-detail').append(button);
+    });
+    return row;
   },
 
   selectStudentGradeTerm(term) {
@@ -8681,323 +8219,8 @@ const AcademicManager = {
   },
 
   renderAdminSchoolGradeTab() {
-    const studentId = this.getAdminSelectedStudentId();
-    const student = typeof AppData !== 'undefined' ? AppData.getStudentById(studentId) : null;
-    const nameEl = document.getElementById('adminGradeSelectedStudentName');
-    if (nameEl) nameEl.textContent = student ? `${student.name} 학생` : '학생 선택';
-
     this.renderAdminPills('adminGradeStudentPills');
-
-    const allGrades = this.getSchoolGrades().filter(g => Number(g.studentId) === studentId);
-    const terms = ['1-1', '1-2', '2-1', '2-2', '3-1', '3-2'];
-    const termNames = { '1-1': '1학년 1학기', '1-2': '1학년 2학기', '2-1': '2학년 1학기', '2-2': '2학년 2학기', '3-1': '3학년 1학기', '3-2': '3학년 2학기' };
-
-    const termPills = document.getElementById('adminGradeTermPills');
-    if (termPills) {
-      termPills.innerHTML = terms.map(t => {
-        const has = allGrades.some(g => g.term === t);
-        const isSel = (t === this.adminSelectedGradeTerm);
-        return `
-          <button onclick="AcademicManager.adminSelectGradeTerm('${t}')" class="px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1 ${isSel ? 'bg-violet-600 text-white shadow-2xs' : 'bg-white text-slate-600 hover:bg-slate-100'}">
-            <span>${termNames[t]}</span>
-            ${has ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' : ''}
-          </button>
-        `;
-      }).join('');
-    }
-
-    const currentGrade = allGrades.find(g => g.term === this.adminSelectedGradeTerm);
-    const allSubjects = currentGrade ? (currentGrade.subjects || []) : [];
-
-    const generalSubjects = allSubjects.filter(s => s.evalType === 'general');
-
-    const relativeSubjects = allSubjects.filter(s => {
-      if (s.evalType === 'general') return false;
-      if (s.evalType === 'absolute') return false;
-      if (s.evalType === 'relative') return true;
-      return s.grade && s.grade !== '-' && s.grade !== '미산출' && Number(s.grade) > 0;
-    });
-
-    const absoluteSubjects = allSubjects.filter(s => {
-      if (s.evalType === 'general') return false;
-      if (s.evalType === 'absolute') return true;
-      if (s.evalType === 'relative') return false;
-      return !s.grade || s.grade === '-' || s.grade === '미산출' || Number(s.grade) === 0;
-    });
-
-    let relUnits = 0;
-    let relWeightedSum = 0;
-    relativeSubjects.forEach(s => {
-      const hasScores = (s.rawScore != null && s.rawScore !== '') ||
-                        (s.midScore != null && s.midScore !== '') ||
-                        (s.finalScore != null && s.finalScore !== '') ||
-                        (s.assess1Score != null && s.assess1Score !== '') ||
-                        (s.assess2Score != null && s.assess2Score !== '') ||
-                        (s.assessScore != null && s.assessScore !== '');
-      const u = Number(s.unit) || 0;
-      const g = Number(s.grade) || 0;
-      if (hasScores && u > 0 && g >= 1 && g <= 5) {
-        relUnits += u;
-        relWeightedSum += (u * g);
-      }
-    });
-    const gpa = relUnits > 0 ? (relWeightedSum / relUnits).toFixed(2) : '-';
-
-    let absUnits = 0;
-    let aCount = 0, bCount = 0, cCount = 0;
-    absoluteSubjects.forEach(s => {
-      const hasScores = (s.rawScore != null && s.rawScore !== '') ||
-                        (s.obtainedScore != null && s.obtainedScore !== '');
-      const u = Number(s.unit) || 0;
-      const ach = s.achievement || '';
-      if (u > 0) absUnits += u;
-      if (hasScores && ach === 'A') aCount++;
-      else if (hasScores && ach === 'B') bCount++;
-      else if (hasScores && ach === 'C') cCount++;
-    });
-
-    let genUnits = 0;
-    let pCount = 0, fCount = 0;
-    generalSubjects.forEach(s => {
-      const u = Number(s.unit) || 0;
-      if (u > 0) genUnits += u;
-      const isP = s.isPass !== false && (s.achievement === 'P' || s.isPass === true);
-      if (isP) pCount++;
-      else fCount++;
-    });
-
-    const totalUnits = relUnits + absUnits + genUnits;
-
-    const summaryGrid = document.getElementById('adminGradeSummaryGrid');
-    if (summaryGrid) {
-      summaryGrid.innerHTML = `
-        <div class="glass-card rounded-2xl p-4"><span class="text-xs text-slate-400">상대평가 가중평균</span><div class="mt-1 text-2xl font-black text-violet-700">${gpa}등급 <span class="text-xs font-semibold text-violet-500">(5등급제)</span></div></div>
-        <div class="glass-card rounded-2xl p-4"><span class="text-xs text-slate-400">총 이수 단위수</span><div class="mt-1 text-2xl font-black text-slate-800">${totalUnits}단위 (상대 ${relUnits} + 절대 ${absUnits} + 교양 ${genUnits})</div></div>
-        <div class="glass-card rounded-2xl p-4"><span class="text-xs text-slate-400">절대평가 현황</span><div class="mt-1 text-xl font-black text-emerald-600">${(aCount + bCount + cCount > 0) ? `A ${aCount} · B ${bCount}` : '성적 대기'} (${absUnits}단위)</div></div>
-        <div class="glass-card rounded-2xl p-4"><span class="text-xs text-slate-400">교양 이수 (P/F)</span><div class="mt-1 text-xl font-black text-amber-600">${generalSubjects.length > 0 ? `P ${pCount} · F ${fCount}` : '과목 없음'} (${genUnits}단위)</div></div>
-      `;
-    }
-
-    const relBadge = document.getElementById('adminGradeWeightedBadge');
-    if (relBadge) relBadge.textContent = `상대평가 가중평균: ${gpa}등급 (5등급제 / ${relUnits}단위)`;
-
-    const absBadge = document.getElementById('adminGradeAbsoluteBadge');
-    if (absBadge) absBadge.textContent = (aCount + bCount + cCount > 0)
-      ? `절대평가 이수: A ${aCount} · B ${bCount} · C ${cCount} (${absUnits}단위)`
-      : `절대평가 현황: ${absUnits}단위 (성적 대기)`;
-
-    const genBadge = document.getElementById('adminGradeGeneralBadge');
-    if (genBadge) genBadge.textContent = generalSubjects.length > 0
-      ? `교양 이수: P ${pCount}개 · F ${fCount}개 (${genUnits}단위)`
-      : `교양 과목: ${genUnits}단위`;
-
-    const formatExamScore = (val) => {
-      if (val == null || val === '') return null;
-      const n = Number(val);
-      if (isNaN(n)) return val;
-      return Number.isInteger(n) ? n : Number(n.toFixed(1));
-    };
-
-    const formatRankBadge = (val) => {
-      if (val == null || val === '') return `<span class="text-xs text-slate-400 font-semibold">-</span>`;
-      const str = String(val).trim();
-      if (!str || str === '-') return `<span class="text-xs text-slate-400 font-semibold">-</span>`;
-      const displayStr = /^\d+$/.test(str) ? `${str}등` : str;
-      return `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs">${this.escapeHtml(displayStr)}</span>`;
-    };
-
-    // 1) 관리자 상대평가 표 (전교석차 포함, 수행1·수행2 분리, 12열)
-    const relTbody = document.getElementById('adminGradeTableBody');
-    if (relTbody) {
-      if (relativeSubjects.length === 0) {
-        relTbody.innerHTML = `<tr><td colspan="12" class="py-8 text-center text-slate-400">등록된 상대평가 성적이 없습니다.</td></tr>`;
-      } else {
-        relTbody.innerHTML = relativeSubjects.map(s => {
-          const hasScores = (s.rawScore != null && s.rawScore !== '') ||
-                            (s.midScore != null && s.midScore !== '') ||
-                            (s.finalScore != null && s.finalScore !== '') ||
-                            (s.assess1Score != null && s.assess1Score !== '') ||
-                            (s.assess2Score != null && s.assess2Score !== '') ||
-                            (s.assessScore != null && s.assessScore !== '') ||
-                            (s.schoolRank != null && s.schoolRank !== '');
-          const gNum = Number(s.grade);
-          const hasValidGrade = hasScores && s.grade != null && s.grade !== '' && s.grade !== '-' && s.grade !== '미산출' && gNum >= 1 && gNum <= 5;
-
-          let gradeBadge = `<span class="text-xs text-slate-400 font-semibold">-</span>`;
-          if (hasValidGrade) {
-            const gradeBadgeClass = gNum === 1
-              ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-              : (gNum === 2
-                ? 'bg-blue-100 text-blue-800 border border-blue-300'
-                : (gNum === 3
-                  ? 'bg-violet-100 text-violet-800 border border-violet-300'
-                  : (gNum === 4
-                    ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                    : 'bg-rose-100 text-rose-800 border border-rose-300')));
-            gradeBadge = `<span class="px-2 py-0.5 rounded-full text-xs font-black ${gradeBadgeClass}">${gNum}등급</span>`;
-          }
-
-          const hasValidAchieve = hasScores && s.achievement && s.achievement !== '-' && s.achievement !== '미산출';
-          const achieveText = hasValidAchieve
-            ? `<span class="font-bold text-slate-700">${this.escapeHtml(s.achievement)}</span>`
-            : `<span class="text-xs text-slate-400 font-semibold">-</span>`;
-
-          const midScoreFormatted = formatExamScore(s.midScore);
-          const finalScoreFormatted = formatExamScore(s.finalScore);
-          const ass1ScoreVal = s.assess1Score != null && s.assess1Score !== '' ? s.assess1Score : (s.assessScore != null && s.assessScore !== '' ? s.assessScore : null);
-          const ass2ScoreVal = s.assess2Score != null && s.assess2Score !== '' ? s.assess2Score : null;
-
-          const ass1Obj = this.getLinkedAssessmentForSubject(studentId, this.adminSelectedGradeTerm, s.name, 'assess1');
-          const ass2Obj = this.getLinkedAssessmentForSubject(studentId, this.adminSelectedGradeTerm, s.name, 'assess2');
-
-          const midText = midScoreFormatted != null ? `${midScoreFormatted}점 (${s.midRatio != null ? s.midRatio : 30}%)` : '-';
-          const finalText = finalScoreFormatted != null ? `${finalScoreFormatted}점 (${s.finalRatio != null ? s.finalRatio : 30}%)` : '-';
-          const ass1Text = ass1ScoreVal != null ? `${ass1ScoreVal}점 (${s.assess1Ratio != null ? s.assess1Ratio : 20}%)` : '-';
-          const ass2Text = ass2ScoreVal != null ? `${ass2ScoreVal}점 (${s.assess2Ratio != null ? s.assess2Ratio : 20}%)` : '-';
-          const rawScoreVal = (hasScores && s.rawScore != null && s.rawScore !== '') ? Math.round(Number(s.rawScore)) : '-';
-          const avgVal = (s.avg != null && s.avg !== '') ? s.avg : '-';
-
-          return `
-            <tr class="hover:bg-slate-50 transition">
-              <td class="py-3 px-3 font-bold text-slate-900 text-left">${this.escapeHtml(s.name)}</td>
-              <td class="py-3 px-2 text-center font-bold text-slate-700">${s.unit}</td>
-              <td class="py-3 px-2 text-center text-blue-700 font-semibold">${midText}</td>
-              <td class="py-3 px-2 text-center text-indigo-700 font-semibold">${finalText}</td>
-              <td class="py-3 px-2 text-center font-semibold text-emerald-700">
-                <div>${ass1Text}</div>
-                ${ass1Obj ? `
-                  <div class="mt-0.5 flex items-center justify-center">
-                    <button type="button" onclick="AcademicManager.openAssessmentDetailModal('${ass1Obj.id}', true); event.stopPropagation();" 
-                            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-3xs cursor-pointer truncate max-w-[120px] transition" 
-                            title="수행평가 1: ${this.escapeHtml(ass1Obj.title)} (클릭 시 상세/점수 확인)">
-                      <i class="fa-solid fa-list-check text-[9px] text-emerald-600 flex-shrink-0"></i>
-                      <span class="truncate">${this.escapeHtml(ass1Obj.title)}</span>
-                    </button>
-                  </div>
-                ` : ''}
-              </td>
-              <td class="py-3 px-2 text-center font-semibold text-teal-700">
-                <div>${ass2Text}</div>
-                ${ass2Obj ? `
-                  <div class="mt-0.5 flex items-center justify-center">
-                    <button type="button" onclick="AcademicManager.openAssessmentDetailModal('${ass2Obj.id}', true); event.stopPropagation();" 
-                            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 shadow-3xs cursor-pointer truncate max-w-[120px] transition" 
-                            title="수행평가 2: ${this.escapeHtml(ass2Obj.title)} (클릭 시 상세/점수 확인)">
-                      <i class="fa-solid fa-list-check text-[9px] text-teal-600 flex-shrink-0"></i>
-                      <span class="truncate">${this.escapeHtml(ass2Obj.title)}</span>
-                    </button>
-                  </div>
-                ` : ''}
-              </td>
-              <td class="py-3 px-2 text-center font-black text-violet-950 bg-violet-50/50">${rawScoreVal}</td>
-              <td class="py-3 px-2 text-center text-slate-500">${avgVal}</td>
-              <td class="py-3 px-2 text-center">
-                ${formatRankBadge(s.schoolRank)}
-              </td>
-              <td class="py-3 px-2 text-center">
-                ${gradeBadge}
-              </td>
-              <td class="py-3 px-2 text-center">
-                ${achieveText}
-              </td>
-              <td class="py-3 px-2 text-center">
-                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}', true, ${currentGrade ? currentGrade.subjects.indexOf(s) : 0})" class="px-2 py-1 rounded text-xs font-bold text-violet-600 hover:bg-violet-50 cursor-pointer">수정</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-    }
-
-    // 2) 관리자 절대평가 표 (받은 점수, 합계, 성취도 6열)
-    const absTbody = document.getElementById('adminGradeAbsoluteTableBody');
-    if (absTbody) {
-      if (absoluteSubjects.length === 0) {
-        absTbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">등록된 절대평가(진로선택) 성적이 없습니다.</td></tr>`;
-      } else {
-        absTbody.innerHTML = absoluteSubjects.map(s => {
-          const obtainedVal = s.obtainedScore != null && s.obtainedScore !== ''
-            ? s.obtainedScore
-            : (s.rawScore != null && s.rawScore !== '' ? s.rawScore : null);
-          const hasScores = (obtainedVal != null) || (s.rawScore != null && s.rawScore !== '');
-          const hasValidAchieve = hasScores && s.achievement && s.achievement !== '-' && s.achievement !== '미산출';
-
-          let achBadge = `<span class="text-xs text-slate-400 font-semibold">-</span>`;
-          if (hasValidAchieve) {
-            const achColor = s.achievement === 'A' ? 'bg-emerald-100 text-emerald-800' : (s.achievement === 'B' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-700');
-            achBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-black ${achColor}">${s.achievement}</span>`;
-          }
-
-          const obtainedFormatted = formatExamScore(obtainedVal);
-          const obtainedText = obtainedFormatted != null ? `${obtainedFormatted}점` : '-';
-          const totalVal = s.rawScore != null && s.rawScore !== ''
-            ? Math.round(Number(s.rawScore))
-            : (obtainedVal != null ? Math.round(Number(obtainedVal)) : null);
-          const totalText = totalVal != null ? `${totalVal}점` : '-';
-
-          const absAssObj = this.getLinkedAssessmentForSubject(studentId, this.adminSelectedGradeTerm, s.name, 'obtained') || this.getLinkedAssessmentForSubject(studentId, this.adminSelectedGradeTerm, s.name, 'assess1');
-
-          return `
-            <tr class="hover:bg-slate-50 transition">
-              <td class="py-3 px-3 font-bold text-slate-900 text-left flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                <span>${this.escapeHtml(s.name)}</span>
-              </td>
-              <td class="py-3 px-2 text-center font-bold text-slate-700">${s.unit}</td>
-              <td class="py-3 px-2 text-center font-semibold text-emerald-800">
-                <div>${obtainedText}</div>
-                ${absAssObj ? `
-                  <div class="mt-0.5 flex items-center justify-center">
-                    <button type="button" onclick="AcademicManager.openAssessmentDetailModal('${absAssObj.id}', true); event.stopPropagation();" 
-                            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-3xs cursor-pointer truncate max-w-[120px] transition" 
-                            title="수행평가: ${this.escapeHtml(absAssObj.title)} (클릭 시 상세/점수 확인)">
-                      <i class="fa-solid fa-list-check text-[9px] text-emerald-600 flex-shrink-0"></i>
-                      <span class="truncate">${this.escapeHtml(absAssObj.title)}</span>
-                    </button>
-                  </div>
-                ` : ''}
-              </td>
-              <td class="py-3 px-2 text-center font-black text-emerald-950 bg-emerald-50/50">${totalText}</td>
-              <td class="py-3 px-2 text-center">
-                ${achBadge}
-              </td>
-              <td class="py-3 px-2 text-center">
-                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}', true, ${currentGrade ? currentGrade.subjects.indexOf(s) : 0})" class="px-2 py-1 rounded text-xs font-bold text-emerald-700 hover:bg-emerald-50 cursor-pointer">수정</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-    }
-
-    // 3) 관리자 교양 과목(P/F) 표 (4열)
-    const genTbody = document.getElementById('adminGradeGeneralTableBody');
-    if (genTbody) {
-      if (generalSubjects.length === 0) {
-        genTbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-400">등록된 교양(P/F) 성적이 없습니다.</td></tr>`;
-      } else {
-        genTbody.innerHTML = generalSubjects.map(s => {
-          const isP = s.isPass !== false && (s.achievement === 'P' || s.isPass === true);
-          const passBadge = isP
-            ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-800 border border-amber-300">P (이수)</span>`
-            : `<span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-rose-100 text-rose-800 border border-rose-300">F (미이수)</span>`;
-
-          return `
-            <tr class="hover:bg-slate-50 transition">
-              <td class="py-3 px-3 font-bold text-slate-900 text-left flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                <span>${this.escapeHtml(s.name)}</span>
-              </td>
-              <td class="py-3 px-2 text-center font-bold text-slate-700">${s.unit}</td>
-              <td class="py-3 px-2 text-center">${passBadge}</td>
-              <td class="py-3 px-2 text-center">
-                <button onclick="AcademicManager.openSchoolGradeModal('${currentGrade ? currentGrade.id : ''}', true, ${currentGrade ? currentGrade.subjects.indexOf(s) : 0})" class="px-2 py-1 rounded text-xs font-bold text-amber-700 hover:bg-amber-50 cursor-pointer">수정</button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-      }
-    }
+    this.renderSchoolReport(this.getAdminSelectedStudentId(), true);
   },
 
   adminSelectGradeTerm(term) {

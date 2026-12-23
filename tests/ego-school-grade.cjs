@@ -9,16 +9,16 @@ const manager = source.slice(start, source.indexOf('\n};', start)+3);
 const html = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>*{box-sizing:border-box}body,h3,h4{margin:0}.hidden{display:none!important}</style>
 ${source.match(/<link rel="stylesheet" href="[\w.-]+\.css[^>]*>/g).join('\n')}
-<body>${modal}<script>
+<body><div id="stuContentSchoolGrade" class="school-report"></div><div id="adminGradeStudentPills"></div><div id="adminGradeReport" class="school-report"></div>${modal}<script>
 const App={state:{selectedStudentId:1,adminSelectedStudentId:'2',isAdminLoggedIn:true}};
-const AppData={getStudents:()=>[{id:1,name:'학생 가'},{id:2,name:'학생 나'}]};
+const AppData={getStudents:()=>[{id:1,name:'학생 가'},{id:2,name:'학생 나'}],getStudentById(id){return this.getStudents().find(s=>s.id===id)}};
 ${manager}
 let records=[1,2].map(id=>({studentId:id,id:'g'+id,term:'1-2',subjects:[
  {name:'국어'+id,evalType:'relative',grade:1,unit:4,midScore:80},
  {name:'음악',evalType:'absolute',obtainedScore:88,unit:2},
  {name:'철학',evalType:'general',isPass:false,unit:2}]}));
 Object.assign(AcademicManager,{getSchoolGrades:()=>structuredClone(records),saveSchoolGrades:list=>records=list,
- getAssessments:()=>[],notify(){},renderStudentSchoolGrades(){},enhanceStudentDashboard(){},renderAdminSchoolGradeTab(){}});
+ getAssessments:()=>[],notify(){},enhanceStudentDashboard(){}});
 AcademicManager.openSchoolGradeModal('g2',true);
 </script>`;
 
@@ -66,6 +66,30 @@ function exercise(){
   check(!rows().length,'delete last');
   for(const type of ['relative','absolute','general']){set(q('#gradeAdd'),type);check(visible()[0].dataset.evalType===type,'add '+type)}
   q('.grade-cancel').click();check(JSON.stringify(records)===snapshot && modal.classList.contains('hidden'),'student cancel');
+  records[0].subjects[0].rawScore=0;
+  records[0].subjects[0].name='국어1 '+'심화 독서와 작문 '.repeat(8);
+  records[0].subjects[0].schoolRank='5/180';
+  records.push({studentId:1,id:'other',term:'2-2',subjects:[{name:'영어',grade:3,unit:4,rawScore:70}]});
+  a.renderStudentSchoolGrades();
+  const report=document.querySelector('#stuContentSchoolGrade'),find=s=>report.querySelector(s);
+  check(report.querySelectorAll('.sr-metric').length===4,'four summary metrics');
+  check(report.querySelectorAll('.sr-trend circle').length===2 && !find('.sr-trend line[data-segment]'),'skip missing terms');
+  check(find('.sr-trend').open===(innerWidth>760),'responsive trend');
+  check(find('.sr-columns').textContent.includes('전교 석차') && find('.sr-score').textContent==='0','option 1 and zero score');
+  find('.sr-subject summary').click();
+  check(report.scrollWidth<=report.clientWidth && find('.sr-subject').innerText.includes('5/180'),'responsive details');
+  find('[data-filter=general]').click();
+  check(report.querySelectorAll('.sr-subject:not([hidden])').length===1 && report.innerText.includes('F'),'filter and F');
+  find('.sr-subject:not([hidden]) summary').click();find('.sr-subject:not([hidden]) .sr-edit').click();
+  check(visible()[0].dataset.evalType==='general','filtered edit');
+  set(q('.sub-is-pass'),'P');save.click();check(find('[data-kind=general] summary').textContent.includes('P'),'refresh saved result');
+  set(find('.sr-term'),'2-1');check(!find('.sr-subject') && find('.sr-empty'),'empty term');
+  set(find('.sr-term'),'2-2');check(find('.sr-metric').textContent.includes('3.00'),'second term GPA');
+  a.currentAdminTab='schoolgrade';a.renderAdminSchoolGradeTab();
+  const admin=document.querySelector('#adminGradeReport');
+  check(admin.innerText.includes('학생 나') && admin.querySelectorAll('circle').length===1,'admin single term');
+  document.querySelector('#adminGradeStudentPills button').click();
+  check(admin.innerText.includes('학생 가') && !admin.innerText.includes('학생 나') && admin.querySelectorAll('circle').length===2,'admin student switch');
   check(!errors.length,'unexpected browser error');
   return innerWidth+'px OK';
 }
